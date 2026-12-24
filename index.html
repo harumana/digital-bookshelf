@@ -26,6 +26,9 @@
   --st-done-bg:#ECFDF3; --st-done-ink:#067647;
   --st-read-bg:#FFF6E5; --st-read-ink:#93540A;
   --st-wish-bg:#F0F4FA; --st-wish-ink:#3B5578;
+  --stamp-done-bg:#18181B; --stamp-done-ink:#FFFFFF;
+  --stamp-read-bg:#FDF6D8; --stamp-read-ink:#8A6D14; --stamp-read-line:#E8C547;
+  --stamp-wish-bg:transparent; --stamp-wish-ink:#71717A; --stamp-wish-line:#D4D4D8;
   --star:#E59A1A;
   --fav:#E8C547;
   --danger:#C0362C; --danger-bg:#FDECEA;
@@ -48,6 +51,9 @@
     --st-done-bg:#14301F; --st-done-ink:#86E3AE;
     --st-read-bg:#38290F; --st-read-ink:#F2C476;
     --st-wish-bg:#1C2637; --st-wish-ink:#AFC3E2;
+    --stamp-done-bg:#F4F4F5; --stamp-done-ink:#18181B;
+    --stamp-read-bg:rgba(232,197,71,.18); --stamp-read-ink:#E8C547; --stamp-read-line:rgba(232,197,71,.45);
+    --stamp-wish-bg:transparent; --stamp-wish-ink:#A1A1AA; --stamp-wish-line:#3F3F46;
     --star:#F0AC33;
     --danger:#EE8B80; --danger-bg:#3A2220;
     --spine-edge:#34343C;
@@ -140,14 +146,21 @@ input, select, textarea{font:inherit; color:inherit;}
 .sel:focus{border-color:var(--ink);}
 .sel.active{border-color:var(--ink); color:var(--ink); font-weight:600;}
 
-.count-row{display:flex; align-items:center; gap:10px; margin-top:6px; font-size:12.5px; color:var(--ink-3); min-height:26px;}
+.count-row{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--ink-3); min-height:28px;}
 .count-row b{color:var(--ink-2); font-weight:600;}
-.hint{display:block; flex:1 1 auto; min-width:0; margin-left:4px; margin-right:auto; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.reset{
-  margin-left:auto; flex:none; height:30px; padding:0 10px; border-radius:7px; font-size:12.5px; font-weight:500;
-  color:var(--ink-2);
+#count-text{flex:none; white-space:nowrap;}
+.hint{display:block; flex:1 1 auto; min-width:0; margin-left:2px; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.group-sel{
+  margin-left:auto; flex:none; appearance:none; -webkit-appearance:none;
+  height:30px; padding:0 19px 0 7px; border:0; border-radius:7px;
+  background-color:transparent; color:var(--ink-2); font-size:12.5px; font-weight:600; letter-spacing:-.005em;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 4px center;
+  cursor:pointer; transition:color .15s, background-color .15s;
 }
-.reset:hover{background:var(--bg-3); color:var(--ink);}
+.group-sel:hover{color:var(--ink); background-color:var(--bg-3);}
+.group-sel:active{background-color:var(--bg-3);}
+.group-sel:focus-visible{outline:2px solid var(--ink); outline-offset:1px;}
 
 @media (min-width:600px){
   .hint{font-size:12.5px;}
@@ -375,10 +388,10 @@ body.dragging .book{cursor:grabbing;}
 .card-meta .dot{opacity:.6;}
 .card-stars{color:var(--star); font-size:12.5px; letter-spacing:.06em;}
 
-.pill{display:inline-flex; align-items:center; height:21px; padding:0 8px; border-radius:6px; font-size:11.5px; font-weight:600; white-space:nowrap;}
-.pill.done{background:var(--st-done-bg); color:var(--st-done-ink);}
-.pill.read{background:var(--st-read-bg); color:var(--st-read-ink);}
-.pill.wish{background:var(--st-wish-bg); color:var(--st-wish-ink);}
+.stamp{display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; flex:0 0 20px; border-radius:5px; border:1px solid transparent; font-size:11px; font-weight:700; line-height:1; letter-spacing:0; box-sizing:border-box; white-space:nowrap;}
+.stamp.done{background:var(--stamp-done-bg); color:var(--stamp-done-ink);}
+.stamp.read{background:var(--stamp-read-bg); color:var(--stamp-read-ink); border-color:var(--stamp-read-line);}
+.stamp.wish{background:var(--stamp-wish-bg); color:var(--stamp-wish-ink); border-color:var(--stamp-wish-line);}
 .tag{display:inline-flex; align-items:center; height:21px; padding:0 7px; border-radius:6px; background:var(--bg-3); color:var(--ink-2); font-size:11.5px; font-weight:600; white-space:nowrap;}
 .tag.exact{background:var(--st-done-bg); color:var(--st-done-ink);}
 .tag.est{background:var(--st-read-bg); color:var(--st-read-ink);}
@@ -433,36 +446,98 @@ body.dragging .book{cursor:grabbing;}
   .drawer-scroll{padding:22px 22px 24px;}
 }
 
-.d-top{display:flex; gap:16px; align-items:flex-start;}
+.d-top{display:flex; gap:14px; align-items:flex-start;}
 .d-cover{
-  flex:none; width:92px; height:132px; border-radius:4px; overflow:hidden; position:relative;
-  background:var(--bg-3); box-shadow:0 6px 16px -6px rgba(0,0,0,.4), 0 2px 4px rgba(0,0,0,.16);
+  position:relative; flex:none; width:66px; height:96px; border-radius:6px; overflow:hidden;
+  background:var(--bg-3); box-shadow:0 5px 14px -5px rgba(0,0,0,.38), 0 2px 4px rgba(0,0,0,.14);
 }
 .d-cover img{width:100%; height:100%; object-fit:cover; display:block;}
-.d-cover .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; color:#fff; background:var(--spine,#5B6478);}
-.d-head{flex:1; min-width:0;}
-.d-badges{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:7px;}
+.d-cover .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; color:#fff; background:var(--spine,#5B6478);}
+.d-head{flex:1; min-width:0; padding-top:1px;}
+.d-badges{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px;}
 .d-fav{
-  margin-left:auto; flex:none; width:34px; height:34px; margin-top:-7px; margin-right:-7px; border-radius:10px;
-  display:inline-flex; align-items:center; justify-content:center; color:#A1A1AA;
+  position:absolute; top:5px; right:5px; z-index:2; width:24px; height:24px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center; color:#52525B;
+  background:rgba(255,255,255,.86); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  box-shadow:0 1px 4px rgba(0,0,0,.16);
   transition:color .15s, background .15s, transform .12s;
 }
 .d-fav svg{display:block;}
-.d-fav:hover{background:var(--bg-3); color:var(--ink-2);}
-.d-fav:active{transform:scale(.92);}
+.d-fav:active{transform:scale(.9);}
 .d-fav.on{color:var(--fav);}
-.d-fav.on:hover{color:var(--fav);}
-.d-stars{color:var(--star); font-size:15px; letter-spacing:.08em;}
-.d-title{margin:0 0 4px; font-weight:800; font-size:20px; line-height:1.3; letter-spacing:-.02em; word-break:keep-all;}
+@media (prefers-color-scheme: dark){
+  .d-fav{background:rgba(24,24,27,.5); color:#E4E4E7;}
+}
+.d-title{margin:0 0 3px; font-weight:800; font-size:20px; line-height:1.28; letter-spacing:-.02em; word-break:keep-all;}
 .d-by{margin:0; font-size:13px; color:var(--ink-2); line-height:1.5;}
-.d-period{margin:7px 0 0; font-size:12.5px; font-weight:600; color:var(--ink-2); letter-spacing:.01em; font-variant-numeric:tabular-nums;}
-.d-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
-.d-meta{margin:14px 0 0; font-size:12px; color:var(--ink-3); line-height:1.6; word-break:break-word;}
 
-.d-section{margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
-.d-label{display:flex; align-items:center; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:8px; letter-spacing:.01em;}
-.d-label span{font-weight:500; color:var(--ink-3); font-size:11.5px;}
-.d-note{margin:8px 2px 0; font-size:12px; color:var(--ink-3);}
+.d-props{margin-top:16px;}
+.d-prop{
+  display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center; column-gap:10px;
+  min-height:46px; padding:7px 0; border-top:1px solid var(--line);
+}
+.d-prop-label{font-size:13px; font-weight:500; color:var(--ink-3); letter-spacing:-.01em; white-space:nowrap;}
+.d-prop-val{display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; font-size:14px; color:var(--ink);}
+.d-chip{
+  height:28px; padding:0 12px; border-radius:8px; background:var(--bg-3); color:var(--ink-2);
+  font-size:12.5px; font-weight:600; letter-spacing:-.01em; white-space:nowrap;
+  transition:background .15s, color .15s, transform .1s;
+}
+.d-chip:hover{color:var(--ink);}
+.d-chip:active{transform:scale(.96);}
+.d-chip.on{background:var(--btn-bg); color:var(--btn-ink);}
+.d-chip.on:hover{color:var(--btn-ink);}
+.d-chip[disabled]{opacity:.4; cursor:default;}
+.prop-dates{flex-wrap:nowrap; gap:2px;}
+.prop-dates input[type="date"]{
+  appearance:none; -webkit-appearance:none; flex:1 1 0; min-width:0; max-width:124px;
+  height:34px; margin:0; padding:4px 4px; border:0; border-radius:6px; background:transparent;
+  font-size:13px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums;
+  outline:0; cursor:pointer;
+}
+.prop-dates input[type="date"]:hover{background:var(--bg-3);}
+.prop-dates input[type="date"]:focus-visible{outline:2px solid var(--ink); outline-offset:-1px;}
+.prop-dates input[type="date"]::-webkit-date-and-time-value{text-align:left; min-height:1.2em;}
+.prop-dates input[type="date"]::-webkit-calendar-picker-indicator{opacity:.42; cursor:pointer; padding:0;}
+.prop-dates .tilde{flex:none; font-size:11.5px; color:var(--ink-3);}
+.prop-stars{display:inline-flex; gap:1px; flex-wrap:nowrap;}
+.prop-stars button{width:30px; height:34px; font-size:19px; line-height:1; color:var(--line-3); transition:transform .12s, color .12s;}
+.prop-stars button.on{color:var(--fav);}
+.prop-stars button:active{transform:scale(1.12);}
+.prop-series{flex-wrap:nowrap; gap:6px;}
+.d-inline-input{
+  flex:1 1 auto; min-width:0; height:32px; padding:0 6px; margin:0 0 0 -6px; border:0; border-radius:6px;
+  background:transparent; font-size:14px; font-weight:500; color:var(--ink); outline:0;
+  transition:background .15s;
+}
+.d-inline-input:hover{background:var(--bg-3);}
+.d-inline-input:focus{background:var(--bg-3); box-shadow:inset 0 0 0 1px var(--line-3);}
+.d-inline-input::placeholder{color:var(--ink-3); font-weight:400;}
+.d-inline-input.vol{flex:0 0 58px; width:58px; margin:0; text-align:right; font-variant-numeric:tabular-nums;}
+
+.d-write{margin-top:22px;}
+.d-write-label{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:5px; font-size:12.5px; font-weight:600; color:var(--ink-3); letter-spacing:-.01em;}
+.d-write-label small{font-size:11.5px; font-weight:500; color:var(--ink-3);}
+.d-write-area{
+  display:block; width:100%; min-height:26px; margin:0; padding:0; border:0; background:transparent;
+  font-size:15.5px; line-height:1.65; color:var(--ink); resize:none; outline:0; overflow:hidden;
+  word-break:break-word;
+}
+.d-write-area.memo{font-weight:500;}
+.d-write-area.notes-area{min-height:120px; resize:none;}
+.d-write-area::placeholder{color:var(--ink-3); font-weight:400;}
+
+.d-bottom{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:22px; padding-top:10px; border-top:1px solid var(--line);}
+.d-more-toggle{display:inline-flex; align-items:center; gap:5px; height:34px; margin-left:-4px; padding:0 6px; border-radius:7px; font-size:12.5px; font-weight:500; color:var(--ink-3);}
+.d-more-toggle:hover{color:var(--ink); background:var(--bg-3);}
+.d-more-toggle .chev{display:inline-block; font-size:10px; line-height:1; transition:transform .18s;}
+.d-more-toggle[aria-expanded="true"] .chev{transform:rotate(90deg);}
+.d-del-link{height:34px; padding:0 6px; border-radius:7px; font-size:12.5px; font-weight:500; color:var(--ink-3);}
+.d-del-link:hover{color:var(--danger); background:var(--danger-bg);}
+.d-confirm{display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:8px; font-size:13px; color:var(--ink-2);}
+.d-confirm b{color:var(--ink);}
+.d-more{margin-top:6px; padding-bottom:4px;}
+.d-more .d-prop{align-items:center;}
 
 .seg{display:flex; gap:4px; background:var(--bg-3); padding:3px; border-radius:10px;}
 .seg button{flex:1; height:38px; border-radius:8px; font-size:13.5px; font-weight:600; color:var(--ink-2); transition:background .15s, color .15s;}
@@ -786,8 +861,12 @@ button.st-row:hover{background:var(--bg-4);}
     </div>
     <div class="count-row">
       <span id="count-text"></span>
-      <span class="hint">누르면 상세 · 꾹 누르면 순서 이동</span>
-      <button type="button" class="reset" id="f-reset">초기화</button>
+      <span class="hint" id="count-hint">누르면 상세 · 꾹 누르면 순서 이동</span>
+      <select class="group-sel" id="f-group" aria-label="묶는 방식">
+        <option value="year">연도별</option>
+        <option value="genre">장르별</option>
+        <option value="series">시리즈별</option>
+      </select>
     </div>
   </div>
 </header>
@@ -867,7 +946,9 @@ button.st-row:hover{background:var(--bg-4);}
   let CAL_FLIP = 0; // +1 / -1 → page-flip animation for the next month render
   let WISH_OPEN = false;
   let CLEAR_CONFIRM = false;
+  let GROUP_BY = 'year'; // 'year' | 'genre' | 'series'
   try { WISH_OPEN = localStorage.getItem('bookshelf:wishOpen') === '1'; } catch (e) {}
+  try { const g = localStorage.getItem('bookshelf:groupBy'); if (g === 'year' || g === 'genre' || g === 'series') GROUP_BY = g; } catch (e) {}
 
   // ------------------------------------------------------------------ helpers
   const STATUS = ['완독', '읽는 중', '읽고 싶음'];
@@ -958,7 +1039,14 @@ button.st-row:hover{background:var(--bg-4);}
   function favStarSVG(size, filled, cls) {
     return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${STAR_PATH}"/></svg>`;
   }
-  function statusPill(s) { return `<span class="pill ${statusCls(s)}">${esc(statusLabel(s))}</span>`; }
+  const STAMP_CHAR = { '완독': '完', '읽는 중': '中' };
+  const BOOKMARK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+  function statusPill(s) {
+    const v = normStatus(s);
+    const ko = statusLabel(v);
+    if (v === '읽고 싶음') return `<span class="stamp wish" role="img" aria-label="${esc(ko)}" title="${esc(ko)}">${BOOKMARK_SVG}</span>`;
+    return `<span class="stamp ${statusCls(v)}" role="img" aria-label="${esc(ko)}" title="${esc(ko)}">${STAMP_CHAR[v]}</span>`;
+  }
 
   function hexLum(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
@@ -1077,7 +1165,24 @@ button.st-row:hover{background:var(--bg-4);}
     });
   }
 
-  function groupBooks(books) {
+  // smart series detection from a title: strip a genuine trailing volume marker → { base, volume }
+  // '불편한 편의점 2' → base '불편한 편의점', volume 2 / '불편한 편의점' → base same, volume null
+  function inferSeries(title) {
+    const raw = String(title == null ? '' : title).trim();
+    let t = raw, vol = null, m = null;
+    if ((m = /^(.+?)\s*[\(\[\{【]\s*(?:제\s*)?(\d+)\s*(?:권|부|vol\.?|volume)?\s*[\)\]\}】]\s*$/i.exec(t))) { t = m[1]; vol = Number(m[2]); }
+    else if ((m = /^(.+?)\s*(?:제\s*)?(\d+)\s*(?:권|부)\s*$/i.exec(t))) { t = m[1]; vol = Number(m[2]); }
+    else if ((m = /^(.+?)\s*vol(?:ume)?\s*\.?\s*(\d+)\s*$/i.exec(t))) { t = m[1]; vol = Number(m[2]); }
+    else if ((m = /^(.+?)\s+(\d{1,3})\s*$/.exec(t))) { t = m[1]; vol = Number(m[2]); }
+    t = t.replace(/[\s:·\-–—]+$/g, '').trim();
+    const core = t.replace(/[\s.:·\-–—\[\](){}【】]+/g, '');
+    if (!core || /^(vol|volume|v|제|권|book|no)$/i.test(core)) return { base: raw, volume: null };
+    const v = (vol != null && Number.isFinite(vol) && vol > 0 && vol <= 999) ? vol : null;
+    return { base: t, volume: v };
+  }
+  window.__inferSeries = inferSeries;
+
+  function groupByYear(books) {
     const byYear = new Map(); const reading = [], wish = [], noyear = [];
     books.forEach(b => {
       const st = normStatus(b.status);
@@ -1093,6 +1198,73 @@ button.st-row:hover{background:var(--bg-4);}
     [...byYear.keys()].sort((a, b) => b - a).forEach(y => groups.push({ key: 'y' + y, label: String(y), books: byYear.get(y) }));
     if (noyear.length) groups.push({ key: 'y-none', label: '연도 미상', books: noyear });
     return groups;
+  }
+
+  function groupByGenre(books) {
+    const wish = [], byGenre = new Map();
+    books.forEach(b => {
+      if (normStatus(b.status) === '읽고 싶음') { wish.push(b); return; }
+      const g = genreOf(b) || '기타';
+      if (!byGenre.has(g)) byGenre.set(g, []);
+      byGenre.get(g).push(b);
+    });
+    const groups = [];
+    if (wish.length) groups.push({ key: 'wish', label: '위시', books: wish });
+    [...byGenre.keys()].sort((a, b) => a.localeCompare(b, 'ko')).forEach(g => groups.push({ key: 'g:' + g, label: g, books: byGenre.get(g) }));
+    return groups;
+  }
+
+  function volumeOfBook(b, inf) {
+    const raw = b.volume;
+    if (raw != null && raw !== '') {
+      const n = Number(raw);
+      if (Number.isFinite(n) && n > 0) return Math.floor(n);
+    }
+    return (inf && inf.volume != null) ? inf.volume : null;
+  }
+
+  function groupBySeries(books) {
+    const wish = [];
+    const map = new Map();
+    books.forEach(b => {
+      if (normStatus(b.status) === '읽고 싶음') { wish.push(b); return; }
+      const explicit = String(b.series || '').trim();
+      const inf = inferSeries(b.title);
+      const label = explicit || inf.base || String(b.title || '').trim();
+      const key = label.toLowerCase();
+      if (!map.has(key)) map.set(key, { key, label, explicit: false, entries: [] });
+      const grp = map.get(key);
+      if (explicit) grp.explicit = true;
+      grp.entries.push({ b, vol: volumeOfBook(b, inf) });
+    });
+    const groups = [];
+    if (wish.length) groups.push({ key: 'wish', label: '위시', books: wish });
+    const singles = new Set();
+    const seriesGroups = [];
+    map.forEach(grp => {
+      if (grp.explicit || grp.entries.length >= 2) seriesGroups.push(grp);
+      else grp.entries.forEach(e => singles.add(e.b.id));
+    });
+    seriesGroups.sort((a, b) => a.label.localeCompare(b.label, 'ko'));
+    seriesGroups.forEach(grp => {
+      const arr = grp.entries.slice().sort((x, y) => {
+        const vx = x.vol == null ? 0 : x.vol, vy = y.vol == null ? 0 : y.vol;
+        if (vx !== vy) return vx - vy;
+        return String(x.b.title || '').localeCompare(String(y.b.title || ''), 'ko');
+      }).map(x => x.b);
+      groups.push({ key: 's:' + grp.key, label: grp.label, books: arr });
+    });
+    if (singles.size) {
+      const rest = books.filter(b => singles.has(b.id));
+      groups.push({ key: 'single', label: '단권', books: rest });
+    }
+    return groups;
+  }
+
+  function groupBooks(books) {
+    if (GROUP_BY === 'genre') return groupByGenre(books);
+    if (GROUP_BY === 'series') return groupBySeries(books);
+    return groupByYear(books);
   }
 
   // ------------------------------------------------------------------ book rendering
@@ -1461,6 +1633,10 @@ button.st-row:hover{background:var(--bg-4);}
   function render() {
     const list = filteredBooks();
     $('#count-text').innerHTML = `<b>${list.length}권</b> / 전체 ${STATE.total}권`;
+    const gsel = $('#f-group');
+    if (gsel) { gsel.hidden = VIEW !== 'shelf'; if (gsel.value !== GROUP_BY) gsel.value = GROUP_BY; }
+    const hintEl = $('#count-hint');
+    if (hintEl) hintEl.textContent = GROUP_BY === 'year' ? '누르면 상세 · 꾹 누르면 순서 이동' : '누르면 상세';
     const shelfEl = $('#shelf-view'), listEl = $('#list-view'), calEl = $('#calendar-view'), setEl = $('#settings-view');
     // only the active view keeps its DOM, so ids stay unique and hidden views never pile up
     if (VIEW !== 'shelf') shelfEl.innerHTML = '';
@@ -1534,7 +1710,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.2</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.3</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -1683,7 +1859,7 @@ button.st-row:hover{background:var(--bg-4);}
     closeBackupConfirm();
     if (MODE === 'api') {
       const cur = new Map(ALL.map(b => [b.id, b]));
-      const fields = ['status', 'rating', 'memo', 'notes', 'finishedYear', 'startDate', 'finishedDate', 'displayMode', 'spineColor', 'textColor', 'favorite'];
+      const fields = ['status', 'rating', 'memo', 'notes', 'finishedYear', 'startDate', 'finishedDate', 'displayMode', 'spineColor', 'textColor', 'favorite', 'series', 'volume'];
       const targets = p.books.filter(b => cur.has(b.id));
       if (!targets.length) { toast('이 책장에 맞는 책이 없어요'); return; }
       let done = 0;
@@ -1714,137 +1890,133 @@ button.st-row:hover{background:var(--bg-4);}
 
   function findBook(id) { return STATE.books.find(b => b.id === id) || ALL.find(b => b.id === id); }
 
+  let DRAWER_MORE = false;
+
   function drawerHTML(b) {
     const cover = b.coverUrl
       ? `<img src="${esc(imgURL(b.coverUrl))}" alt="" onerror="this.style.display='none';var n=this.nextElementSibling;if(n)n.hidden=false;"><span class="noimg" hidden>${esc(String(b.title || '?').slice(0, 1))}</span>`
       : `<span class="noimg">${esc(String(b.title || '?').slice(0, 1))}</span>`;
     const ratingBtns = [1,2,3,4,5].map(n => `<button type="button" data-rating="${n}" class="${(b.rating || 0) >= n ? 'on' : ''}" aria-label="${n}점">★</button>`).join('');
     const swatchBtns = SWATCHES.map(c => `<button type="button" class="swatch${(b.spineColor || '').toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-color="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('');
-    const metaBits = [];
-    if (b.isbn13) metaBits.push('ISBN ' + esc(b.isbn13));
-    if (b.genre) metaBits.push(esc(b.genre));
     const coverOn = isCover(b);
-    const period = periodText(b);
+    const pubYear = (String(b.pubDate || '').match(/^(\d{4})/) || [])[1] || '';
+    const byBits = [b.author || '저자 미상', b.publisher, pubYear, b.pages ? b.pages + '쪽' : ''].filter(Boolean);
+    const st = normStatus(b.status);
     return `
       <div class="d-top">
-        <div class="d-cover" style="--spine:${esc(b.spineColor || '#5B6478')}">${cover}</div>
+        <div class="d-cover" style="--spine:${esc(b.spineColor || '#5B6478')}">${cover}
+          <button type="button" id="d-fav" class="d-fav${b.favorite === true ? ' on' : ''}" aria-label="즐겨찾기" aria-pressed="${b.favorite === true}" title="${b.favorite === true ? '즐겨찾기에서 빼기' : '즐겨찾기에 추가'}">${favStarSVG(16, b.favorite === true, 'd-fav-ico')}</button>
+        </div>
         <div class="d-head">
-          <div class="d-badges">
-            ${statusPill(b.status)}
-            ${b.rating ? `<span class="d-stars" aria-label="별점 ${b.rating}점">${starsStr(b.rating)}</span>` : ''}
-            <button type="button" id="d-fav" class="d-fav${b.favorite === true ? ' on' : ''}" aria-label="즐겨찾기" aria-pressed="${b.favorite === true}" title="${b.favorite === true ? '즐겨찾기에서 빼기' : '즐겨찾기에 추가'}">${favStarSVG(20, b.favorite === true, 'd-fav-ico')}</button>
-          </div>
           <h3 class="d-title">${esc(b.title)}</h3>
-          <p class="d-by">${esc(b.author || '저자 미상')}${b.publisher ? ' · ' + esc(b.publisher) : ''}${b.pubDate ? ' · ' + esc(fmtPubDate(b.pubDate)) : ''}</p>
-          ${period ? `<p class="d-period">${esc(period)}</p>` : ''}
-          ${b.pages ? `<div class="d-chips"><span class="tag">${b.pages}쪽</span></div>` : ''}
-        </div>
-      </div>
-      ${metaBits.length ? `<p class="d-meta">${metaBits.join(' · ')}</p>` : ''}
-
-      <div class="d-section">
-        <div class="d-label">독서 상태</div>
-        <div class="seg" id="d-status-seg">
-          ${STATUS.map(s => `<button type="button" data-status="${s}" class="${normStatus(b.status) === s ? 'on' : ''}">${statusLabel(s)}</button>`).join('')}
+          <p class="d-by">${esc(byBits.join(' · '))}</p>
         </div>
       </div>
 
-      <div class="d-section">
-        <div class="d-label">독서 기간 <span>시작일 · 완독일</span></div>
-        <div class="dates-grid">
-          <div class="date-box">
-            <label for="d-start">시작일</label>
-            <input class="field-input" id="d-start" type="date" value="${esc(b.startDate || '')}">
-          </div>
-          <div class="date-box">
-            <label for="d-finish">완독일</label>
-            <input class="field-input" id="d-finish" type="date" value="${esc(b.finishedDate || '')}">
+      <div class="d-props">
+        <div class="d-prop">
+          <span class="d-prop-label">상태</span>
+          <div class="d-prop-val prop-chips" id="d-status-seg">
+            ${STATUS.map(s => `<button type="button" data-status="${s}" class="d-chip${st === s ? ' on' : ''}">${statusLabel(s)}</button>`).join('')}
           </div>
         </div>
-        <p class="d-note">완독일을 넣으면 완독 연도가 그 해로 자동으로 맞춰져요.</p>
-      </div>
-
-      <div class="d-section">
-        <div class="d-label">책장에 꽂기 <span>책등 · 전면 표지</span></div>
-        <div class="seg" id="d-display-seg">
-          <button type="button" data-display="spine" class="${coverOn ? '' : 'on'}">책등</button>
-          <button type="button" data-display="cover" class="${coverOn ? 'on' : ''}"${b.coverUrl ? '' : ' disabled'}>전면 표지</button>
-        </div>
-        ${b.coverUrl ? '' : '<p class="d-note">표지 이미지가 있어야 전면 표지로 보여 줄 수 있어요.</p>'}
-      </div>
-
-      <div class="d-section">
-        <div class="d-label">별점</div>
-        <div class="stars-edit" id="d-stars">${ratingBtns}</div>
-      </div>
-
-      <div class="d-section" id="d-year-wrap" ${normStatus(b.status) === '완독' ? '' : 'hidden'}>
-        <div class="d-label">완독 연도</div>
-        <input class="field-input" id="d-year" type="number" inputmode="numeric" min="1980" max="2035" placeholder="예: 2026" value="${b.finishedYear || ''}">
-      </div>
-
-      <div class="d-section">
-        <div class="d-label">한 줄 메모</div>
-        <textarea class="field-area" id="d-memo" placeholder="이 책에 대한 짧은 메모를 남겨 보세요" maxlength="300">${esc(b.memo || '')}</textarea>
-      </div>
-
-      <div class="d-section">
-        <div class="d-label">독후감 · 메모 <span>길게 남기는 감상 · 자동 저장</span></div>
-        <textarea class="field-area notes-area" id="d-notes" placeholder="인상 깊었던 문장이나 긴 감상을 자유롭게 적어 두세요">${esc(b.notes || '')}</textarea>
-      </div>
-
-      <div class="d-section">
-        <div class="d-label">책 크기 <span>책장에 꽂히는 높이와 두께</span></div>
-        <div class="dims-grid">
-          <div class="dim-box">
-            <label for="d-h">높이</label>
-            <input class="field-input" id="d-h" type="number" inputmode="decimal" min="120" max="320" step="1" value="${Math.round(b.heightMm || 210)}">
-            <span class="unit">mm</span>
-            <div class="dim-src"><span class="tag ${srcCls(b.heightSource)}" id="d-hsrc">${srcLabel(b.heightSource)}</span></div>
+        <div class="d-prop">
+          <span class="d-prop-label">기간</span>
+          <div class="d-prop-val prop-dates">
+            <input id="d-start" type="date" value="${esc(b.startDate || '')}" aria-label="시작일">
+            <span class="tilde">~</span>
+            <input id="d-finish" type="date" value="${esc(b.finishedDate || '')}" aria-label="완독일">
           </div>
-          <div class="dim-box">
-            <label for="d-t">두께</label>
-            <input class="field-input" id="d-t" type="number" inputmode="decimal" min="5" max="80" step="1" value="${Math.round(b.thicknessMm || 18)}">
-            <span class="unit">mm</span>
-            <div class="dim-src"><span class="tag ${srcCls(b.thicknessSource)}" id="d-tsrc">${srcLabel(b.thicknessSource)}</span></div>
+        </div>
+        <div class="d-prop">
+          <span class="d-prop-label">별점</span>
+          <div class="d-prop-val prop-stars" id="d-stars">${ratingBtns}</div>
+        </div>
+        <div class="d-prop">
+          <span class="d-prop-label">시리즈</span>
+          <div class="d-prop-val prop-series">
+            <input class="d-inline-input" id="d-series" type="text" placeholder="비어 있음 · 단권" value="${esc(b.series || '')}" aria-label="시리즈">
+            <input class="d-inline-input vol" id="d-volume" type="number" inputmode="numeric" min="1" max="999" placeholder="권수" value="${b.volume != null && b.volume !== '' ? esc(b.volume) : ''}" aria-label="권수">
+          </div>
+        </div>
+        <div class="d-prop">
+          <span class="d-prop-label">진열</span>
+          <div class="d-prop-val prop-chips" id="d-display-seg">
+            <button type="button" data-display="spine" class="d-chip${coverOn ? '' : ' on'}">책등</button>
+            <button type="button" data-display="cover" class="d-chip${coverOn ? ' on' : ''}"${b.coverUrl ? '' : ' disabled'}>표지</button>
           </div>
         </div>
       </div>
 
-      <div class="d-section">
-        <div class="d-label">책등 색상</div>
-        <div class="swatch-row">
-          <div class="swatches" id="d-swatches">${swatchBtns}</div>
-        </div>
+      <div class="d-write">
+        <label class="d-write-label" for="d-memo">한 줄 메모</label>
+        <textarea class="d-write-area memo" id="d-memo" placeholder="이 책에 대한 짧은 메모를 남겨 보세요" maxlength="300">${esc(b.memo || '')}</textarea>
+      </div>
+      <div class="d-write">
+        <label class="d-write-label" for="d-notes">독후감 · 메모 <small>자동 저장</small></label>
+        <textarea class="d-write-area notes-area" id="d-notes" placeholder="인상 깊었던 문장이나 긴 감상을 자유롭게 적어 두세요">${esc(b.notes || '')}</textarea>
       </div>
 
-      <div class="d-section">
-        <div class="d-label">책등 사진 <span>선택 사항 · 실제 책등 사진이 있으면 그대로 보여요</span></div>
-        <div class="swatch-row">
-          <button type="button" class="upload-btn" id="d-spine-btn">🖼 책등 사진 올리기</button>
-          <button type="button" class="upload-btn" id="d-spine-clear" ${b.spineUrl ? '' : 'hidden'}>기본 책등으로</button>
-          <input type="file" id="d-spine-file" accept="image/*" hidden>
-        </div>
+      <div class="d-bottom">
+        <button type="button" class="d-more-toggle" id="d-more-toggle" aria-expanded="${DRAWER_MORE ? 'true' : 'false'}" aria-controls="d-more">책 크기 · 책등 색 편집 <span class="chev" aria-hidden="true">▸</span></button>
+        <button type="button" class="d-del-link" id="d-del">빼기</button>
       </div>
-
-      <div class="d-actions" id="d-actions">
-        <button type="button" class="btn-danger" id="d-del">책장에서 빼기</button>
+      <div class="d-confirm" id="d-del-confirm" hidden>
+        <span>책장에서 <b>뺄까요?</b></span>
+        <button type="button" class="btn-danger" id="d-del-yes" style="height:36px">빼기</button>
+        <button type="button" class="btn-plain" id="d-del-no" style="height:36px">취소</button>
+      </div>
+      <div class="d-more" id="d-more"${DRAWER_MORE ? '' : ' hidden'}>
+        <div class="d-prop d-more-prop">
+          <span class="d-prop-label">책 크기</span>
+          <div class="dims-grid">
+            <div class="dim-box">
+              <label for="d-h">높이</label>
+              <input class="field-input" id="d-h" type="number" inputmode="decimal" min="120" max="320" step="1" value="${Math.round(b.heightMm || 210)}">
+              <span class="unit">mm</span>
+              <div class="dim-src"><span class="tag ${srcCls(b.heightSource)}" id="d-hsrc">${srcLabel(b.heightSource)}</span></div>
+            </div>
+            <div class="dim-box">
+              <label for="d-t">두께</label>
+              <input class="field-input" id="d-t" type="number" inputmode="decimal" min="5" max="80" step="1" value="${Math.round(b.thicknessMm || 18)}">
+              <span class="unit">mm</span>
+              <div class="dim-src"><span class="tag ${srcCls(b.thicknessSource)}" id="d-tsrc">${srcLabel(b.thicknessSource)}</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="d-prop d-more-prop">
+          <span class="d-prop-label">책등 색상</span>
+          <div class="swatch-row"><div class="swatches" id="d-swatches">${swatchBtns}</div></div>
+        </div>
+        <div class="d-prop d-more-prop">
+          <span class="d-prop-label">책등 사진</span>
+          <div class="swatch-row">
+            <button type="button" class="upload-btn" id="d-spine-btn">🖼 책등 사진 올리기</button>
+            <button type="button" class="upload-btn" id="d-spine-clear" ${b.spineUrl ? '' : 'hidden'}>기본 책등으로</button>
+            <input type="file" id="d-spine-file" accept="image/*" hidden>
+          </div>
+        </div>
       </div>`;
   }
 
-  function autoGrowNotes(el) {
+  function autoGrowArea(el, min) {
     if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = Math.max(120, el.scrollHeight + 2) + 'px';
+    el.style.height = '1px';
+    el.style.height = Math.max(min || 24, el.scrollHeight + 2) + 'px';
   }
+  function autoGrowNotes(el) { autoGrowArea(el, 120); }
   function growDrawerNotes() {
-    requestAnimationFrame(() => { const n = $('#d-notes'); if (n) autoGrowNotes(n); });
+    requestAnimationFrame(() => {
+      const n = $('#d-notes'); if (n) autoGrowArea(n, 120);
+      const m = $('#d-memo'); if (m) autoGrowArea(m, 26);
+    });
   }
 
   function openDrawer(id) {
     const b = findBook(id);
     if (!b) return;
     OPEN_ID = id;
+    DRAWER_MORE = false;
     const dr = $('#drawer');
     $('#drawer-scroll').innerHTML = drawerHTML(b);
     dr.classList.add('open');
@@ -1952,19 +2124,20 @@ button.st-row:hover{background:var(--bg-4);}
       if (t.dataset.color) { patchBook(OPEN_ID, { spineColor: t.dataset.color, textColor: contrastInk(t.dataset.color) }); return; }
       if (t.id === 'd-spine-btn') { $('#d-spine-file').click(); return; }
       if (t.id === 'd-spine-clear') { patchBook(OPEN_ID, { spineUrl: '' }); return; }
-      if (t.id === 'd-del') {
-        t.outerHTML = `<div class="confirm-row"><span>책장에서 <b>뺄까요?</b></span><button type="button" class="btn-danger" id="d-del-yes" style="height:38px">빼기</button><button type="button" class="btn-plain" id="d-del-no" style="height:38px">취소</button></div>`;
+      if (t.id === 'd-more-toggle') {
+        DRAWER_MORE = !DRAWER_MORE;
+        const m = $('#d-more');
+        if (m) m.hidden = !DRAWER_MORE;
+        t.setAttribute('aria-expanded', String(DRAWER_MORE));
         return;
       }
+      if (t.id === 'd-del') { const c = $('#d-del-confirm'); if (c) c.hidden = false; return; }
       if (t.id === 'd-del-yes') { deleteBook(OPEN_ID); return; }
-      if (t.id === 'd-del-no') { refreshDrawer(); return; }
+      if (t.id === 'd-del-no') { const c = $('#d-del-confirm'); if (c) c.hidden = true; return; }
     });
     sc.addEventListener('change', (ev) => {
       if (!OPEN_ID) return;
-      if (ev.target.id === 'd-year') {
-        const v = ev.target.value ? Number(ev.target.value) : null;
-        patchBook(OPEN_ID, { finishedYear: v });
-      } else if (ev.target.id === 'd-start') {
+      if (ev.target.id === 'd-start') {
         const v = ev.target.value || '';
         if (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v)) patchBook(OPEN_ID, { startDate: v });
       } else if (ev.target.id === 'd-finish') {
@@ -1973,6 +2146,15 @@ button.st-row:hover{background:var(--bg-4);}
           const patch = { finishedDate: v };
           if (v) patch.finishedYear = Number(v.slice(0, 4));
           patchBook(OPEN_ID, patch);
+        }
+      } else if (ev.target.id === 'd-series') {
+        patchBook(OPEN_ID, { series: ev.target.value.trim() });
+      } else if (ev.target.id === 'd-volume') {
+        const raw = ev.target.value.trim();
+        if (raw === '') patchBook(OPEN_ID, { volume: null });
+        else {
+          const v = Number(raw);
+          if (Number.isFinite(v) && v >= 1) patchBook(OPEN_ID, { volume: Math.floor(v) });
         }
       } else if (ev.target.id === 'd-notes') {
         clearTimeout(notesTimer); notesTimer = null;
@@ -1989,6 +2171,7 @@ button.st-row:hover{background:var(--bg-4);}
     sc.addEventListener('input', (ev) => {
       if (ev.target.id === 'd-memo' && OPEN_ID) {
         const val = ev.target.value;
+        autoGrowArea(ev.target, 26);
         clearTimeout(memoTimer);
         const id = OPEN_ID;
         memoTimer = setTimeout(() => patchBook(id, { memo: val }, { silent: true, drawer: false }), 650);
@@ -2127,6 +2310,7 @@ button.st-row:hover{background:var(--bg-4);}
     if ($('#add-modal').classList.contains('open') || $('#drawer').classList.contains('open')) return;
     const el = ev.target.closest('#shelf-view .book');
     if (!el || !el.dataset.id) return;
+    if (GROUP_BY !== 'year' && !el.closest('.wish-section')) return;
     DRAG.pending = true;
     DRAG.pointerId = ev.pointerId;
     DRAG.el = el;
@@ -2515,7 +2699,12 @@ button.st-row:hover{background:var(--bg-4);}
     $('#f-year').addEventListener('change', (e) => { FILTER.year = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
     $('#f-status').addEventListener('change', (e) => { FILTER.status = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
     $('#f-genre').addEventListener('change', (e) => { FILTER.genre = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
-    $('#f-reset').addEventListener('click', resetFilters);
+    $('#f-group').addEventListener('change', (e) => {
+      const v = e.target.value;
+      GROUP_BY = (v === 'genre' || v === 'series') ? v : 'year';
+      try { localStorage.setItem('bookshelf:groupBy', GROUP_BY); } catch (err) {}
+      render();
+    });
 
     $('#tab-shelf').addEventListener('click', () => setView('shelf'));
     $('#tab-list').addEventListener('click', () => setView('list'));
