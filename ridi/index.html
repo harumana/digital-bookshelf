@@ -101,6 +101,36 @@ a{color:inherit;}
   position:absolute; top:4px; right:4px; width:5px; height:5px; border-radius:50%;
   background:#E8C547; box-shadow:0 0 0 1.5px var(--bg); pointer-events:none;
 }
+/* group/sort dropdown — 1:1 matched to BOOK LOG */
+.header-tools .group-wrap{margin-left:2px;}
+.group-wrap{position:relative; margin-left:0; flex:none;}
+.group-btn{
+  display:inline-flex; align-items:center; gap:2px; height:24px; padding:0 2px 0 4px;
+  border:0; border-radius:6px; background:transparent; color:var(--ink-3);
+  font-size:12px; font-weight:500; letter-spacing:-.005em; white-space:nowrap;
+  transition:color .15s;
+}
+.group-btn:hover{color:var(--ink);}
+.group-btn:focus-visible{outline:2px solid var(--ink); outline-offset:1px;}
+.group-btn svg{width:10px; height:10px; opacity:.72; transition:transform .15s;}
+.group-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
+.group-menu{
+  position:absolute; right:0; top:calc(100% + 4px); z-index:60; min-width:98px; padding:4px;
+  display:flex; flex-direction:column; gap:1px;
+  background:var(--bg-2); border:1px solid var(--line); border-radius:10px;
+  box-shadow:0 10px 26px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06);
+}
+.group-menu[hidden]{display:none;}
+.group-opt{
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
+  padding:6px 8px; border-radius:7px; font-size:12px; font-weight:500; color:var(--ink-2);
+  text-align:left; white-space:nowrap; transition:background-color .12s, color .12s;
+}
+.group-opt:hover{background:var(--bg-3); color:var(--ink);}
+.group-opt.on{color:var(--ink); font-weight:700;}
+.group-opt.on::after{content:"✓"; font-size:10px; color:var(--ink-3);}
+.rating-h{display:inline-flex; align-items:center; gap:3px;}
+.rating-h svg{width:12px; height:12px; flex:none; color:var(--star);}
 body.view-settings .header-tools{visibility:hidden;}
 
 .filter-panel{
@@ -323,14 +353,17 @@ main > #settings-view{padding:0 16px calc(24px + env(safe-area-inset-bottom));}
   padding:12px 8px 8px; box-shadow:0 1px 2px rgba(var(--paper-shadow),.04);
 }
 .cal-sheet-head{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 4px 8px;}
-.cal-title-btn{display:inline-flex; align-items:baseline; gap:5px; padding:3px 5px; margin-left:-5px; border-radius:7px; min-width:0; color:var(--ink);}
+.cal-month-nav{display:inline-flex; align-items:center; gap:0; min-width:0;}
+.cal-title-btn{display:inline-flex; align-items:baseline; gap:5px; padding:3px 6px; border-radius:7px; min-width:0; color:var(--ink);}
 .cal-title-btn:active{background:var(--bg-3);}
-.cal-title-btn b{font-size:18px; font-weight:800; letter-spacing:-.03em; line-height:1.2; white-space:nowrap;}
+.cal-title-btn b{font-size:19px; font-weight:800; letter-spacing:-.03em; line-height:1.2; white-space:nowrap;}
 .cal-title-btn span{font-size:12.5px; font-weight:500; color:var(--ink-3); letter-spacing:0; white-space:nowrap;}
 .cal-title-btn svg{width:12px; height:12px; color:var(--ink-3); align-self:center; flex:none;}
 .cal-head-right{display:inline-flex; align-items:center; gap:1px; flex:none;}
-.cal-arrow{width:28px; height:28px; border-radius:7px; font-size:19px; line-height:1; color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center;}
+.cal-arrow{width:28px; height:28px; border-radius:50%; border:0; background:transparent; font-size:19px; font-weight:600; line-height:1; color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center;}
+.cal-sheet-head .cal-title-btn{margin-left:0;}
 .cal-arrow:hover{background:var(--bg-3); color:var(--ink);}
+.cal-arrow:active{background:var(--bg-3);}
 .cal-today-btn{height:26px; padding:0 9px; border-radius:7px; background:var(--bg-3); font-size:11px; font-weight:600; color:var(--ink-2); white-space:nowrap;}
 /* full-bleed calendar: every day cell fills edge-to-edge with the arrived cover art */
 .cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; padding-top:2px;}
@@ -716,6 +749,19 @@ button.st-row:hover{background:var(--bg-4);}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="16"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
           <i class="filter-dot" id="filter-dot" hidden></i>
         </button>
+        <div class="group-wrap" id="group-wrap">
+          <button type="button" class="group-btn" id="f-group-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="묶는 방식">
+            <span id="f-group-label">연도별</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="group-menu" id="f-group-menu" role="listbox" hidden>
+            <button type="button" class="group-opt" role="option" data-value="year" aria-selected="true">연도별</button>
+            <button type="button" class="group-opt" role="option" data-value="genre" aria-selected="false">장르별</button>
+            <button type="button" class="group-opt" role="option" data-value="series" aria-selected="false">시리즈별</button>
+            <button type="button" class="group-opt" role="option" data-value="author" aria-selected="false">작가별</button>
+            <button type="button" class="group-opt" role="option" data-value="rating" aria-selected="false">별점순</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="filter-panel" id="filter-panel" aria-hidden="true" inert>
@@ -858,6 +904,9 @@ button.st-row:hover{background:var(--bg-4);}
   const LS_BOOKS = 'ridi-log:v1:books';
   const LS_MODE = 'ridi-log:v1:shelfMode';
   const LS_CLOSED = 'ridi-log:v1:closed';
+  const LS_GROUP = 'ridi-log:v1:groupBy';
+  const GROUP_VALUES = ['year', 'genre', 'series', 'author', 'rating'];
+  const GROUP_LABELS = { year: '연도별', genre: '장르별', series: '시리즈별', author: '작가별', rating: '별점순' };
   const STATUS = ['완독', '읽는 중', '읽고 싶음'];
   const FLAG_KEY = { '완독': 'done', '읽는 중': 'reading', '읽고 싶음': 'wish' };
   const FLAG_LABEL = { done: '다 읽은 책', reading: '읽는 중', wish: '읽고 싶은 책' };
@@ -876,6 +925,7 @@ button.st-row:hover{background:var(--bg-4);}
   let VIEW = 'shelf';
   let SHELF_MODE = 'cover'; // 'cover' | 'list'
   let LIST_TAB = '';        // '' | '완독' | '읽는 중'
+  let GROUP_BY = 'year';    // 'year' | 'genre' | 'series' | 'author' | 'rating'
   let FILTER = { q: '', year: '', genre: '', tag: '', form: '', type: '', fav: false };
   let FILTER_OPEN = false;
   let CLOSED_SECS = new Set();
@@ -884,6 +934,7 @@ button.st-row:hover{background:var(--bg-4);}
   let CLEAR_CONFIRM = false;
   let PENDING_BACKUP = null;
   try { if (localStorage.getItem(LS_MODE) === 'list') SHELF_MODE = 'list'; } catch (e) {}
+  try { const g = localStorage.getItem(LS_GROUP); if (GROUP_VALUES.includes(g)) GROUP_BY = g; } catch (e) {}
   try { const raw = JSON.parse(localStorage.getItem(LS_CLOSED) || '[]'); if (Array.isArray(raw)) CLOSED_SECS = new Set(raw); } catch (e) {}
 
   const _NOW = new Date();
@@ -1279,9 +1330,46 @@ button.st-row:hover{background:var(--bg-4);}
     </button>`;
   }
 
-  function doneGroupsHTML(done) {
+  // ------------------------------------------------------------------ grouping (연도별 · 장르별 · 시리즈별 · 작가별 · 별점순)
+  function closeGroupMenu() {
+    const menu = $('#f-group-menu'), btn = $('#f-group-btn');
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function syncGroupUI() {
+    const label = $('#f-group-label');
+    if (label) label.textContent = GROUP_LABELS[GROUP_BY] || '연도별';
+    $$('#f-group-menu .group-opt').forEach(el => {
+      const on = el.dataset.value === GROUP_BY;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-selected', String(on));
+    });
+    if (VIEW !== 'shelf') closeGroupMenu();
+  }
+  function genreOf(b) { return String((b && (b.genre || b.category)) || '').trim() || '기타'; }
+  function ratingValueOf(b) {
+    if (!b || b.userRating == null || b.userRating === '') return null;
+    const r = Number(b.userRating);
+    if (!Number.isFinite(r) || r <= 0) return null;
+    return clamp(Math.round(r), 1, 5);
+  }
+  function authorKeyOf(b) {
+    const raw = String((b && b.author) || '').trim();
+    if (!raw) return '기타';
+    let first = raw.split(/\s*[,;/·]\s*/).map(s => s.trim()).filter(Boolean)[0] || raw;
+    first = first.replace(/\s*(저|글|지음|역|옮김|감수|편|엮음)$/u, '').trim();
+    return first || '기타';
+  }
+  function seriesKeyOf(b) {
+    return String((b && b.title) || '').toLowerCase()
+      .replace(/\([^)]*외전[^)]*\)|\[[^\]]*외전[^\]]*\]/g, '')
+      .replace(/(\d+)\s*권/g, '')
+      .replace(/[:\-–—·.,]/g, '')
+      .replace(/\s+/g, '');
+  }
+  function groupByYear(books) {
     const byYear = new Map();
-    done.forEach(b => {
+    books.forEach(b => {
       const p = parseYMD(b.finishedDate);
       const key = p ? 'y:' + p.y : 'none';
       if (!byYear.has(key)) byYear.set(key, []);
@@ -1291,20 +1379,92 @@ button.st-row:hover{background:var(--bg-4);}
       if (a === 'none') return 1; if (b === 'none') return -1;
       return Number(b.slice(2)) - Number(a.slice(2));
     });
-    return keys.map(key => {
-      const list = sortDone(byYear.get(key));
-      const label = key === 'none' ? '미분류' : key.slice(2);
-      const open = !CLOSED_SECS.has(key);
-      return `<section class="shelf-section" data-key="${esc(key)}">
-        <div class="section-head"><button type="button" class="sec-toggle" data-sec-toggle="${esc(key)}" aria-expanded="${open}"><span class="year">${esc(label)}</span><span class="sec-right"><span class="sec-count">${list.length}권</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
-        <div class="sec-body"${open ? '' : ' hidden'}><div class="cover-grid">${list.map(doneCardHTML).join('')}</div></div>
-      </section>`;
+    return keys.map(key => ({ key, label: key === 'none' ? '미분류' : key.slice(2), books: sortDone(byYear.get(key)) }));
+  }
+  function groupByGenre(books) {
+    const map = new Map();
+    books.forEach(b => { const g = genreOf(b); if (!map.has(g)) map.set(g, []); map.get(g).push(b); });
+    return [...map.keys()].sort((a, b) => {
+      if (a === '기타' && b !== '기타') return 1;
+      if (b === '기타' && a !== '기타') return -1;
+      return a.localeCompare(b, 'ko');
+    }).map(g => ({ key: 'g:' + g, label: g, books: sortDone(map.get(g)) }));
+  }
+  function groupBySeries(books) {
+    const map = new Map();
+    books.forEach(b => {
+      const title = String(b.title || '').trim();
+      const k = seriesKeyOf(b) || title;
+      if (!map.has(k)) map.set(k, { key: k, label: title, entries: [] });
+      const grp = map.get(k);
+      if (title && title.length < grp.label.length) grp.label = title;
+      grp.entries.push(b);
+    });
+    const series = [], singles = [];
+    map.forEach(grp => {
+      const isSeries = grp.entries.length >= 2 || grp.entries.some(b => hasSeries(b) || b.isSerial);
+      if (isSeries) series.push(grp); else grp.entries.forEach(b => singles.push(b));
+    });
+    series.sort((a, b) => a.label.localeCompare(b.label, 'ko'));
+    const groups = series.map(grp => ({
+      key: 's:' + grp.key,
+      label: grp.label,
+      books: grp.entries.slice().sort((x, y) => String(x.title || '').localeCompare(String(y.title || ''), 'ko') || String(y.finishedDate || '').localeCompare(String(x.finishedDate || ''))),
+    }));
+    if (singles.length) groups.push({ key: 'single', label: '단권', books: sortDone(singles) });
+    return groups;
+  }
+  function groupByAuthor(books) {
+    const map = new Map();
+    books.forEach(b => { const a = authorKeyOf(b); if (!map.has(a)) map.set(a, []); map.get(a).push(b); });
+    return [...map.keys()].sort((a, b) => {
+      if (a === '기타' && b !== '기타') return 1;
+      if (b === '기타' && a !== '기타') return -1;
+      return a.localeCompare(b, 'ko');
+    }).map(a => ({ key: 'a:' + a, label: a, books: sortDone(map.get(a)) }));
+  }
+  function groupByRating(books) {
+    const byRating = new Map(); const unrated = [];
+    books.forEach(b => {
+      const r = ratingValueOf(b);
+      if (r == null) { unrated.push(b); return; }
+      if (!byRating.has(r)) byRating.set(r, []);
+      byRating.get(r).push(b);
+    });
+    const groups = [];
+    [5, 4, 3, 2, 1].forEach(r => {
+      if (byRating.has(r)) groups.push({ key: 'r' + r, label: r + '점', rating: r, books: sortDone(byRating.get(r)) });
+    });
+    if (unrated.length) groups.push({ key: 'r-none', label: '미평가', rating: 0, books: sortDone(unrated) });
+    return groups;
+  }
+  function groupBooks(books) {
+    if (GROUP_BY === 'genre') return groupByGenre(books);
+    if (GROUP_BY === 'series') return groupBySeries(books);
+    if (GROUP_BY === 'author') return groupByAuthor(books);
+    if (GROUP_BY === 'rating') return groupByRating(books);
+    return groupByYear(books);
+  }
+  function groupSectionHTML(g, bodyHtml) {
+    const open = !CLOSED_SECS.has(g.key);
+    const title = (g.rating > 0) ? `<span class="rating-h">${STAR_SVG(12, true)}${esc(g.label)}</span>` : esc(g.label);
+    return `<section class="shelf-section" data-key="${esc(g.key)}" data-group="${esc(GROUP_BY)}">
+      <div class="section-head"><button type="button" class="sec-toggle" data-sec-toggle="${esc(g.key)}" aria-expanded="${open}"><span class="year">${title}</span><span class="sec-right"><span class="sec-count">${g.books.length}권</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
+      <div class="sec-body"${open ? '' : ' hidden'}>${bodyHtml}</div>
+    </section>`;
+  }
+  function doneGroupsHTML(done, mode) {
+    return groupBooks(done).map(g => {
+      const body = mode === 'list'
+        ? `<div class="list">${g.books.map(listRowHTML).join('')}</div>`
+        : `<div class="cover-grid">${g.books.map(doneCardHTML).join('')}</div>`;
+      return groupSectionHTML(g, body);
     }).join('');
   }
 
   function shelfCoverHTML(shown) {
     const reading = (LIST_TAB === '완독') ? [] : sortReading(shown.filter(b => bookFlags(b).reading));
-    const done = (LIST_TAB === '읽는 중') ? [] : sortDone(shown.filter(b => bookFlags(b).done));
+    const done = (LIST_TAB === '읽는 중') ? [] : shown.filter(b => bookFlags(b).done);
     let html = '';
     if (reading.length) {
       if (LIST_TAB === '읽는 중') {
@@ -1345,13 +1505,15 @@ button.st-row:hover{background:var(--bg-4);}
 
   function shelfListHTML(shown) {
     const reading = (LIST_TAB === '완독') ? [] : sortReading(shown.filter(b => bookFlags(b).reading));
-    const done = (LIST_TAB === '읽는 중') ? [] : sortDone(shown.filter(b => bookFlags(b).done));
-    let ordered;
-    if (LIST_TAB === '읽는 중') ordered = reading;
-    else if (LIST_TAB === '완독') ordered = done;
-    else ordered = [...reading, ...done.filter(b => !bookFlags(b).reading)];
-    if (!ordered.length) return '';
-    return `<div class="list">${ordered.map(listRowHTML).join('')}</div>`;
+    const done = (LIST_TAB === '읽는 중') ? [] : shown.filter(b => bookFlags(b).done);
+    let html = '';
+    if (reading.length) {
+      const body = `<div class="list">${reading.map(listRowHTML).join('')}</div>`;
+      if (LIST_TAB === '읽는 중') html += body;
+      else html += groupSectionHTML({ key: 'reading', label: '읽는 중', books: reading }, body);
+    }
+    if (done.length) html += doneGroupsHTML(done, 'list');
+    return html;
   }
 
   function emptyFilterHTML() {
@@ -1601,8 +1763,12 @@ button.st-row:hover{background:var(--bg-4);}
     return `<div class="cal-top"><span class="cal-summary" id="cal-summary">이 달 <b>${n}권</b>${ev.size ? ` · ${ev.size}일` : ''}</span></div>
       <div class="cal-sheet">
         <div class="cal-sheet-head">
-          <button type="button" class="cal-title-btn" id="cal-title" aria-label="연·월 선택"><b>${mo}월</b><span>${y}</span>${CHEV_DOWN_SM}</button>
-          <div class="cal-head-right">${todayBtn}<button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 달">‹</button><button type="button" class="cal-arrow" id="cal-next" aria-label="다음 달">›</button></div>
+          <div class="cal-month-nav">
+            <button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 달">‹</button>
+            <button type="button" class="cal-title-btn" id="cal-title" aria-label="연·월 선택"><b>${y}년 ${mo}월</b></button>
+            <button type="button" class="cal-arrow" id="cal-next" aria-label="다음 달">›</button>
+          </div>
+          <div class="cal-head-right">${todayBtn}</div>
         </div>
         ${calMonthGridHTML(y, mo, ev, now)}
       </div>
@@ -2480,6 +2646,7 @@ button.st-row:hover{background:var(--bg-4);}
     if (cm) cm.classList.toggle('on', CAL.scope === 'month');
     if (cy) cy.classList.toggle('on', CAL.scope === 'year');
     document.body.classList.toggle('view-settings', VIEW === 'settings');
+    syncGroupUI();
   }
 
   function render() {
@@ -2532,6 +2699,26 @@ button.st-row:hover{background:var(--bg-4);}
       render();
     });
     $('#filter-reset').addEventListener('click', () => resetFilters());
+    $('#f-group-btn').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const menu = $('#f-group-menu'), btn = $('#f-group-btn');
+      const open = menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    $('#f-group-menu').addEventListener('click', (ev) => {
+      const opt = ev.target.closest('.group-opt');
+      if (!opt) return;
+      const v = opt.dataset.value;
+      GROUP_BY = GROUP_VALUES.includes(v) ? v : 'year';
+      try { localStorage.setItem(LS_GROUP, GROUP_BY); } catch (e) {}
+      closeGroupMenu();
+      render();
+    });
+    document.addEventListener('click', (ev) => {
+      const wrap = $('#group-wrap');
+      if (wrap && !wrap.contains(ev.target)) closeGroupMenu();
+    });
 
     // tabbar
     $('#tab-shelf').addEventListener('click', () => setView('shelf'));
@@ -2662,6 +2849,7 @@ button.st-row:hover{background:var(--bg-4);}
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
         if (!$('#backup-confirm').hidden) { closeBackupConfirm(); return; }
+        if ($('#f-group-menu') && !$('#f-group-menu').hidden) { closeGroupMenu(); return; }
         const dm = $('#d-del-confirm'); if (dm && !dm.hidden) { dm.hidden = true; return; }
         if (!$('#ym-back').hidden) { $('#ym-back').hidden = true; return; }
         if ($('#search-modal').classList.contains('open')) { closeSearchModal(); return; }
@@ -2685,7 +2873,7 @@ button.st-row:hover{background:var(--bg-4);}
 (function(){
   const el = document.getElementById('brand-back');
   if(!el) return;
-  el.addEventListener('click', function(){ window.location.href = '../'; });
+  el.addEventListener('click', function(){ window.location.href = '../?v=' + Date.now(); });
 })();
 </script>
 </body>
