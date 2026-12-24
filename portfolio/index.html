@@ -806,6 +806,20 @@ html[data-theme="dark"] .da-kind.live{background:rgba(255,99,92,.18); color:#ff8
   .egg-cta{margin-left:auto}
 }
 
+/* ---- 05 BL easter egg preview: RIDI LOG 3D coverflow ---- */
+.egg-shot{
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  max-width:560px; margin:16px auto 4px; padding:28px 20px 18px; border-radius:24px;
+  border:1px solid var(--line);
+  background:radial-gradient(110% 80% at 50% 0%, var(--accent-soft), transparent 70%), var(--soft);
+}
+.egg-shot .shot-btn{width:min(62%, 220px)}
+.egg-shot .shot-cap{max-width:360px; font-size:12.5px; line-height:1.5}
+@media (max-width:560px){
+  .egg-shot{padding:18px 12px 14px}
+  .egg-shot .shot-btn{width:min(64%, 190px)}
+}
+
 /* =========================================================
    Accordion — UX · 설계 포인트
    ========================================================= */
@@ -1681,6 +1695,13 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
             <div class="acc-body" id="acc-booklog-4" role="region">
               <div class="acc-inner"><div class="acc-content">
                 <p>친구들을 위해 숨겨 둔 비밀 전환 기능입니다. 상단 로고 <b>BOOK LOG</b>를 누르면 <b>OOK</b>·<b>OG</b>가 흐려지며 <b>B·L</b>만 남고, 1탭 만에 일반 책장과 분리된 <b>리디용 비밀 책장</b>으로 넘어갑니다. 따로 모은 소장 목록은 <b>3D 커버플로우</b>와 <b>표지벽</b> 전환으로 감상할 수 있게 설계했습니다.</p>
+                <figure class="egg-shot">
+                  <button class="shot-btn" type="button" data-shot="img/ridi_coverflow.jpg" data-cap="B·L 비밀 책장 — 3D 커버플로우 &amp; 표지벽 전환 (샘플 12권 화면)" aria-label="B·L 비밀 책장 3D 커버플로우 화면 크게 보기">
+                    <span class="phone"><span class="screen"><span class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="island"></span><span class="sb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span><img src="img/ridi_coverflow.jpg" width="720" height="1558" loading="lazy" decoding="async" alt="RIDI LOG B·L 비밀 책장 — 3D 커버플로우로 표지 12권을 입체로 감상하는 화면"></span></span>
+                    <span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>크게 보기</span>
+                  </button>
+                  <figcaption class="shot-cap">B·L 비밀 책장 — 3D 커버플로우 &amp; 표지벽 전환 (샘플 12권 화면)</figcaption>
+                </figure>
                 <ul class="feat" style="margin-top:12px">
                   <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c4.4 0 7.5 3.2 8.7 5-.6.9-1.6 2.1-2.9 3.1M9.9 8.1A9.6 9.6 0 0 0 3.3 12c1.2 1.8 4.3 5 8.7 5 1.5 0 2.9-.4 4.1-1"/><path d="M4 4l16 16"/></svg></span><span><strong>B·L 로고 트릭</strong> — 상단 로고를 누르면 BOOK LOG의 OOK·OG가 흐려져 B·L만 남는 숨은 입구</span></li>
                   <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span><strong>1탭 전환</strong> — 보던 탭 위치를 그대로 이어 리디용 비밀 책장으로 바로 넘어감</span></li>
@@ -1765,7 +1786,7 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
 
 <!-- ================= LIGHTBOX ================= -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="화면 크게 보기" aria-hidden="true">
-  <span class="lb-count" id="lbCount">1 / 9</span>
+  <span class="lb-count" id="lbCount">1 / 10</span>
   <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="닫기">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
   </button>
