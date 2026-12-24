@@ -1808,28 +1808,32 @@ button.st-row:hover{background:var(--bg-4);}
   function cfIsDesktop() { return window.innerWidth >= 820; }
   function cfWindowW() { return cfIsDesktop() ? 8 : 4; }
   function cfGeom(d) {
+    // v3.2.1: side covers face INWARD toward the center (like the reference) — outer edge is nearest to the viewer.
+    // dx is wide enough that the rotated inner edge never crosses the center cover's projected edge
+    // (perspective 1000/1500px, center at z=0 half-width 83/115px).
     if (cfIsDesktop()) {
       const T = [
         { dx: 0, z: 0, ry: 0, op: 1 },
-        { dx: 172, z: 110, ry: 50, op: 1 },
-        { dx: 311, z: 230, ry: 56, op: 1 },
-        { dx: 432, z: 350, ry: 60, op: 1 },
-        { dx: 506, z: 400, ry: 60, op: .98 },
-        { dx: 589, z: 500, ry: 63, op: .94 },
-        { dx: 660, z: 600, ry: 65, op: .86 },
-        { dx: 720, z: 700, ry: 67, op: .76 },
-        { dx: 775, z: 800, ry: 68, op: .62 },
-        { dx: 820, z: 900, ry: 69, op: .45 }
+        { dx: 218, z: 95, ry: 50, op: 1 },
+        { dx: 319, z: 180, ry: 56, op: 1 },
+        { dx: 421, z: 280, ry: 60, op: 1 },
+        { dx: 513, z: 380, ry: 60, op: .98 },
+        { dx: 596, z: 480, ry: 63, op: .94 },
+        { dx: 678, z: 580, ry: 65, op: .86 },
+        { dx: 755, z: 680, ry: 67, op: .76 },
+        { dx: 832, z: 780, ry: 68, op: .62 },
+        { dx: 904, z: 880, ry: 69, op: .45 },
+        { dx: 971, z: 980, ry: 70, op: .45 }
       ];
       return T[Math.min(d, T.length - 1)];
     }
     const T = [
       { dx: 0, z: 0, ry: 0, op: 1 },
-      { dx: 84, z: 70, ry: 48, op: 1 },
-      { dx: 140, z: 150, ry: 54, op: 1 },
-      { dx: 186, z: 230, ry: 58, op: .95 },
-      { dx: 224, z: 310, ry: 62, op: .82 },
-      { dx: 256, z: 390, ry: 65, op: .58 }
+      { dx: 160, z: 75, ry: 48, op: 1 },
+      { dx: 205, z: 150, ry: 54, op: 1 },
+      { dx: 250, z: 230, ry: 58, op: .95 },
+      { dx: 291, z: 310, ry: 62, op: .82 },
+      { dx: 328, z: 390, ry: 65, op: .58 }
     ];
     return T[Math.min(d, T.length - 1)];
   }
@@ -1913,7 +1917,8 @@ button.st-row:hover{background:var(--bg-4);}
     const sign = d < 0 ? -1 : 1;
     el.style.setProperty('--dx', (sign * g.dx) + 'px');
     el.style.setProperty('--dz', (-g.z) + 'px');
-    el.style.setProperty('--ry', (sign * g.ry) + 'deg');
+    // left books rotate +, right books rotate −: both turn their inner edge away so the fan faces the center
+    el.style.setProperty('--ry', (-sign * g.ry) + 'deg');
     el.style.setProperty('--op', String(g.op));
     el.style.zIndex = String(200 - Math.abs(d));
     el.classList.toggle('is-active', d === 0);
