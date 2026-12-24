@@ -1385,7 +1385,7 @@ button.st-row:hover{background:var(--bg-4);}
 
   // ------------------------------------------------------------------ helpers
   const STATUS = ['완독', '읽는 중', '읽고 싶음'];
-  const STATUS_LABEL = { '완독': '완독', '읽는 중': '읽는 중', '읽고 싶음': '읽고 싶은 책' };
+  const STATUS_LABEL = { '완독': '다 읽은 책', '읽는 중': '읽는 중', '읽고 싶음': '읽고 싶은 책' };
   // stored value stays '읽고 싶음' (app.py / seeds / Notion); older 'wish' / '위시' / 'done' / 'reading' are accepted too
   function normStatus(s) {
     const v = String(s == null ? '' : s).trim();
@@ -1399,7 +1399,7 @@ button.st-row:hover{background:var(--bg-4);}
   // a book can carry several flags at once (완독 + 다시 읽는 중 + 읽고 싶음) on ONE entry.
   // b.flags is the source of truth; legacy books without it derive their flags from b.status.
   const FLAG_KEY = { '완독': 'done', '읽는 중': 'reading', '읽고 싶음': 'wish' };
-  const FLAG_LABEL = { done: '완독', reading: '읽는 중', wish: '읽고 싶은 책' };
+  const FLAG_LABEL = { done: '다 읽은 책', reading: '읽는 중', wish: '읽고 싶은 책' };
   function bookFlags(b) {
     const f = b && b.flags;
     if (f && typeof f === 'object' && !Array.isArray(f)) {
@@ -2599,7 +2599,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.7</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.7.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
