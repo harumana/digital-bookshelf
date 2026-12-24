@@ -2545,7 +2545,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.2</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.3</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -2572,6 +2572,17 @@ button.st-row:hover{background:var(--bg-4);}
   function onSettingsClick(ev) {
     const t = ev.target.closest('button');
     if (!t) return;
+    if (t.id === 'set-refresh') {
+      toast('최신 버전을 불러오는 중…');
+      const go = () => { location.replace(location.pathname + '?v=' + Date.now()); };
+      try {
+        const jobs = [];
+        if (window.caches && caches.keys) jobs.push(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))));
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))));
+        Promise.all(jobs).finally(go);
+      } catch (e) { go(); }
+      return;
+    }
     if (t.id === 'set-export') { exportBackup(); return; }
     if (t.id === 'set-import') { const i = $('#backup-file'); if (i) { i.value = ''; i.click(); } return; }
     if (t.id === 'set-clear') { CLEAR_CONFIRM = true; render(); return; }
