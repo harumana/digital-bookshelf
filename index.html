@@ -13,6 +13,16 @@
 <meta name="theme-color" content="#1B1B1D">
 <meta name="apple-mobile-web-app-title" content="BOOK LOG">
 <meta name="application-name" content="BOOK LOG">
+<meta name="description" content="제목만 검색하면 표지·책등·쪽수가 자동으로 채워지는 나만의 디지털 책장 · 독서 기록">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BOOK LOG">
+<meta property="og:description" content="제목만 검색하면 표지·책등이 채워지는 내 책장">
+<meta property="og:url" content="https://harumana.github.io/digital-bookshelf/">
+<meta property="og:image" content="https://harumana.github.io/digital-bookshelf/og-image.png?v=58">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BOOK LOG">
+<meta name="twitter:description" content="제목만 검색하면 표지·책등이 채워지는 내 책장">
+<meta name="twitter:image" content="https://harumana.github.io/digital-bookshelf/og-image.png?v=58">
 <style>
 :root{
   color-scheme: light dark;
@@ -113,7 +123,7 @@ input, select, textarea{font:inherit; color:inherit;}
   border-top:1px solid var(--line);
   padding-bottom:max(8px, env(safe-area-inset-bottom));
 }
-.tabbar-inner{max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:6px 10px 0;}
+.tabbar-inner{max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:6px 6px 0;}
 .tabbar button{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
   height:50px; min-width:0; border-radius:12px; color:var(--ink-3);
@@ -163,19 +173,13 @@ input, select, textarea{font:inherit; color:inherit;}
   position:absolute; top:2px; right:2px; width:5px; height:5px; border-radius:50%;
   background:#E8C547; box-shadow:0 0 0 1.5px var(--bg); pointer-events:none;
 }
-.fav-seg{display:inline-flex; align-items:center; gap:8px; height:24px; padding:0; border-radius:0; background:transparent; flex:none;}
-.fav-opt{
-  position:relative; display:inline-flex; align-items:center; justify-content:center; height:22px; min-width:0; padding:0 1px;
-  border-radius:0; font-size:11.5px; font-weight:500; letter-spacing:.005em; color:#A1A1AA;
-  background:transparent; box-shadow:none; transition:color .15s;
-}
-.fav-opt svg{width:12px; height:12px; display:block; fill:none; stroke:currentColor; stroke-width:1.8;}
-.fav-opt.fav-star{padding:0 1px;}
-.fav-opt:hover{color:var(--ink-2);}
-.fav-opt.on{background:transparent; color:var(--ink); font-weight:700; box-shadow:none;}
-.fav-opt.on::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:1.5px; border-radius:1px; background:currentColor;}
-.fav-opt.fav-star.on{color:#E8C547;}
-.fav-opt.fav-star.on svg{fill:#E8C547; stroke:#E8C547;}
+/* favourite toggle — pure monochrome star button in the tool row (#A1A1AA off / #E8C547 on) */
+.fav-btn{color:#A1A1AA;}
+.fav-btn svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8;}
+.fav-btn:hover{color:#A1A1AA;}
+.fav-btn.on{color:#E8C547;}
+.fav-btn.on svg{fill:#E8C547; stroke:#E8C547;}
+.fav-btn.on:hover{color:#E8C547;}
 /* floating add button (FAB) — bottom-right just above the bottom tab bar */
 .fab-add{
   position:fixed; right:max(16px, env(safe-area-inset-right));
@@ -225,7 +229,7 @@ body.view-settings .fab-add{display:none;}
 
 .count-row{display:flex; align-items:center; gap:7px; margin-top:1px; font-size:12px; color:var(--ink-3); min-height:28px;}
 .count-row b{color:var(--ink-2); font-weight:600;}
-#count-text{flex:none; white-space:nowrap; font-size:11.5px;}
+#count-text{flex:none; white-space:nowrap; font-size:13px; font-weight:500; letter-spacing:-.005em;}
 .hint{display:none; flex:1 1 auto; min-width:0; margin-left:2px; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .row-tools-right{display:flex; align-items:center; gap:2px; margin-left:auto; flex:none;}
 .row-tools-right .group-wrap{margin-left:2px;}
@@ -275,10 +279,11 @@ main{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:8px 
 main > #shelf-view, main > #list-view{padding:0 16px;}
 @media (min-width:820px){ main > #shelf-view, main > #list-view{padding:0 24px;} }
 
-.shelf-section{margin-top:26px;}
-.section-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:0 2px 9px;}
-.year{margin:0; font-size:23px; font-weight:800; letter-spacing:-.03em; line-height:1.2; color:var(--ink);}
-.sec-count{font-size:13px; font-weight:400; color:var(--ink-3);}
+.shelf-section{margin-top:24px;}
+.section-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 2px 7px;}
+.year{margin:0; font-size:13px; font-weight:700; letter-spacing:-.01em; line-height:1.3; color:var(--ink-2);}
+.sec-count{font-size:11px; font-weight:500; color:#A1A1AA; font-variant-numeric:tabular-nums;}
+@media (prefers-color-scheme: dark){ .sec-count{color:#787880;} }
 
 .shelf-row{
   position:relative; border:1px solid var(--line); border-radius:8px; background:var(--shelf-bg);
@@ -305,8 +310,7 @@ main > #shelf-view, main > #list-view{padding:0 16px;}
   opacity:.75;
 }
 @media (min-width:820px){
-  .shelf-section{margin-top:32px;}
-  .year{font-size:25px;}
+  .shelf-section{margin-top:26px;}
   .shelf-row{padding:24px 14px 0; margin-bottom:16px;}
   .books-row{gap:3px;}
   .books-row::after{left:-14px; right:-14px;}
@@ -438,26 +442,85 @@ body.dragging .book{cursor:grabbing;}
   writing-mode:vertical-rl; text-orientation:mixed; overflow:hidden;
 }
 
-/* ---------------------------------------------------------------- wish (collapsible) */
-.wish-section{margin-top:0;}
-.wish-head{
-  display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
-  padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--bg);
-  text-align:left; transition:border-color .15s, background .15s;
+/* ---------------------------------------------------------------- reading zone (floating cover cards) */
+.reading-section{margin-top:14px;}
+.reading-row{
+  display:flex; gap:14px; overflow-x:auto; margin:0 -16px; padding:2px 16px 6px;
+  scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none;
 }
-.wish-head:hover{border-color:var(--line-3); background:var(--bg-4);}
-.wish-title{font-size:15.5px; font-weight:700; letter-spacing:-.01em; color:var(--ink); display:inline-flex; align-items:baseline; gap:8px;}
-.wish-title small{font-size:12.5px; font-weight:500; color:var(--ink-3);}
-.wish-chev{font-size:12px; color:var(--ink-3); display:inline-block; transition:transform .18s; line-height:1;}
-.wish-section.open .wish-chev{transform:rotate(90deg);}
-.wish-body{margin-top:12px;}
+.reading-row::-webkit-scrollbar{display:none;}
+.read-card{
+  flex:0 0 calc((100% - 14px) / 2); min-width:128px; max-width:200px; scroll-snap-align:start;
+  display:flex; flex-direction:column; align-items:stretch; gap:6px; text-align:left;
+  background:transparent; border:0; padding:0;
+}
+.rc-cover{
+  position:relative; width:100%; aspect-ratio:0.69; border-radius:5px; overflow:hidden;
+  background:var(--bg-3); border:1px solid #EBEBEA;
+  box-shadow:0 6px 18px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.05);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.read-card:active .rc-cover{transform:scale(.985);}
+.rc-cover img{width:100%; height:100%; object-fit:cover; display:block;}
+.rc-cover .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; color:#fff; background:var(--spine,#5B6478);}
+.rc-title{
+  margin-top:2px; font-size:13px; font-weight:700; letter-spacing:-.012em; line-height:1.32; color:var(--ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.rc-bar{display:block; height:3px; border-radius:2px; background:#F0F0EE; overflow:hidden;}
+.rc-bar i{display:block; height:100%; border-radius:2px; background:#18181B;}
+.rc-read{display:block; font-size:11px; font-weight:500; color:var(--ink-3); letter-spacing:-.005em; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+@media (prefers-color-scheme: dark){
+  .rc-cover{border-color:#2A2A30;}
+  .rc-bar{background:#26262B;}
+  .rc-bar i{background:#F4F4F5;}
+}
 @media (min-width:820px){
-  .wish-head{padding:14px 18px;}
-  .wish-title{font-size:17px;}
+  .reading-row{margin:0 -24px; padding:2px 24px 8px; gap:16px;}
+  .read-card{flex-basis:180px;}
 }
+.wish-section{margin-top:26px;}
 
 /* ---------------------------------------------------------------- list view */
-.list{display:flex; flex-direction:column; gap:8px; margin-top:18px;}
+.list{display:flex; flex-direction:column; margin-top:4px;}
+.list-tabs{display:flex; align-items:center; gap:18px; margin-top:6px; padding:2px 2px 0;}
+.list-tab{
+  position:relative; height:32px; padding:0 1px; display:inline-flex; align-items:center;
+  font-size:13.5px; font-weight:500; letter-spacing:-.005em; color:#A1A1AA; white-space:nowrap;
+  background:transparent; border:0; transition:color .15s;
+}
+.list-tab:hover{color:var(--ink-2);}
+.list-tab.on{color:var(--ink); font-weight:700;}
+.list-tab.on::after{content:""; position:absolute; left:0; right:0; bottom:2px; height:1.5px; border-radius:1px; background:currentColor;}
+.lrow{display:flex; align-items:center; gap:12px; width:100%; padding:11px 2px; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--line);}
+.lrow:last-child{border-bottom:0;}
+.lrow-cover{flex:none; width:38px; height:54px; border-radius:3px; overflow:hidden; background:var(--bg-3); border:1px solid #EBEBEA; box-shadow:0 1px 3px rgba(0,0,0,.08); position:relative;}
+@media (prefers-color-scheme: dark){ .lrow-cover{border-color:#2A2A30;} }
+.lrow-cover img{width:100%; height:100%; object-fit:cover; display:block;}
+.lrow-cover .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; color:#fff; background:var(--spine,#5B6478);}
+.lrow-body{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+.lrow-title{display:flex; align-items:center; gap:4px; min-width:0; font-size:14.5px; font-weight:700; letter-spacing:-.012em; color:var(--ink); line-height:1.3;}
+.lrow-title-txt{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.lrow-sub{font-size:12px; color:var(--ink-3); letter-spacing:-.005em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.lrow-sub b{font-weight:600; color:var(--ink-2);}
+.lrow-bar{display:block; height:2.5px; margin-top:3px; border-radius:2px; background:#F0F0EE; overflow:hidden;}
+.lrow-bar i{display:block; height:100%; border-radius:2px; background:#18181B;}
+@media (prefers-color-scheme: dark){
+  .lrow-bar{background:#26262B;}
+  .lrow-bar i{background:#F4F4F5;}
+}
+.lrow > .stamp{flex:0 0 20px; margin-left:2px;}
+/* icon-only status indicator on list rows (no box, no background) */
+.lrow-ind{flex:none; display:inline-flex; align-items:center; justify-content:flex-end; min-width:24px; height:20px; margin-left:2px;}
+.lrow-ind svg{width:16px; height:16px; display:block;}
+.lrow-ind.done{color:var(--ink);}
+.lrow-ind.done svg{stroke-width:2.2;}
+.lrow-ind.read{color:var(--ink-2);}
+.lrow-ind.read svg{stroke-width:1.9;}
+.lrow-ind.wish{color:#71717A;}
+.lrow-ind.wish svg{stroke-width:1.9;}
+@media (prefers-color-scheme: dark){ .lrow-ind.wish{color:#A1A1AA;} }
+.lrow-pct{font-size:12px; font-weight:600; color:var(--ink-2); letter-spacing:-.01em; font-variant-numeric:tabular-nums; white-space:nowrap;}
 .card{
   display:flex; gap:14px; align-items:center; text-align:left; width:100%;
   padding:12px 14px; background:var(--bg-2); border:1px solid var(--line); border-radius:12px;
@@ -579,6 +642,17 @@ body.dragging .book{cursor:grabbing;}
 .d-chip.on{background:var(--btn-bg); color:var(--btn-ink);}
 .d-chip.on:hover{color:var(--btn-ink);}
 .d-chip[disabled]{opacity:.4; cursor:default;}
+.prop-page{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:center; min-width:0; flex-wrap:nowrap;}
+.page-badge{display:inline-flex; align-items:center; justify-content:center; min-width:40px; height:24px; padding:0 7px; border-radius:999px; background:var(--btn-bg); color:var(--btn-ink); font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em;}
+.page-range{appearance:none; -webkit-appearance:none; width:100%; min-width:0; height:3px; border-radius:2px; background:#F0F0EE; outline:0; padding:0; margin:0;}
+.page-range::-webkit-slider-thumb{appearance:none; -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--ink); border:2px solid var(--bg); box-shadow:0 1px 3px rgba(0,0,0,.25); cursor:pointer;}
+.page-range::-moz-range-thumb{width:14px; height:14px; border-radius:50%; background:var(--ink); border:2px solid var(--bg); box-shadow:0 1px 3px rgba(0,0,0,.25); cursor:pointer;}
+@media (prefers-color-scheme: dark){ .page-range{background:#2E2E34;} }
+.page-num-wrap{display:inline-flex; align-items:baseline; gap:3px; flex:none;}
+.d-inline-input.page-num{flex:none; width:46px; margin:0; padding:0 4px; height:28px; background:var(--bg-3); border-radius:7px; text-align:right; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums;}
+.d-inline-input.page-num:hover{background:var(--bg-3);}
+.d-inline-input.page-num:focus{background:var(--bg-3); box-shadow:inset 0 0 0 1px var(--ink);}
+.page-total{font-size:11px; font-weight:500; color:var(--ink-3); white-space:nowrap; font-variant-numeric:tabular-nums;}
 .prop-dates{flex-wrap:wrap; gap:5px;}
 .date-pill{
   position:relative; flex:1 1 100px; min-width:108px; height:28px;
@@ -764,18 +838,18 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator{opacity:.55; c
 .cand-added{display:none; align-items:center; font-size:11px; font-weight:600; color:var(--ink-3); white-space:nowrap;}
 .cand.added .cand-added{display:inline-flex;}
 .cand.added{border-color:var(--line-2);}
-.cand-quick{flex:none; display:flex; align-items:center; gap:3px;}
+.cand-quick{flex:none; display:flex; align-items:center; gap:2px;}
 .qa{
-  width:24px; height:24px; padding:0; border:0; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;
-  font-size:10.5px; font-weight:700; line-height:1; letter-spacing:0;
-  transition:transform .1s, opacity .15s;
+  width:26px; height:26px; padding:0; border:0; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;
+  background:transparent; line-height:1; transition:transform .1s, opacity .15s;
 }
-.qa svg{width:11px; height:11px; display:block;}
+.qa svg{width:15px; height:15px; display:block;}
 .qa:active{transform:scale(.92);}
-.qa-done{background:var(--stamp-done-bg); color:var(--stamp-done-ink);}
-.qa-read{background:var(--stamp-read-bg); color:var(--stamp-read-ink);}
-.qa-wish{background:transparent; color:var(--stamp-wish-ink);}
-.qa:hover{opacity:.8;}
+.qa-done{color:var(--ink);}
+.qa-read{color:var(--ink-2);}
+.qa-wish{color:#71717A;}
+@media (prefers-color-scheme: dark){ .qa-wish{color:#A1A1AA;} }
+.qa:hover{opacity:.62;}
 .cand-swatch{flex:none; width:8px; height:44px; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);}
 
 .pick{margin-top:16px; padding:14px; border-radius:14px; background:var(--bg-3); border:0; display:flex; gap:16px;}
@@ -821,6 +895,30 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator{opacity:.55; c
 /* ---------------------------------------------------------------- calendar view */
 main > #calendar-view{padding:0 16px;}
 @media (min-width:820px){ main > #calendar-view{padding:0 24px;} }
+main > #memo-view{padding:0 16px;}
+@media (min-width:820px){ main > #memo-view{padding:0 24px;} }
+
+/* ---------------------------------------------------------------- memo view */
+.memo-list{display:flex; flex-direction:column; gap:12px; margin-top:10px;}
+.memo-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:4px 2px 0;}
+.memo-head h2{margin:0; font-size:13px; font-weight:700; letter-spacing:-.01em; color:var(--ink-2);}
+.memo-head span{font-size:11px; font-weight:500; color:#A1A1AA; font-variant-numeric:tabular-nums;}
+@media (prefers-color-scheme: dark){ .memo-head span{color:#787880;} }
+.mcard{display:flex; flex-direction:column; gap:8px; width:100%; text-align:left; padding:14px 14px 15px; background:var(--bg); border:1px solid var(--line); border-radius:12px; transition:border-color .15s, box-shadow .15s;}
+.mcard:hover{border-color:var(--line-3); box-shadow:0 2px 10px -4px rgba(0,0,0,.08);}
+.mcard-head{display:flex; align-items:center; gap:10px; min-width:0;}
+.mcard-cover{flex:none; width:24px; height:34px; border-radius:2px; overflow:hidden; background:var(--bg-3); border:1px solid #EBEBEA; position:relative;}
+@media (prefers-color-scheme: dark){ .mcard-cover{border-color:#2A2A30;} }
+.mcard-cover img{width:100%; height:100%; object-fit:cover; display:block;}
+.mcard-cover .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; background:var(--spine,#5B6478);}
+.mcard-meta{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px;}
+.mcard-title{font-size:13.5px; font-weight:700; letter-spacing:-.012em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mcard-by{font-size:11px; color:var(--ink-3); letter-spacing:-.005em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mcard-memo{font-size:13.5px; font-weight:600; color:#18181B; line-height:1.55; letter-spacing:-.01em; word-break:keep-all; white-space:pre-wrap;}
+@media (prefers-color-scheme: dark){ .mcard-memo{color:var(--ink);} }
+.mcard-notes{font-size:12px; font-weight:400; color:#52525B; line-height:1.6; letter-spacing:-.005em; word-break:keep-all; white-space:pre-wrap; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+@media (prefers-color-scheme: dark){ .mcard-notes{color:var(--ink-2);} }
+.mcard-sep{height:1px; background:var(--line); margin:1px 0;}
 
 .cal-bar{display:flex; align-items:center; gap:5px 8px; margin:10px 0 8px; flex-wrap:wrap;}
 .cal-top{display:flex; align-items:center; gap:8px; margin:10px 0 0; min-height:28px;}
@@ -1047,21 +1145,18 @@ button.st-row:hover{background:var(--bg-4);}
       </div>
     </div>
     <div class="count-row row-tools">
-      <div class="fav-seg" id="fav-seg" role="group" aria-label="즐겨찾기">
-        <button type="button" class="fav-opt on" data-fav="0" aria-pressed="true">All</button>
-        <button type="button" class="fav-opt fav-star" data-fav="1" aria-pressed="false" aria-label="즐겨찾기만" title="즐겨찾기만">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>
-        </button>
-      </div>
       <span id="count-text"></span>
       <span class="hint" id="count-hint">누르면 상세 · 꾹 누르면 순서 이동</span>
       <div class="row-tools-right">
+        <button type="button" class="icon-btn fav-btn" id="fav-btn" aria-label="즐겨찾기만" aria-pressed="false" title="즐겨찾기만">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>
+        </button>
         <button type="button" class="icon-btn search-toggle" id="search-btn" aria-label="검색" aria-expanded="false" aria-controls="search-panel" title="검색">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <i class="filter-dot" id="search-dot" hidden></i>
         </button>
         <button type="button" class="icon-btn filter-btn" id="filter-btn" aria-label="필터" aria-expanded="false" aria-controls="filter-panel" title="필터">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="var(--bg)"/><circle cx="15" cy="17" r="2.2" fill="var(--bg)"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
           <i class="filter-dot" id="filter-dot" hidden></i>
         </button>
         <div class="group-wrap" id="group-wrap">
@@ -1085,6 +1180,7 @@ button.st-row:hover{background:var(--bg-4);}
   <div id="shelf-view"></div>
   <div id="list-view" hidden></div>
   <div id="calendar-view" hidden></div>
+  <div id="memo-view" hidden></div>
   <div id="settings-view" hidden></div>
 </main>
 <footer class="foot" id="foot"></footer>
@@ -1094,6 +1190,7 @@ button.st-row:hover{background:var(--bg-4);}
     <button type="button" id="tab-shelf" class="on" role="tab" aria-selected="true"><svg class="tab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 20h18.8"/><rect x="4" y="8.6" width="3.4" height="11.4" rx="0.5"/><rect x="9.7" y="6.2" width="3.4" height="13.8" rx="0.5"/><rect x="15.9" y="7.2" width="3.4" height="12.8" rx="0.5" transform="rotate(13 15.9 20)"/></svg><span class="tab-label">책장</span></button>
     <button type="button" id="tab-list" role="tab" aria-selected="false"><svg class="tab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/><path d="M8 6.5h12M8 12h12M8 17.5h12"/></svg><span class="tab-label">목록</span></button>
     <button type="button" id="tab-cal" role="tab" aria-selected="false"><svg class="tab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 9.7h17"/></svg><span class="tab-label">달력</span></button>
+    <button type="button" id="tab-memo" role="tab" aria-selected="false"><svg class="tab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8.5 3v18"/><path d="M12.5 8h4.5M12.5 12h4.5"/></svg><span class="tab-label">메모</span></button>
     <button type="button" id="tab-settings" role="tab" aria-selected="false"><svg class="tab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tab-label">설정</span></button>
   </div>
 </nav>
@@ -1158,13 +1255,12 @@ button.st-row:hover{background:var(--bg-4);}
   const _NOW0 = new Date();
   let CAL = { scope: 'month', y: _NOW0.getFullYear(), m: _NOW0.getMonth(), day: null }; // m is 0-based
   let CAL_FLIP = 0; // +1 / -1 → page-flip animation for the next month render
-  let WISH_OPEN = false;
+  let LIST_TAB = ''; // list view underline tab: '' | '완독' | '읽는 중' | '읽고 싶음'
   let CLEAR_CONFIRM = false;
   let GROUP_BY = 'year'; // 'year' | 'genre' | 'series'
   let FILTER_OPEN = false; // collapsible filter panel under the header row
   let SEARCH_OPEN = false; // collapsible search input under the header row
   let LAST_FILTER_YEAR = ''; // last year filter seen — jumps the calendar to that year when chosen
-  try { WISH_OPEN = localStorage.getItem('bookshelf:wishOpen') === '1'; } catch (e) {}
   try { const g = localStorage.getItem('bookshelf:groupBy'); if (g === 'year' || g === 'genre' || g === 'series' || g === 'author') GROUP_BY = g; } catch (e) {}
 
   // ------------------------------------------------------------------ helpers
@@ -1258,6 +1354,28 @@ button.st-row:hover{background:var(--bg-4);}
   }
   const STAMP_CHAR = { '완독': '完', '읽는 중': '中' };
   const BOOKMARK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+  // icon-only status indicators (list rows, quick-add) — zero box, zero background
+  const CHECK_SVG16 = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>';
+  const BOOKOPEN_SVG16 = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>';
+  const BOOKMARK_SVG16 = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+
+  // reading progress: { cur, pages, pct } from book.currentPage / book.pages
+  function progressInfo(b) {
+    const pages = Number(b && b.pages);
+    const hasPages = Number.isFinite(pages) && pages > 0;
+    const raw = b ? b.currentPage : null;
+    const hasCp = raw != null && raw !== '' && Number.isFinite(Number(raw)) && Number(raw) >= 0;
+    if (!hasCp) return { used: false, hasPages, cur: null, pages: hasPages ? pages : null, pct: null };
+    const cur = Math.round(Number(raw));
+    if (!hasPages) return { used: true, hasPages: false, cur, pages: null, pct: null };
+    const clamped = clamp(cur, 0, pages);
+    return { used: true, hasPages: true, cur: clamped, pages, pct: Math.round(clamp(clamped / pages, 0, 1) * 100) };
+  }
+  function progressReadout(pi) {
+    if (pi.used && pi.pct != null) return `${pi.cur} / ${pi.pages}쪽 · ${pi.pct}%`;
+    if (pi.used) return `${pi.cur}쪽`;
+    return '';
+  }
   function statusPill(s) {
     const v = normStatus(s);
     const ko = statusLabel(v);
@@ -1383,11 +1501,11 @@ button.st-row:hover{background:var(--bg-4);}
   }
 
   function syncFavUI() {
-    $$('#fav-seg .fav-opt').forEach(b => {
-      const on = (b.dataset.fav === '1') === !!FILTER.fav;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
+    const btn = $('#fav-btn');
+    if (!btn) return;
+    const on = !!FILTER.fav;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', String(on));
   }
 
   function syncSearchUI() {
@@ -1725,34 +1843,103 @@ button.st-row:hover{background:var(--bg-4);}
     return rows;
   }
 
-  function shelfHTML(groups) {
+  // top zone — 읽는 중: floating, airy borderless cover cards (no wooden shelf)
+  function readingCardHTML(b) {
+    const pi = progressInfo(b);
+    const bg = esc(b.spineColor || '#5B6478');
+    const cover = b.coverUrl
+      ? `<img src="${esc(imgURL(b.coverUrl))}" alt="" loading="lazy" onerror="this.style.display='none';var n=this.nextElementSibling;if(n)n.hidden=false;"><span class="noimg" hidden>${esc(String(b.title || '?').slice(0, 1))}</span>`
+      : `<span class="noimg">${esc(String(b.title || '?').slice(0, 1))}</span>`;
+    const pctW = pi.pct != null ? pi.pct : 0;
+    const readout = pi.used ? esc(progressReadout(pi)) : '<span class="rc-hint">진행률 기록</span>';
+    const label = [b.title, b.author, '읽는 중', progressReadout(pi)].filter(Boolean).join(' · ');
+    return `<button type="button" class="read-card" data-id="${esc(b.id)}" aria-label="${esc(label)}">
+      <span class="rc-cover" style="--spine:${bg}">${cover}</span>
+      <span class="rc-title">${esc(b.title)}</span>
+      <span class="rc-bar" aria-hidden="true"><i style="width:${pctW}%"></i></span>
+      <span class="rc-read">${readout}</span>
+    </button>`;
+  }
+
+  function readingZoneHTML(books) {
+    if (!books.length) return '';
+    return `<section class="shelf-section reading-section" data-key="reading">
+      <div class="section-head"><h2 class="year">읽는 중</h2><span class="sec-count">${books.length}권</span></div>
+      <div class="reading-row" id="reading-row">${books.map(readingCardHTML).join('')}</div>
+    </section>`;
+  }
+
+  function shelfHTML(list) {
     const shelfEl = $('#shelf-view');
     const cs = getComputedStyle(shelfEl);
     const contentW = shelfEl.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     const framePad = window.innerWidth >= 820 ? 14 : 12;
     const avail = Math.max(120, contentW - framePad * 2 - 2);
-    return groups.map(g => {
+    const reading = list.filter(b => normStatus(b.status) === '읽는 중');
+    const wish = list.filter(b => normStatus(b.status) === '읽고 싶음');
+    const done = list.filter(b => normStatus(b.status) === '완독');
+    const groups = groupBooks(done);
+    const groupHTML = (g) => {
       const rows = packRows(g.books, avail);
       const rowsHtml = rows.map(r => `<div class="shelf-row"><div class="books-row">${r.map(b => bookBtnHTML(b)).join('')}</div><div class="ledge"></div></div>`).join('');
-      if (g.key === 'wish') {
-        return `
-        <section class="shelf-section wish-section${WISH_OPEN ? ' open' : ''}" data-key="wish">
-          <button type="button" class="wish-head" id="wish-toggle" aria-expanded="${WISH_OPEN ? 'true' : 'false'}" aria-controls="wish-body">
-            <span class="wish-title">위시 <small>${g.books.length}권</small></span>
-            <span class="wish-chev" aria-hidden="true">▸</span>
-          </button>
-          ${WISH_OPEN ? `<div class="wish-body" id="wish-body">${rowsHtml}</div>` : ''}
-        </section>`;
-      }
-      return `
-        <section class="shelf-section" data-key="${g.key}">
-          <div class="section-head">
-            <h2 class="year">${esc(g.label)}</h2>
-            <span class="sec-count">${g.books.length}권</span>
-          </div>
-          ${rowsHtml}
-        </section>`;
-    }).join('');
+      return `<section class="shelf-section" data-key="${g.key}">
+        <div class="section-head"><h2 class="year">${esc(g.label)}</h2><span class="sec-count">${g.books.length}권</span></div>
+        ${rowsHtml}
+      </section>`;
+    };
+    let html = readingZoneHTML(reading);
+    html += groups.map(groupHTML).join('');
+    if (wish.length) {
+      const rows = packRows(wish, avail);
+      const rowsHtml = rows.map(r => `<div class="shelf-row"><div class="books-row">${r.map(b => bookBtnHTML(b)).join('')}</div><div class="ledge"></div></div>`).join('');
+      html += `<section class="shelf-section wish-section" data-key="wish">
+        <div class="section-head"><h2 class="year">읽고 싶은 책</h2><span class="sec-count">${wish.length}권</span></div>
+        ${rowsHtml}
+      </section>`;
+    }
+    return html;
+  }
+
+  // 목록 tab: flat underline filter tabs + minimal rows (cover 38×54, icon-only status)
+  const LIST_TABS = [['', '전체'], ['완독', '완독'], ['읽는 중', '읽는 중'], ['읽고 싶음', '읽고 싶은 책']];
+  function listTabsHTML() {
+    return `<div class="list-tabs" role="tablist" aria-label="상태별 보기">${LIST_TABS.map(([v, label]) => `<button type="button" class="list-tab${LIST_TAB === v ? ' on' : ''}" role="tab" aria-selected="${LIST_TAB === v}" data-list-tab="${v}">${label}</button>`).join('')}</div>`;
+  }
+
+  function listIndicatorHTML(b) {
+    const st = normStatus(b.status);
+    if (st === '완독') return `<span class="lrow-ind done" role="img" aria-label="완독" title="완독">${CHECK_SVG16}</span>`;
+    if (st === '읽는 중') {
+      const pi = progressInfo(b);
+      if (pi.pct != null) return `<span class="lrow-ind read" role="img" aria-label="읽는 중 ${pi.pct}%" title="읽는 중"><span class="lrow-pct">${pi.pct}%</span></span>`;
+      return `<span class="lrow-ind read" role="img" aria-label="읽는 중" title="읽는 중">${BOOKOPEN_SVG16}</span>`;
+    }
+    return `<span class="lrow-ind wish" role="img" aria-label="위시리스트" title="위시리스트">${BOOKMARK_SVG16}</span>`;
+  }
+
+  function listRowHTML(b) {
+    const st = normStatus(b.status);
+    const bg = esc(b.spineColor || '#5B6478');
+    const cover = b.coverUrl
+      ? `<img src="${esc(imgURL(b.coverUrl))}" alt="" loading="lazy" onerror="this.style.display='none';var n=this.nextElementSibling;if(n)n.hidden=false;"><span class="noimg" hidden>${esc(String(b.title || '?').slice(0, 1))}</span>`
+      : `<span class="noimg">${esc(String(b.title || '?').slice(0, 1))}</span>`;
+    let sub, bar = '';
+    if (st === '읽는 중') {
+      const pi = progressInfo(b);
+      sub = esc(b.author || '저자 미상') + (pi.pct != null ? ` · <b>${pi.pct}%</b>` : '');
+      bar = `<span class="lrow-bar" aria-hidden="true"><i style="width:${pi.pct != null ? pi.pct : 0}%"></i></span>`;
+    } else {
+      sub = [b.author || '저자 미상', b.publisher, b.pubDate ? fmtPubDate(b.pubDate) : ''].filter(Boolean).map(esc).join(' · ');
+    }
+    return `<button type="button" class="lrow" data-id="${esc(b.id)}" aria-label="${esc(b.title + ' 상세 보기')}">
+      <span class="lrow-cover" style="--spine:${bg}">${cover}</span>
+      <span class="lrow-body">
+        <span class="lrow-title"><span class="lrow-title-txt">${esc(b.title)}</span>${b.favorite === true ? favStarSVG(12, true, 'fav-mini') : ''}</span>
+        <span class="lrow-sub">${sub}</span>
+        ${bar}
+      </span>
+      ${listIndicatorHTML(b)}
+    </button>`;
   }
 
   function cardHTML(b, extraTag) {
@@ -1775,6 +1962,44 @@ button.st-row:hover{background:var(--bg-4);}
         </span>
       </span>
     </button>`;
+  }
+
+  // 메모 tab: every book with a 한 줄 메모 or 독후감 · 메모, newest date first
+  function memoDateOf(b) {
+    const d = String(b.finishedDate || b.startDate || '');
+    return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : '';
+  }
+  function memoCardHTML(b) {
+    const bg = esc(b.spineColor || '#5B6478');
+    const cover = b.coverUrl
+      ? `<img src="${esc(imgURL(b.coverUrl))}" alt="" loading="lazy" onerror="this.style.display='none';var n=this.nextElementSibling;if(n)n.hidden=false;"><span class="noimg" hidden>${esc(String(b.title || '?').slice(0, 1))}</span>`
+      : `<span class="noimg">${esc(String(b.title || '?').slice(0, 1))}</span>`;
+    const memo = String(b.memo || '').trim();
+    const notes = String(b.notes || b.review || '').trim();
+    const date = memoDateOf(b);
+    const by = [b.author || '저자 미상', date ? fmtPubDate(date) : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="mcard" data-id="${esc(b.id)}" aria-label="${esc(b.title + ' 메모 보기')}">
+      <span class="mcard-head">
+        <span class="mcard-cover" style="--spine:${bg}">${cover}</span>
+        <span class="mcard-meta">
+          <span class="mcard-title">${esc(b.title)}</span>
+          <span class="mcard-by">${esc(by)}</span>
+        </span>
+      </span>
+      ${memo ? `<span class="mcard-memo">${esc(memo)}</span>` : ''}
+      ${memo && notes ? `<span class="mcard-sep" aria-hidden="true"></span>` : ''}
+      ${notes ? `<span class="mcard-notes">${esc(notes)}</span>` : ''}
+    </button>`;
+  }
+  function memoHTML(list) {
+    const withNotes = list.filter(b => String(b.memo || '').trim() || String(b.notes || b.review || '').trim());
+    withNotes.sort((a, b) => {
+      const da = memoDateOf(a), db = memoDateOf(b);
+      if (da !== db) return da < db ? 1 : -1;
+      return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
+    });
+    if (!withNotes.length) return `<div class="empty"><div class="big">📝</div><p>아직 남긴 메모가 없어요</p></div>`;
+    return `<div class="memo-head"><h2>남긴 메모</h2><span>${withNotes.length}권</span></div>\n      <div class="memo-list">${withNotes.map(memoCardHTML).join('')}</div>`;
   }
 
   // ------------------------------------------------------------------ calendar
@@ -1984,6 +2209,7 @@ button.st-row:hover{background:var(--bg-4);}
   // ------------------------------------------------------------------ render
   function render() {
     const list = filteredBooks();
+    const listShown = (VIEW === 'list' && LIST_TAB) ? list.filter(b => normStatus(b.status) === LIST_TAB) : list;
     // a year filter also steers the calendar to that year (entries stay filtered live)
     if (FILTER.year !== LAST_FILTER_YEAR) {
       const hadYear = !!LAST_FILTER_YEAR;
@@ -1991,8 +2217,8 @@ button.st-row:hover{background:var(--bg-4);}
       if (FILTER.year && FILTER.year !== 'none') { const fy = Number(FILTER.year); if (fy) { CAL.y = fy; CAL.day = null; } }
       else if (hadYear) CAL.day = null;
     }
-    const filtering = !!(FILTER.q && FILTER.q.trim()) || activeFilterCount() > 0 || !!FILTER.fav;
-    $('#count-text').innerHTML = filtering ? `<b>${list.length} / ${STATE.total}권</b>` : `<b>${STATE.total}권</b>`;
+    const filtering = !!(FILTER.q && FILTER.q.trim()) || activeFilterCount() > 0 || !!FILTER.fav || (VIEW === 'list' && !!LIST_TAB);
+    $('#count-text').innerHTML = filtering ? `<b>${listShown.length} / ${STATE.total}권</b>` : `<b>${STATE.total}권</b>`;
     syncFilterUI();
     syncFavUI();
     syncSearchUI();
@@ -2001,24 +2227,34 @@ button.st-row:hover{background:var(--bg-4);}
     syncGroupUI();
     const hintEl = $('#count-hint');
     if (hintEl) hintEl.textContent = VIEW !== 'shelf' ? '누르면 상세' : (GROUP_BY === 'year' ? '누르면 상세 · 꾹 누르면 순서 이동' : '누르면 상세');
-    const shelfEl = $('#shelf-view'), listEl = $('#list-view'), calEl = $('#calendar-view'), setEl = $('#settings-view');
+    const shelfEl = $('#shelf-view'), listEl = $('#list-view'), calEl = $('#calendar-view'), memoEl = $('#memo-view'), setEl = $('#settings-view');
     // only the active view keeps its DOM, so ids stay unique and hidden views never pile up
     if (VIEW !== 'shelf') shelfEl.innerHTML = '';
     if (VIEW !== 'list') listEl.innerHTML = '';
     if (VIEW !== 'calendar') calEl.innerHTML = '';
+    if (VIEW !== 'memo') memoEl.innerHTML = '';
     if (VIEW !== 'settings') setEl.innerHTML = '';
     if (VIEW === 'shelf') {
-      shelfEl.hidden = false; listEl.hidden = true; calEl.hidden = true; setEl.hidden = true;
-      const groups = groupBooks(list);
-      shelfEl.innerHTML = groups.length ? shelfHTML(groups) : emptyHTML();
+      shelfEl.hidden = false; listEl.hidden = true; calEl.hidden = true; memoEl.hidden = true; setEl.hidden = true;
+      shelfEl.innerHTML = list.length ? shelfHTML(list) : emptyHTML();
     } else if (VIEW === 'list') {
-      shelfEl.hidden = true; listEl.hidden = false; calEl.hidden = true; setEl.hidden = true;
-      listEl.innerHTML = list.length ? `<div class="list">${list.map(b => cardHTML(b)).join('')}</div>` : emptyHTML();
+      shelfEl.hidden = true; listEl.hidden = false; calEl.hidden = true; memoEl.hidden = true; setEl.hidden = true;
+      if (!STATE.total) {
+        listEl.innerHTML = emptyHTML();
+      } else {
+        const rowsHtml = listShown.length
+          ? `<div class="list">${listShown.map(b => listRowHTML(b)).join('')}</div>`
+          : `<div class="empty"><div class="big">📚</div><p>조건에 맞는 책이 없어요</p><button type="button" class="btn-soft" id="empty-reset">필터 초기화</button></div>`;
+        listEl.innerHTML = listTabsHTML() + rowsHtml;
+      }
     } else if (VIEW === 'calendar') {
-      shelfEl.hidden = true; listEl.hidden = true; calEl.hidden = false; setEl.hidden = true;
+      shelfEl.hidden = true; listEl.hidden = true; calEl.hidden = false; memoEl.hidden = true; setEl.hidden = true;
       calEl.innerHTML = list.length ? calendarHTML(list) : emptyHTML();
+    } else if (VIEW === 'memo') {
+      shelfEl.hidden = true; listEl.hidden = true; calEl.hidden = true; memoEl.hidden = false; setEl.hidden = true;
+      memoEl.innerHTML = list.length ? memoHTML(list) : emptyHTML();
     } else {
-      shelfEl.hidden = true; listEl.hidden = true; calEl.hidden = true; setEl.hidden = false;
+      shelfEl.hidden = true; listEl.hidden = true; calEl.hidden = true; memoEl.hidden = true; setEl.hidden = false;
       setEl.innerHTML = settingsHTML();
     }
     renderFoot();
@@ -2074,7 +2310,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.7</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.8</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -2222,7 +2458,7 @@ button.st-row:hover{background:var(--bg-4);}
     closeBackupConfirm();
     if (MODE === 'api') {
       const cur = new Map(ALL.map(b => [b.id, b]));
-      const fields = ['status', 'rating', 'memo', 'notes', 'finishedYear', 'startDate', 'finishedDate', 'displayMode', 'spineColor', 'textColor', 'favorite', 'series', 'volume', 'genre', 'tags'];
+      const fields = ['status', 'rating', 'memo', 'notes', 'finishedYear', 'startDate', 'finishedDate', 'displayMode', 'spineColor', 'textColor', 'favorite', 'series', 'volume', 'genre', 'tags', 'currentPage'];
       const targets = p.books.filter(b => cur.has(b.id));
       if (!targets.length) { toast('이 책장에 맞는 책이 없어요'); return; }
       let done = 0;
@@ -2254,6 +2490,30 @@ button.st-row:hover{background:var(--bg-4);}
   function findBook(id) { return STATE.books.find(b => b.id === id) || ALL.find(b => b.id === id); }
 
   let DRAWER_MORE = false;
+
+  // 현재 쪽수 progress field (range + number + live % badge) — auto-computes % from book.pages
+  function progressFieldHTML(b) {
+    const pi = progressInfo(b);
+    const pages = Number(b.pages) > 0 ? Math.round(Number(b.pages)) : 0;
+    const cur = pi.used ? pi.cur : 0;
+    const pctTxt = pi.used && pi.pct != null ? pi.pct + '%' : (pages > 0 ? '0%' : '—');
+    const rangeHtml = pages > 0
+      ? `<input class="page-range" id="d-page-range" type="range" min="0" max="${pages}" step="1" value="${cur}" aria-label="현재 쪽수 슬라이더">`
+      : '';
+    const maxAttr = pages > 0 ? ` max="${pages}"` : '';
+    return `
+        <div class="d-prop prop-progress-row">
+          <span class="d-prop-label">현재 쪽수</span>
+          <div class="d-prop-val prop-page">
+            <span class="page-badge" id="d-page-badge">${pctTxt}</span>
+            ${rangeHtml}
+            <span class="page-num-wrap">
+              <input class="d-inline-input page-num" id="d-page" type="number" inputmode="numeric" min="0"${maxAttr} step="1" placeholder="0" value="${pi.used ? cur : ''}" aria-label="현재 쪽수">
+              <span class="page-total">${pages > 0 ? '/ ' + pages + '쪽' : '쪽'}</span>
+            </span>
+          </div>
+        </div>`;
+  }
 
   function drawerHTML(b) {
     const cover = b.coverUrl
@@ -2299,6 +2559,7 @@ button.st-row:hover{background:var(--bg-4);}
             </label>
           </div>
         </div>
+        ${st === '읽는 중' ? progressFieldHTML(b) : ''}
         <div class="d-prop">
           <span class="d-prop-label">별점</span>
           <div class="d-prop-val prop-stars" id="d-stars">${ratingBtns}</div>
@@ -2352,6 +2613,7 @@ button.st-row:hover{background:var(--bg-4);}
         <button type="button" class="btn-plain" id="d-del-no" style="height:36px">취소</button>
       </div>
       <div class="d-more" id="d-more"${DRAWER_MORE ? '' : ' hidden'}>
+        ${st !== '읽는 중' && progressInfo(b).used ? progressFieldHTML(b) : ''}
         <div class="d-prop d-more-prop">
           <span class="d-prop-label">책 크기</span>
           <div class="dims-grid">
@@ -2505,6 +2767,59 @@ button.st-row:hover{background:var(--bg-4);}
   // ------------------------------------------------------------------ drawer events (delegated)
   let memoTimer = null;
   let notesTimer = null;
+  let pageTimer = null;
+  let pagePending = undefined;
+
+  function onPageInput(el) {
+    if (!OPEN_ID) return;
+    const b = findBook(OPEN_ID); if (!b) return;
+    const range = $('#d-page-range'), num = $('#d-page'), badge = $('#d-page-badge');
+    const pages = Number(b.pages) > 0 ? Math.round(Number(b.pages)) : 0;
+    if (el.id === 'd-page') {
+      if (el.value === '') {
+        if (badge) badge.textContent = pages > 0 ? '0%' : '—';
+        if (range) range.value = '0';
+        schedulePageSave(null);
+        return;
+      }
+      let v = Number(el.value);
+      if (!Number.isFinite(v)) v = 0;
+      v = Math.round(Math.max(0, pages > 0 ? Math.min(v, pages) : v));
+      if (String(v) !== el.value) el.value = String(v);
+      if (range) range.value = String(v);
+      const pct = pages > 0 ? Math.round(clamp(v / pages, 0, 1) * 100) : null;
+      if (badge) badge.textContent = pct != null ? pct + '%' : '—';
+      schedulePageSave(v);
+      return;
+    }
+    let v = Number(range ? range.value : (num ? num.value : 0));
+    if (!Number.isFinite(v)) v = 0;
+    v = Math.round(Math.max(0, pages > 0 ? Math.min(v, pages) : v));
+    if (num) num.value = String(v);
+    const pct = pages > 0 ? Math.round(clamp(v / pages, 0, 1) * 100) : null;
+    if (badge) badge.textContent = pct != null ? pct + '%' : '—';
+    schedulePageSave(v);
+  }
+
+  function schedulePageSave(v) {
+    if (!OPEN_ID) return;
+    const id = OPEN_ID;
+    pagePending = v;
+    clearTimeout(pageTimer);
+    pageTimer = setTimeout(() => {
+      if (pagePending === undefined) return;
+      const val = pagePending; pagePending = undefined;
+      patchBook(id, { currentPage: val }, { silent: true, drawer: false });
+    }, 420);
+  }
+
+  function flushPageSave() {
+    if (pagePending === undefined || !OPEN_ID) return;
+    clearTimeout(pageTimer);
+    const id = OPEN_ID, val = pagePending; pagePending = undefined;
+    patchBook(id, { currentPage: val }, { silent: true, drawer: false });
+  }
+
   function bindDrawerEvents() {
     const sc = $('#drawer-scroll');
     sc.addEventListener('click', (ev) => {
@@ -2548,7 +2863,9 @@ button.st-row:hover{background:var(--bg-4);}
       if (pill) pill.dataset.empty = el.value ? 'false' : 'true';
     };
     sc.addEventListener('input', (ev) => {
+      if (!OPEN_ID) return;
       if (ev.target && (ev.target.id === 'd-start' || ev.target.id === 'd-finish')) syncDatePill(ev.target);
+      else if (ev.target && (ev.target.id === 'd-page' || ev.target.id === 'd-page-range')) onPageInput(ev.target);
     });
     sc.addEventListener('keydown', (ev) => {
       if (ev.target && ev.target.id === 'd-tag-input' && (ev.key === 'Enter' || ev.key === ',')) {
@@ -2590,6 +2907,8 @@ button.st-row:hover{background:var(--bg-4);}
       } else if (ev.target.id === 'd-spine-file') {
         const file = ev.target.files && ev.target.files[0];
         if (file) uploadSpine(file);
+      } else if (ev.target.id === 'd-page' || ev.target.id === 'd-page-range') {
+        flushPageSave();
       }
     });
     sc.addEventListener('input', (ev) => {
@@ -2966,9 +3285,9 @@ button.st-row:hover{background:var(--bg-4);}
         </span>
       </button>
       <span class="cand-quick">
-        <button type="button" class="qa qa-done" data-idx="${i}" data-qa="완독" aria-label="완독으로 추가" title="완독으로 추가">完</button>
-        <button type="button" class="qa qa-read" data-idx="${i}" data-qa="읽는 중" aria-label="읽는 중으로 추가" title="읽는 중으로 추가">中</button>
-        <button type="button" class="qa qa-wish" data-idx="${i}" data-qa="읽고 싶음" aria-label="위시로 추가" title="위시로 추가">${BOOKMARK_SVG}</button>
+        <button type="button" class="qa qa-done" data-idx="${i}" data-qa="완독" aria-label="완독으로 추가" title="완독으로 추가">${CHECK_SVG16}</button>
+        <button type="button" class="qa qa-read" data-idx="${i}" data-qa="읽는 중" aria-label="읽는 중으로 추가" title="읽는 중으로 추가">${BOOKOPEN_SVG16}</button>
+        <button type="button" class="qa qa-wish" data-idx="${i}" data-qa="읽고 싶음" aria-label="위시로 추가" title="위시로 추가">${BOOKMARK_SVG16}</button>
       </span>
     </div>`;
   }
@@ -3241,6 +3560,7 @@ button.st-row:hover{background:var(--bg-4);}
   // ------------------------------------------------------------------ global events
   function resetFilters() {
     FILTER = { q: '', year: '', status: '', genre: '', fav: false };
+    LIST_TAB = '';
     $('#f-q').value = '';
     rebuildSelects(); render();
   }
@@ -3255,12 +3575,8 @@ button.st-row:hover{background:var(--bg-4);}
     $('#search-btn').addEventListener('click', () => setSearchPanel(!SEARCH_OPEN, !SEARCH_OPEN));
     $('#filter-btn').addEventListener('click', () => setFilterPanel(!FILTER_OPEN));
     $('#filter-reset').addEventListener('click', resetDropdownFilters);
-    $('#fav-seg').addEventListener('click', (ev) => {
-      const b = ev.target.closest('.fav-opt');
-      if (!b) return;
-      const on = b.dataset.fav === '1';
-      if (FILTER.fav === on) return;
-      FILTER.fav = on;
+    $('#fav-btn').addEventListener('click', () => {
+      FILTER.fav = !FILTER.fav;
       render();
     });
     $('#f-year').addEventListener('change', (e) => { FILTER.year = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
@@ -3290,6 +3606,7 @@ button.st-row:hover{background:var(--bg-4);}
     $('#tab-shelf').addEventListener('click', () => setView('shelf'));
     $('#tab-list').addEventListener('click', () => setView('list'));
     $('#tab-cal').addEventListener('click', () => setView('calendar'));
+    $('#tab-memo').addEventListener('click', () => setView('memo'));
     $('#tab-settings').addEventListener('click', () => setView('settings'));
     $('#settings-view').addEventListener('click', onSettingsClick);
 
@@ -3312,13 +3629,9 @@ button.st-row:hover{background:var(--bg-4);}
 
     $('main').addEventListener('click', (ev) => {
       if (Date.now() < DRAG.suppressClickUntil) { ev.preventDefault(); ev.stopPropagation(); return; }
-      if (ev.target.closest('#wish-toggle')) {
-        WISH_OPEN = !WISH_OPEN;
-        try { localStorage.setItem('bookshelf:wishOpen', WISH_OPEN ? '1' : '0'); } catch (e) {}
-        render();
-        return;
-      }
-      const el = ev.target.closest('.book, .card');
+      const lt = ev.target.closest('.list-tab');
+      if (lt) { LIST_TAB = lt.dataset.listTab || ''; render(); return; }
+      const el = ev.target.closest('.book, .card, .read-card, .lrow, .mcard');
       if (el && el.dataset.id) { openDrawer(el.dataset.id); return; }
       if (ev.target.id === 'empty-reset') resetFilters();
       if (ev.target.id === 'empty-add' || ev.target.closest('#empty-add')) { openAdd(); return; }
@@ -3419,7 +3732,7 @@ button.st-row:hover{background:var(--bg-4);}
     CLEAR_CONFIRM = false;
     if (v === 'settings') setFilterPanel(false);
     document.body.classList.toggle('view-settings', v === 'settings');
-    const tabs = { shelf: 'tab-shelf', list: 'tab-list', calendar: 'tab-cal', settings: 'tab-settings' };
+    const tabs = { shelf: 'tab-shelf', list: 'tab-list', calendar: 'tab-cal', memo: 'tab-memo', settings: 'tab-settings' };
     Object.keys(tabs).forEach((k) => {
       const b = $('#' + tabs[k]);
       if (!b) return;
