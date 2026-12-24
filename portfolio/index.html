@@ -298,18 +298,16 @@ html[data-theme="dark"] .ts-knob{transform:translateX(24px); background:linear-g
 }
 
 /* Showcase stage */
-.showcase{position:relative; height:600px; perspective:1400px; --mx:0; --my:0; --sy:0}
+.showcase{position:relative; height:600px; perspective:1400px; --mx:0; --my:0}
 .hero-phone{
   position:absolute; margin:0; padding:0; border:0; background:none; cursor:pointer;
-  transform:translate3d(calc(var(--mx) * var(--depth) * 14px), calc(var(--my) * var(--depth) * 10px + var(--sy) * var(--depth) * .045px), 0) rotate(var(--rot));
+  transform:translate3d(calc(var(--mx) * var(--depth) * 14px), calc(var(--my) * var(--depth) * 10px), 0) rotate(var(--rot));
   transform-origin:50% 60%; will-change:transform;
 }
-.hero-phone .phone{animation:bob 7.5s ease-in-out infinite alternate; animation-delay:var(--bd, 0s); transition:box-shadow .3s}
-.hero-phone:hover .phone{animation-play-state:paused}
-.hero-phone.l{left:1%; top:74px; width:41%; z-index:1; --rot:-7deg; --depth:.55; --bd:-2.6s}
+.hero-phone .phone{transition:box-shadow .3s}
+.hero-phone.l{left:1%; top:74px; width:41%; z-index:1; --rot:-7deg; --depth:.55}
 .hero-phone.c{left:50%; top:0; width:47%; margin-left:-23.5%; z-index:3; --rot:0deg; --depth:1}
-.hero-phone.r{right:1%; top:74px; width:41%; z-index:2; --rot:7deg; --depth:.55; --bd:-5.2s}
-@keyframes bob{from{transform:translateY(5px)} to{transform:translateY(-9px)}}
+.hero-phone.r{right:1%; top:74px; width:41%; z-index:2; --rot:7deg; --depth:.55}
 
 .hs-tag{
   position:absolute; z-index:5; display:inline-flex; align-items:center; gap:7px;
@@ -1549,7 +1547,7 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
           </div>
         </div>
 
-        <div class="car" data-car tabindex="0" aria-roledescription="캐러셀" aria-label="BOOK LOG 실제 화면 3장">
+        <div class="car" data-car tabindex="0" aria-roledescription="캐러셀" aria-label="BOOK LOG 실제 화면 4장">
           <div class="car-view">
             <div class="car-track">
               <figure class="car-slide">
@@ -1573,11 +1571,18 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
                 </button>
                 <figcaption class="shot-cap"><span class="n">03</span>책 추가 · YES24 검색</figcaption>
               </figure>
+              <figure class="car-slide">
+                <button class="shot-btn" type="button" data-shot="img/ridi_coverflow.jpg" data-cap="B·L 비밀 책장 — 3D 커버플로우 &amp; 표지벽 전환 (샘플 12권 화면)" aria-label="BL 비밀 책장 3D 커버플로우 화면 크게 보기">
+                  <span class="phone"><span class="screen"><span class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="island"></span><span class="sb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span><img src="img/ridi_coverflow.jpg" width="720" height="1558" loading="lazy" decoding="async" alt="RIDI LOG B·L 비밀 책장 — 3D 커버플로우로 표지 12권을 입체로 감상하는 화면"></span></span>
+                  <span class="zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>크게 보기</span>
+                </button>
+                <figcaption class="shot-cap"><span class="n">04</span>BL 비밀 책장 · 3D 커버플로우</figcaption>
+              </figure>
             </div>
             <button class="car-btn car-prev" type="button" aria-label="이전 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
             <button class="car-btn car-next" type="button" aria-label="다음 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
           </div>
-          <div class="car-foot"><div class="car-dots"></div><span class="car-count">1 / 3</span></div>
+          <div class="car-foot"><div class="car-dots"></div><span class="car-count">1 / 4</span></div>
         </div>
       </div>
       <p class="gallery-note">※ 공개 시드 도서 10권 기준 화면입니다.</p>
@@ -1891,15 +1896,6 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
       });
       showcase.addEventListener('pointerleave', function(){ tx = 0; ty = 0; pkick(); });
     }
-    var sraf = null;
-    window.addEventListener('scroll', function(){
-      if (sraf) return;
-      sraf = requestAnimationFrame(function(){
-        var sy = Math.min(window.scrollY || 0, 700);
-        showcase.style.setProperty('--sy', sy.toFixed(1));
-        sraf = null;
-      });
-    }, { passive: true });
   }
 
   /* ================= Tabs ================= */
