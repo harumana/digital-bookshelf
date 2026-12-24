@@ -1001,7 +1001,7 @@ main > #memo-view{padding:0 16px;}
 .cal-cell.selected:not(.today){background:var(--bg-4);}
 .cal-cell.selected:not(.today) .cal-daynum{box-shadow:inset 0 0 0 1.4px var(--ink);}
 .cal-thumbs{display:flex; align-items:center; justify-content:center; gap:2px; margin-top:1px; min-width:0; max-width:100%;}
-.cal-thumb{flex:none; width:16px; height:22px; border-radius:2.5px; overflow:hidden; background:var(--bg-3); box-shadow:0 2px 4px -2px rgba(0,0,0,.24), 0 1px 1px rgba(0,0,0,.1); position:relative; display:block;}
+.cal-thumb{flex:none; width:14px; height:20px; border-radius:2px; overflow:hidden; background:var(--bg-3); box-shadow:0 2px 4px -2px rgba(0,0,0,.24), 0 1px 1px rgba(0,0,0,.1); position:relative; display:block;}
 .cal-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
 .cal-thumb .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:8.5px; font-weight:700; color:#fff; background:var(--spine,#5B6478);}
 .cal-more{flex:none; font-size:8.5px; font-weight:700; color:var(--ink-3); background:transparent; padding:0; line-height:1.2;}
@@ -2071,7 +2071,7 @@ button.st-row:hover{background:var(--bg-4);}
         <span class="card-by" style="display:block">${esc(b.author || '저자 미상')}${b.publisher ? ' · ' + esc(b.publisher) : ''}${b.pubDate ? ' · ' + esc(fmtPubDate(b.pubDate)) : ''}</span>
         ${period ? `<span class="card-dates">${esc(period)}</span>` : ''}
         <span class="card-meta">
-          ${statusPill(b.status)}
+          ${listIndicatorHTML(b)}
           ${b.rating ? starsHTML(b.rating) : ''}
           ${hasNotes ? `<span class="tag memo-tag" aria-label="독후감 있음" title="독후감 있음">📝 독후감</span>` : ''}
           ${extraTag || ''}
@@ -2134,13 +2134,16 @@ button.st-row:hover{background:var(--bg-4);}
     const days = new Map();
     const get = (d) => { if (!days.has(d)) days.set(d, { fin: [], start: [] }); return days.get(d); };
     list.forEach(b => {
-      const fd = parseYMD(b.finishedDate);
-      if (b.finishedDate) {
+      const fl = bookFlags(b);
+      if (fl.done && b.finishedDate) {
+        const fd = parseYMD(b.finishedDate);
         if (fd && fd.y === y && fd.m === mo) get(fd.d).fin.push(b);
         return;
       }
-      const sd = parseYMD(b.startDate);
-      if (sd && sd.y === y && sd.m === mo) get(sd.d).start.push(b);
+      if ((fl.reading || fl.done) && b.startDate) {
+        const sd = parseYMD(b.startDate);
+        if (sd && sd.y === y && sd.m === mo) get(sd.d).start.push(b);
+      }
     });
     return days;
   }
@@ -2431,7 +2434,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.9.2</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.9.3</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
