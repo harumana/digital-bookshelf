@@ -2446,7 +2446,7 @@ button.st-row:hover{background:var(--bg-4);}
     }
     const filtering = !!(FILTER.q && FILTER.q.trim()) || activeFilterCount() > 0 || !!FILTER.fav || (inShelfView && !!LIST_TAB);
     const countShown = VIEW === 'wish' ? wishBooks.length : (inShelfView ? shelfListShown.length : list.length);
-    $('#count-text').innerHTML = (filtering || VIEW === 'wish') ? `<b>${countShown} / ${STATE.total}권</b>` : `<b>${STATE.total}권</b>`;
+    $('#count-text').innerHTML = '';
     syncFilterUI();
     syncFavUI();
     syncSearchUI();
@@ -2545,7 +2545,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.2</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
