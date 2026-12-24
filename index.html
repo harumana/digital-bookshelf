@@ -2480,8 +2480,10 @@ button.st-row:hover{background:var(--bg-4);}
           : `<div class="empty"><div class="big">📚</div><p>조건에 맞는 책이 없어요</p><button type="button" class="btn-soft" id="empty-reset">필터 초기화</button></div>`;
         shelfEl.innerHTML = listTabsHTML(shelfListShown.length) + rowsHtml;
       } else {
+        const rc = (LIST_TAB === '완독') ? 0 : shelfListShown.filter(b => bookFlags(b).reading).length;
+        const dc = (LIST_TAB === '읽는 중') ? 0 : shelfListShown.filter(b => bookFlags(b).done).length;
         const bodyHtml = shelfListShown.length ? shelfHTML(shelfListShown) : (filtering ? emptyHTML() : shelfEmptyHTML());
-        shelfEl.innerHTML = listTabsHTML(shelfListShown.length) + bodyHtml;
+        shelfEl.innerHTML = listTabsHTML(rc + dc) + bodyHtml;
       }
     } else if (VIEW === 'wish') {
       shelfEl.hidden = true; wishEl.hidden = false; calEl.hidden = true; memoEl.hidden = true; setEl.hidden = true;
@@ -2552,7 +2554,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.5</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.6</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
