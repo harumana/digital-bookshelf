@@ -4350,7 +4350,7 @@ button.st-row:hover{background:var(--bg-4);}
     const b = el.querySelector('.bw-book'), r = el.querySelector('.bw-ridi');
     if(b){ b.style.opacity = '0'; b.style.filter = 'blur(2px)'; }
     if(r){ r.style.opacity = '1'; r.style.filter = 'blur(0)'; }
-    setTimeout(function(){ window.location.href = './ridi/'; }, 220);
+    setTimeout(function(){ window.location.href = './ridi/?v=' + Date.now(); }, 220);
   });
 })();
 </script>
