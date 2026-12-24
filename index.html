@@ -1040,11 +1040,11 @@ main > #memo-view{padding:0 16px;}
 @keyframes calFlipNext{0%{transform:rotateX(12deg) translateY(-2px); opacity:.5; box-shadow:0 16px 26px -18px rgba(var(--paper-shadow),.28);} 100%{transform:rotateX(0); opacity:1;}}
 @keyframes calFlipPrev{0%{transform:rotateX(-10deg) translateY(-2px); opacity:.5;} 100%{transform:rotateX(0); opacity:1;}}
 .cal-sheet-head{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 4px 4px;}
-.cal-sheet-head .cal-title{margin:0; padding:0; text-align:left; min-width:0; font-size:18px; font-weight:800; letter-spacing:-.03em; display:flex; align-items:baseline; gap:5px;}
+.cal-sheet-head .cal-title{margin:0; padding:0 4px; text-align:center; min-width:0; font-size:19px; font-weight:800; letter-spacing:-.03em; display:inline-flex; align-items:center; gap:0;}
 .cal-sheet-head .cal-title b{font-weight:800;}
-.cal-sheet-head .cal-title span{font-size:12.5px; font-weight:500; color:var(--ink-3); letter-spacing:0;}
-.cal-head-right{display:inline-flex; align-items:center; gap:1px;}
-.cal-sheet-head .cal-arrow{width:28px; height:28px; border:0; background:transparent; border-radius:7px; font-size:19px; color:var(--ink-2); padding-bottom:2px;}
+.cal-head-right{display:inline-flex; align-items:center; gap:4px;}
+.cal-sheet-head .cal-arrow{width:28px; height:28px; border:0; background:transparent; border-radius:50%; font-size:19px; color:var(--ink-2); padding-bottom:2px; display:grid; place-items:center;}
+.cal-sheet-head .cal-arrow:active{background:var(--bg-3);}
 .cal-sheet-head .cal-arrow:hover{background:var(--bg-3); color:var(--ink);}
 .cal-sheet-head .cal-today-btn{height:24px; padding:0 8px; border:0; border-radius:6px; background:var(--bg-3); font-size:11px; margin-right:2px;}
 
@@ -2450,11 +2450,13 @@ button.st-row:hover{background:var(--bg-4);}
         <div class="cal-sheet${flipCls}" id="cal-sheet">
           ${calSpiralHTML()}
           <div class="cal-sheet-head">
-            <h2 class="cal-title" id="cal-title"><b>${mo}월</b><span>${y}</span></h2>
+            <div class="cal-nav" style="gap:2px;">
+              <button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 달">‹</button>
+              <h2 class="cal-title" id="cal-title"><b>${y}년 ${mo}월</b></h2>
+              <button type="button" class="cal-arrow" id="cal-next" aria-label="다음 달">›</button>
+            </div>
             <div class="cal-head-right">
               ${todayBtn}
-              <button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 달">‹</button>
-              <button type="button" class="cal-arrow" id="cal-next" aria-label="다음 달">›</button>
             </div>
           </div>
           ${calMonthGridHTML(y, mo, ev, now)}
