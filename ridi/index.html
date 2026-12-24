@@ -70,17 +70,14 @@ a{color:inherit;}
 :focus-visible{outline:2px solid var(--ink); outline-offset:2px;}
 [hidden]{display:none !important;}
 
-/* ---------------------------------------------------------------- header (68px single row) */
+/* ---------------------------------------------------------------- header (matched 1:1 to BOOK LOG) */
 .top{
   position:sticky; top:0; z-index:40;
   background:var(--bg);
-  background:color-mix(in srgb, var(--bg) 93%, transparent);
-  -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2);
-  border-bottom:1px solid var(--line-2);
-  padding-top:env(safe-area-inset-top, 0px);
+  border-bottom:1px solid var(--line);
 }
-.top-inner{max-width:1180px; margin:0 auto; padding:0 16px; display:flex; flex-direction:column;}
-.brand-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; height:68px; flex:none;}
+.top-inner{max-width:1180px; margin:0 auto; padding:max(14px, env(safe-area-inset-top, 0px)) 16px 8px; display:flex; flex-direction:column;}
+.brand-bar{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0 8px; margin-bottom:0; flex:none;}
 .brand{
   margin:0; font-family:'Unbounded', var(--sans); font-weight:700; font-size:17px; letter-spacing:.02em; line-height:1.1;
   display:flex; align-items:center; white-space:nowrap; color:var(--ink); flex:none;
