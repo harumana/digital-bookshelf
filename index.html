@@ -30,6 +30,7 @@
   --danger:#C0362C; --danger-bg:#FDECEA;
   --spine-edge:#E6E6E6;
   --sans: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "NanumGothic", "NanumBarunGothic", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --paper:#FFFFFF; --paper-line:#E8E8E6; --paper-shadow:24,24,27;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -49,6 +50,7 @@
     --star:#F0AC33;
     --danger:#EE8B80; --danger-bg:#3A2220;
     --spine-edge:#34343C;
+    --paper:#17171A; --paper-line:#2A2A30; --paper-shadow:0,0,0;
   }
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -83,14 +85,27 @@ input, select, textarea{font:inherit; color:inherit;}
 }
 .brand small{font-weight:500; font-size:11.5px; color:var(--ink-3); letter-spacing:0;}
 
-.view-toggle{
-  display:inline-flex; padding:2px; border-radius:9px; background:var(--bg-3); flex:none;
+/* fixed bottom tab bar (main nav: 책장 · 목록 · 달력) */
+.tabbar{
+  position:fixed; bottom:0; left:0; right:0; z-index:40;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter:blur(12px) saturate(1.2); backdrop-filter:blur(12px) saturate(1.2);
+  border-top:1px solid var(--line);
+  padding-bottom:max(8px, env(safe-area-inset-bottom));
 }
-.view-toggle button{
-  height:32px; padding:0 12px; border-radius:7px; font-size:13px; font-weight:600; color:var(--ink-2);
-  transition:background .16s, color .16s, box-shadow .16s; white-space:nowrap;
+.tabbar-inner{max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:6px 10px 0;}
+.tabbar button{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  height:50px; min-width:0; border-radius:12px; color:var(--ink-3);
+  font-size:11px; font-weight:600; letter-spacing:-.005em; line-height:1;
+  transition:color .15s, background .15s, opacity .15s;
 }
-.view-toggle button.on{background:var(--bg-2); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.10), 0 0 0 1px var(--line);}
+.tabbar .tab-emoji{font-size:19px; line-height:1; display:block; opacity:.45; filter:grayscale(.35); transition:opacity .15s, filter .15s, transform .15s;}
+.tabbar button:hover{color:var(--ink-2);}
+.tabbar button:hover .tab-emoji{opacity:.75; filter:grayscale(0);}
+.tabbar button:active{background:var(--bg-3);}
+.tabbar button.on{color:var(--ink); font-weight:800;}
+.tabbar button.on .tab-emoji{opacity:1; filter:none; transform:translateY(-1px);}
 
 .filter-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
 .search-box{
@@ -110,15 +125,15 @@ input, select, textarea{font:inherit; color:inherit;}
 .add-btn:hover{opacity:.86;}
 .add-btn:active{transform:scale(.97);}
 .selects{
-  order:3; flex:1 0 100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 8px; min-width:0;
+  order:3; flex:1 0 100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; min-width:0;
 }
 .sel{
   appearance:none; -webkit-appearance:none; width:100%; min-width:0;
-  height:36px; padding:0 28px 0 12px; border-radius:9px;
+  height:36px; padding:0 24px 0 10px; border-radius:9px;
   background-color:var(--field); border:1px solid var(--field-border);
   font-size:13px; font-weight:500; color:var(--ink-2); cursor:pointer;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat:no-repeat; background-position:right 10px center;
+  background-repeat:no-repeat; background-position:right 8px center;
   text-overflow:ellipsis; transition:border-color .15s, background-color .15s;
 }
 .sel:hover{background-color:var(--field-hover);}
@@ -135,7 +150,6 @@ input, select, textarea{font:inherit; color:inherit;}
 .reset:hover{background:var(--bg-3); color:var(--ink);}
 
 @media (min-width:600px){
-  .selects{grid-template-columns:repeat(4,minmax(0,1fr));}
   .hint{font-size:12.5px;}
 }
 @media (min-width:900px){
@@ -562,8 +576,10 @@ main > #calendar-view{padding:0 16px;}
 @media (min-width:820px){ main > #calendar-view{padding:0 24px;} }
 
 .cal-bar{display:flex; align-items:center; gap:6px 8px; margin:18px 0 12px; flex-wrap:wrap;}
+.cal-top{display:flex; align-items:center; gap:10px; margin:16px 0 0; min-height:34px;}
+.cal-top .cal-summary{margin-left:auto;}
 .cal-seg{display:inline-flex; padding:2px; border-radius:8px; background:var(--bg-3); flex:none;}
-.cal-seg button{height:28px; padding:0 11px; border-radius:6px; font-size:12.5px; font-weight:600; color:var(--ink-2); transition:background .15s, color .15s, box-shadow .15s; white-space:nowrap;}
+.cal-seg button{height:28px; min-width:32px; padding:0 8px; border-radius:6px; font-size:13px; font-weight:700; line-height:1; letter-spacing:0; color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center; transition:background .15s, color .15s, box-shadow .15s; white-space:nowrap;}
 .cal-seg button.on{background:var(--bg-2); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.10), 0 0 0 1px var(--line);}
 .cal-nav{display:inline-flex; align-items:center; gap:4px;}
 .cal-arrow{width:34px; height:34px; border-radius:8px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center; font-size:17px; font-weight:600; line-height:1; transition:background .15s, border-color .15s, color .15s;}
@@ -574,30 +590,50 @@ main > #calendar-view{padding:0 16px;}
 .cal-summary{margin-left:auto; font-size:12.5px; color:var(--ink-3); white-space:nowrap; font-variant-numeric:tabular-nums;}
 .cal-summary b{color:var(--ink-2); font-weight:600;}
 
-.cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); border:1px solid var(--line); border-radius:10px; background:var(--bg); overflow:hidden;}
-.cal-dow{height:30px; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; color:var(--ink-3); border-bottom:1px solid var(--line); background:var(--bg-4);}
-.cal-dow.sun{color:#C25A52;}
-.cal-dow.sat{color:#4E6E9A;}
-.cal-cell{position:relative; min-height:58px; padding:4px 3px 4px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--bg); text-align:left; display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; cursor:default;}
-.cal-cell.cal-pad{background:var(--bg-4);}
+/* spiral desk-calendar paper sheet (月 view) */
+.cal-stage{perspective:1100px; margin-top:20px;}
+.cal-sheet{
+  position:relative; background:var(--paper); border:1px solid var(--paper-line); border-radius:18px;
+  box-shadow:0 16px 34px -20px rgba(var(--paper-shadow),.30), 0 3px 10px -5px rgba(var(--paper-shadow),.10);
+  padding:20px 10px 12px; transform-origin:50% 0; will-change:transform;
+}
+.cal-spiral{position:absolute; left:0; top:-16px; width:100%; height:26px; display:block; pointer-events:none; overflow:visible;}
+.cal-sheet.flip-next{animation:calFlipNext .36s cubic-bezier(.2,.8,.2,1);}
+.cal-sheet.flip-prev{animation:calFlipPrev .36s cubic-bezier(.2,.8,.2,1);}
+@keyframes calFlipNext{0%{transform:rotateX(15deg) translateY(-2px); opacity:.45; box-shadow:0 26px 40px -20px rgba(var(--paper-shadow),.36);} 100%{transform:rotateX(0); opacity:1;}}
+@keyframes calFlipPrev{0%{transform:rotateX(-12deg) translateY(-2px); opacity:.45;} 100%{transform:rotateX(0); opacity:1;}}
+.cal-sheet-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 6px 8px;}
+.cal-sheet-head .cal-title{margin:0; padding:0; text-align:left; min-width:0; font-size:21px; font-weight:800; letter-spacing:-.025em; display:flex; align-items:baseline; gap:7px;}
+.cal-sheet-head .cal-title b{font-weight:800;}
+.cal-sheet-head .cal-title span{font-size:14px; font-weight:500; color:var(--ink-3); letter-spacing:0;}
+.cal-head-right{display:inline-flex; align-items:center; gap:2px;}
+.cal-sheet-head .cal-arrow{width:32px; height:32px; border:0; background:transparent; border-radius:9px; font-size:21px; color:var(--ink-2); padding-bottom:2px;}
+.cal-sheet-head .cal-arrow:hover{background:var(--bg-3); color:var(--ink);}
+.cal-sheet-head .cal-today-btn{height:28px; padding:0 9px; border:0; border-radius:8px; background:var(--bg-3); font-size:11.5px; margin-right:2px;}
+
+.cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px 0;}
+.cal-dow{height:26px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--ink-3);}
+.cal-dow.sun{color:#C2726C;}
+.cal-dow.sat{color:#6B87AE;}
+.cal-cell{position:relative; min-height:60px; padding:4px 1px 6px; border:0; background:transparent; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; cursor:default; border-radius:10px; transition:background .14s;}
+.cal-cell.cal-pad{opacity:.36;}
 .cal-cell.has-books{cursor:pointer;}
 .cal-cell.has-books:hover{background:var(--bg-4);}
-.cal-cell.today{background:color-mix(in srgb, var(--bg-3) 55%, var(--bg));}
-.cal-cell.today .cal-daynum{display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--ink); color:var(--bg); font-weight:700;}
-.cal-cell.selected{box-shadow:inset 0 0 0 1.5px var(--ink);}
-.cal-daynum{font-size:11.5px; font-weight:600; color:var(--ink-2); font-variant-numeric:tabular-nums; line-height:20px; padding:0 2px;}
-.cal-cell.sun .cal-daynum{color:#C25A52;}
-.cal-cell.sat .cal-daynum{color:#4E6E9A;}
-.cal-cell.today .cal-daynum{color:var(--bg);}
-.cal-thumbs{display:flex; align-items:center; gap:2px; margin-top:auto; min-width:0; max-width:100%;}
-.cal-thumb{flex:none; width:20px; height:28px; border-radius:2px; overflow:hidden; background:var(--bg-3); box-shadow:0 1px 3px rgba(0,0,0,.25); position:relative; display:block;}
+.cal-daynum{display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 4px; font-size:12.5px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1; border-radius:50%;}
+.cal-cell.sun .cal-daynum{color:#C2726C;}
+.cal-cell.sat .cal-daynum{color:#6B87AE;}
+.cal-cell.today .cal-daynum{background:var(--ink); color:var(--paper); font-weight:700; box-shadow:0 2px 6px -1px rgba(0,0,0,.28);}
+.cal-cell.selected:not(.today){background:var(--bg-4);}
+.cal-cell.selected:not(.today) .cal-daynum{box-shadow:inset 0 0 0 1.5px var(--ink);}
+.cal-thumbs{display:flex; align-items:center; justify-content:center; gap:3px; margin-top:3px; min-width:0; max-width:100%;}
+.cal-thumb{flex:none; width:22px; height:30px; border-radius:4px; overflow:hidden; background:var(--bg-3); box-shadow:0 3px 6px -2px rgba(0,0,0,.28), 0 1px 2px rgba(0,0,0,.14); position:relative; display:block;}
 .cal-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
 .cal-thumb .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; background:var(--spine,#5B6478);}
-.cal-more{flex:none; font-size:9.5px; font-weight:700; color:var(--ink-2); background:var(--bg-3); border-radius:5px; padding:1px 3px; line-height:1.4;}
-.cal-start{display:inline-flex; align-items:center; gap:3px; font-size:9px; font-weight:600; color:var(--ink-3); line-height:1.3; white-space:nowrap; max-width:100%; overflow:hidden;}
-.cal-start i{display:inline-block; width:6px; height:6px; border-radius:50%; border:1.5px solid var(--ink-3); background:transparent; flex:none;}
+.cal-more{flex:none; font-size:9.5px; font-weight:700; color:var(--ink-3); background:transparent; padding:0; line-height:1.2;}
+.cal-start{display:inline-flex; align-items:center; justify-content:center; gap:3px; font-size:9px; font-weight:600; color:var(--ink-3); line-height:1.2; white-space:nowrap; max-width:100%; overflow:hidden;}
+.cal-start i{display:inline-block; width:5px; height:5px; border-radius:50%; border:1.2px solid var(--ink-3); background:transparent; flex:none;}
 
-.cal-picked{margin-top:14px; border:1px solid var(--line); border-radius:12px; background:var(--bg-2); padding:12px;}
+.cal-picked{margin-top:16px; border:1px solid var(--paper-line); border-radius:16px; background:var(--paper); padding:12px; box-shadow:0 10px 26px -20px rgba(var(--paper-shadow),.24);}
 .cal-pick-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 2px 10px; flex-wrap:wrap;}
 .cal-pick-head b{font-size:14.5px; font-weight:800; letter-spacing:-.01em;}
 .cal-pick-head span{font-size:12px; color:var(--ink-3);}
@@ -621,6 +657,39 @@ main > #calendar-view{padding:0 16px;}
 .ym-thumb .ym-ov{position:absolute; inset:0; background:rgba(0,0,0,.55); color:#fff; font-size:9.5px; font-weight:700; display:flex; align-items:center; justify-content:center;}
 .ym-none{font-size:11px; color:var(--ink-3); line-height:30px;}
 
+/* ---------------------------------------------------------------- settings view */
+main > #settings-view{padding:0 16px calc(80px + env(safe-area-inset-bottom));}
+@media (min-width:820px){ main > #settings-view{padding:0 24px calc(80px + env(safe-area-inset-bottom));} }
+body.view-settings .filter-bar, body.view-settings .count-row, body.view-settings .foot{display:none;}
+.settings{max-width:640px; margin:16px auto 0;}
+.st-group{margin-top:22px;}
+.st-group:first-child{margin-top:8px;}
+.st-group-title{margin:0 0 8px 4px; font-size:12px; font-weight:700; letter-spacing:.02em; color:var(--ink-3);}
+.st-card{background:var(--sheet); border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+.st-row{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:54px; padding:12px 14px; text-align:left; background:var(--sheet); color:var(--ink);}
+button.st-row{transition:background .14s;}
+button.st-row:hover{background:var(--bg-4);}
+.st-row-main{display:flex; flex-direction:column; gap:2px; min-width:0;}
+.st-row-label{font-size:14.5px; font-weight:600; letter-spacing:-.01em; line-height:1.35;}
+.st-row-sub{font-size:11.5px; font-weight:400; color:var(--ink-3); line-height:1.4; word-break:keep-all;}
+.st-row-arrow{flex:none; font-size:13px; color:var(--ink-3); line-height:1;}
+.st-sep{height:1px; background:var(--line); margin:0 14px;}
+.st-danger-link{flex:none; height:32px; padding:0 10px; border-radius:8px; font-size:12.5px; font-weight:600; color:var(--danger); background:transparent; transition:background .14s;}
+.st-danger-link:hover{background:var(--danger-bg);}
+.st-confirm{padding:12px 14px 14px; border-top:1px solid var(--line);}
+.st-confirm p{margin:0 0 10px; font-size:12.5px; color:var(--ink-2); line-height:1.5; word-break:keep-all;}
+.st-confirm p b{color:var(--ink); font-weight:700;}
+.st-confirm-actions{display:flex; justify-content:flex-end; gap:8px;}
+.st-btn-plain{height:34px; padding:0 14px; border-radius:8px; background:var(--bg-3); color:var(--ink-2); font-size:12.5px; font-weight:600;}
+.st-btn-plain:hover{color:var(--ink);}
+.st-btn-danger{height:34px; padding:0 14px; border-radius:8px; background:var(--danger); color:#FFFFFF; font-size:12.5px; font-weight:700;}
+.st-btn-danger:hover{filter:brightness(.95);}
+.st-tip{padding:12px 14px 14px;}
+.st-tip b{display:block; font-size:13px; font-weight:700; color:var(--ink); margin-bottom:6px;}
+.st-tip p{margin:0 0 5px; font-size:12px; color:var(--ink-2); line-height:1.55; word-break:keep-all;}
+.st-tip p:last-child{margin-bottom:0;}
+.st-tip-os{color:var(--ink); font-weight:600;}
+
 /* ---------------------------------------------------------------- notes / backup */
 .notes-area{min-height:120px; resize:vertical;}
 .memo-tag{background:var(--bg-3); color:var(--ink-2);}
@@ -628,16 +697,20 @@ main > #calendar-view{padding:0 16px;}
 .foot-actions{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:10px;}
 .foot-btn{display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 12px; border-radius:8px; border:1px solid var(--line-2); background:var(--bg-2); font-size:12px; font-weight:600; color:var(--ink-2); white-space:nowrap; transition:border-color .15s, color .15s, background .15s;}
 .foot-btn:hover{border-color:var(--line-3); color:var(--ink); background:var(--bg-4);}
-.backup-confirm{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:85; width:min(calc(100% - 24px), 440px); background:var(--sheet); border:1px solid var(--line-2); border-radius:14px; box-shadow:0 12px 36px rgba(0,0,0,.24); padding:14px 16px;}
+.backup-confirm{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:85; width:min(calc(100% - 24px), 440px); background:var(--sheet); border:1px solid var(--line-2); border-radius:14px; box-shadow:0 12px 36px rgba(0,0,0,.24); padding:14px 16px;}
 .bc-text{margin:0 0 12px; font-size:13.5px; color:var(--ink-2); line-height:1.5; word-break:keep-all;}
 .bc-text b{color:var(--ink); font-weight:700;}
 .bc-actions{display:flex; justify-content:flex-end; gap:8px;}
 
 @media (min-width:600px){
   .cal-title{font-size:21px; min-width:128px;}
-  .cal-cell{min-height:86px; padding:6px 7px;}
-  .cal-daynum{font-size:12.5px; line-height:22px;}
-  .cal-thumb{width:36px; height:50px;}
+  .cal-sheet{padding:24px 16px 16px;}
+  .cal-sheet-head{padding:2px 8px 10px;}
+  .cal-sheet-head .cal-title{font-size:24px; min-width:0;}
+  .cal-sheet-head .cal-title span{font-size:15px;}
+  .cal-cell{min-height:88px; padding:6px 2px 8px;}
+  .cal-daynum{font-size:13px; min-width:26px; height:26px;}
+  .cal-thumb{width:38px; height:52px; border-radius:5px;}
   .cal-year-grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;}
   .ym-card{padding:12px 12px 13px; gap:9px;}
   .ym-name{font-size:14px;}
@@ -646,7 +719,8 @@ main > #calendar-view{padding:0 16px;}
   .ym-none{line-height:36px;}
 }
 @media (min-width:900px){
-  .cal-cell{min-height:106px; padding:8px 9px;}
+  .cal-sheet{padding:26px 22px 18px;}
+  .cal-cell{min-height:106px; padding:8px 2px 10px;}
   .cal-thumb{width:42px; height:58px;}
   .ym-thumb{width:30px; height:42px;}
   .ym-thumbs{min-height:42px;}
@@ -654,19 +728,18 @@ main > #calendar-view{padding:0 16px;}
 }
 @media (max-width:420px){
   .brand{font-size:19px; gap:6px;}
-  .view-toggle button{padding:0 10px;}
 }
 
 /* ---------------------------------------------------------------- toast & footer */
 .toast{
-  position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translate(-50%, 16px);
+  position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translate(-50%, 16px);
   z-index:80; background:var(--btn-bg); color:var(--btn-ink); font-size:13.5px; font-weight:600;
   padding:10px 18px; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.25);
   opacity:0; pointer-events:none; transition:opacity .22s, transform .22s; white-space:nowrap; max-width:88vw; overflow:hidden; text-overflow:ellipsis;
 }
 .toast.show{opacity:1; transform:translate(-50%, 0);}
 
-.foot{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:8px 18px calc(30px + env(safe-area-inset-bottom)); font-size:12px; color:var(--ink-3); line-height:1.6; text-align:center;}
+.foot{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:8px 18px calc(80px + env(safe-area-inset-bottom)); font-size:12px; color:var(--ink-3); line-height:1.6; text-align:center;}
 .foot b{color:var(--ink-2); font-weight:600;}
 
 .skeleton{height:60px; border-radius:12px; background:linear-gradient(90deg, var(--bg-3) 25%, var(--bg-2) 37%, var(--bg-3) 63%); background-size:400% 100%; animation:shimmer 1.3s infinite linear;}
@@ -686,11 +759,6 @@ main > #calendar-view{padding:0 16px;}
   <div class="top-inner">
     <div class="brand-row">
       <h1 class="brand">BOOK LOG <small id="brand-sub">내 서재</small></h1>
-      <div class="view-toggle" role="tablist" aria-label="보기 방식">
-        <button type="button" id="tab-shelf" class="on" role="tab" aria-selected="true">책장</button>
-        <button type="button" id="tab-list" role="tab" aria-selected="false">목록</button>
-        <button type="button" id="tab-cal" role="tab" aria-selected="false">달력</button>
-      </div>
     </div>
     <div class="filter-bar">
       <label class="search-box">
@@ -700,9 +768,8 @@ main > #calendar-view{padding:0 16px;}
       <button type="button" class="add-btn" id="add-btn">＋ 책 추가</button>
       <div class="selects">
         <select class="sel" id="f-year" aria-label="연도"></select>
-        <select class="sel" id="f-author" aria-label="저자"></select>
-        <select class="sel" id="f-publisher" aria-label="출판사"></select>
         <select class="sel" id="f-status" aria-label="상태"></select>
+        <select class="sel" id="f-genre" aria-label="장르"></select>
       </div>
     </div>
     <div class="count-row">
@@ -717,8 +784,18 @@ main > #calendar-view{padding:0 16px;}
   <div id="shelf-view"></div>
   <div id="list-view" hidden></div>
   <div id="calendar-view" hidden></div>
+  <div id="settings-view" hidden></div>
 </main>
 <footer class="foot" id="foot"></footer>
+
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="보기 방식">
+  <div class="tabbar-inner">
+    <button type="button" id="tab-shelf" class="on" role="tab" aria-selected="true"><span class="tab-emoji" aria-hidden="true">📚</span><span class="tab-label">책장</span></button>
+    <button type="button" id="tab-list" role="tab" aria-selected="false"><span class="tab-emoji" aria-hidden="true">📋</span><span class="tab-label">목록</span></button>
+    <button type="button" id="tab-cal" role="tab" aria-selected="false"><span class="tab-emoji" aria-hidden="true">📅</span><span class="tab-label">달력</span></button>
+    <button type="button" id="tab-settings" role="tab" aria-selected="false"><span class="tab-emoji" aria-hidden="true">⚙️</span><span class="tab-label">설정</span></button>
+  </div>
+</nav>
 
 <div class="overlay" id="overlay"></div>
 
@@ -738,6 +815,8 @@ main > #calendar-view{padding:0 16px;}
     <div class="modal-body" id="add-body"></div>
   </div>
 </div>
+
+<input type="file" id="backup-file" accept="application/json,.json" hidden>
 
 <div class="backup-confirm" id="backup-confirm" role="dialog" aria-label="백업 복원 확인" hidden>
   <p class="bc-text" id="backup-confirm-text"></p>
@@ -768,12 +847,14 @@ main > #calendar-view{padding:0 16px;}
   let MODE = 'static';            // 'api' when app.py answers, else embedded/static
   let ALL = [];                   // all books (full library)
   let STATE = { books: [], years: [], authors: [], publishers: [], counts: {}, total: 0 };
-  let FILTER = { q: '', year: '', author: '', publisher: '', status: '' };
+  let FILTER = { q: '', year: '', status: '', genre: '' };
   let VIEW = 'shelf';
   let OPEN_ID = null;
   const _NOW0 = new Date();
   let CAL = { scope: 'month', y: _NOW0.getFullYear(), m: _NOW0.getMonth(), day: null }; // m is 0-based
+  let CAL_FLIP = 0; // +1 / -1 → page-flip animation for the next month render
   let WISH_OPEN = false;
+  let CLEAR_CONFIRM = false;
   try { WISH_OPEN = localStorage.getItem('bookshelf:wishOpen') === '1'; } catch (e) {}
 
   // ------------------------------------------------------------------ helpers
@@ -789,6 +870,15 @@ main > #calendar-view{padding:0 16px;}
   }
   function statusLabel(s) { return STATUS_LABEL[normStatus(s)] || '위시'; }
   const statusCls = (s) => { const v = normStatus(s); return v === '완독' ? 'done' : (v === '읽는 중' ? 'read' : 'wish'); };
+  // compact genre label for the filter dropdown: '소설/시/희곡/한국소설' → '소설'
+  const GENRE_SKIP = new Set(['국내도서', '외국도서', '도서', '전자책', 'eBook', 'ebook', '기타']);
+  function genreOf(b) {
+    const raw = String((b && (b.genre || b.category)) || '').trim();
+    if (!raw) return '';
+    const parts = raw.split(/[/>›|,·]/).map(s => s.trim()).filter(Boolean);
+    const hit = parts.find(s => !GENRE_SKIP.has(s));
+    return hit || '';
+  }
   function parseYMD(d) {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
     if (!m) return null;
@@ -897,9 +987,10 @@ main > #calendar-view{padding:0 16px;}
     const years = [...new Set(books.filter(b => normStatus(b.status) === '완독' && b.finishedYear).map(b => Number(b.finishedYear)))].sort((a, b) => b - a);
     const authors = [...new Set(books.map(b => (b.author || '').split(/[,/]/)[0].trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
     const publishers = [...new Set(books.map(b => (b.publisher || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+    const genres = [...new Set(books.map(genreOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
     const counts = { total: books.length, '완독': 0, '읽는 중': 0, '읽고 싶음': 0 };
     books.forEach(b => { const st = normStatus(b.status); if (counts[st] != null) counts[st]++; });
-    return { books: sortBooks(books), years, authors, publishers, counts, total: books.length };
+    return { books: sortBooks(books), years, authors, publishers, genres, counts, total: books.length };
   }
 
   function loadLocalOverlay() {
@@ -941,16 +1032,14 @@ main > #calendar-view{padding:0 16px;}
 
   // ------------------------------------------------------------------ filter options
   function rebuildSelects() {
-    const y = $('#f-year'), a = $('#f-author'), p = $('#f-publisher'), s = $('#f-status');
+    const y = $('#f-year'), s = $('#f-status'), g = $('#f-genre');
     y.innerHTML = '<option value="">연도</option>' + STATE.years.map(v => `<option value="${v}">${v}년</option>`).join('') + '<option value="none">연도 미정</option>';
-    a.innerHTML = '<option value="">저자</option>' + STATE.authors.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-    p.innerHTML = '<option value="">출판사</option>' + STATE.publishers.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
     s.innerHTML = '<option value="">상태</option>' + STATUS.map(v => `<option value="${v}">${statusLabel(v)}</option>`).join('');
+    g.innerHTML = '<option value="">장르</option>' + STATE.genres.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
     if (FILTER.year && FILTER.year !== 'none' && !STATE.years.map(String).includes(FILTER.year)) FILTER.year = '';
-    if (FILTER.author && !STATE.authors.includes(FILTER.author)) FILTER.author = '';
-    if (FILTER.publisher && !STATE.publishers.includes(FILTER.publisher)) FILTER.publisher = '';
-    y.value = FILTER.year; a.value = FILTER.author; p.value = FILTER.publisher; s.value = FILTER.status;
-    [y, a, p, s].forEach(el => el.classList.toggle('active', !!el.value));
+    if (FILTER.genre && !STATE.genres.includes(FILTER.genre)) FILTER.genre = '';
+    y.value = FILTER.year; s.value = FILTER.status; g.value = FILTER.genre;
+    [y, s, g].forEach(el => el.classList.toggle('active', !!el.value));
   }
 
   function filteredBooks() {
@@ -961,11 +1050,7 @@ main > #calendar-view{padding:0 16px;}
         if (FILTER.year === 'none') { if (b.finishedYear) return false; }
         else if (String(b.finishedYear || '') !== FILTER.year) return false;
       }
-      if (FILTER.author) {
-        const fa = String(b.author || '').split(/[,/]/)[0].trim();
-        if (fa !== FILTER.author) return false;
-      }
-      if (FILTER.publisher && (b.publisher || '').trim() !== FILTER.publisher) return false;
+      if (FILTER.genre && genreOf(b) !== FILTER.genre) return false;
       if (q) {
         const hay = `${b.title} ${b.author} ${b.publisher} ${b.genre || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -1131,7 +1216,6 @@ main > #calendar-view{padding:0 16px;}
   function cardHTML(b, extraTag) {
     const cover = b.coverUrl ? `<img src="${esc(imgURL(b.coverUrl))}" alt="" loading="lazy" onerror="this.style.display='none'">` : '';
     const bg = esc(b.spineColor || '#5B6478');
-    const srcC = dimSourceCombined(b);
     const period = periodText(b);
     const hasNotes = !!(b.notes && String(b.notes).trim());
     return `<button type="button" class="card" data-id="${esc(b.id)}" aria-label="${esc(b.title + ' 상세 보기')}">
@@ -1145,7 +1229,6 @@ main > #calendar-view{padding:0 16px;}
           ${b.rating ? starsHTML(b.rating) : ''}
           ${hasNotes ? `<span class="tag memo-tag" aria-label="독후감 있음" title="독후감 있음">📝 독후감</span>` : ''}
           ${extraTag || ''}
-          <span class="tag ${srcC}">${dimText(b)} · ${srcC === 'exact' ? '실측' : '추정'}</span>
           ${b.pages ? `<span>${b.pages}쪽</span>` : ''}
         </span>
       </span>
@@ -1180,8 +1263,8 @@ main > #calendar-view{padding:0 16px;}
 
   function calSegHTML() {
     return `<div class="cal-seg" role="tablist" aria-label="달력 범위">
-      <button type="button" data-cal-scope="month" class="${CAL.scope === 'month' ? 'on' : ''}" role="tab" aria-selected="${CAL.scope === 'month'}">월</button>
-      <button type="button" data-cal-scope="year" class="${CAL.scope === 'year' ? 'on' : ''}" role="tab" aria-selected="${CAL.scope === 'year'}">연</button>
+      <button type="button" data-cal-scope="month" class="${CAL.scope === 'month' ? 'on' : ''}" role="tab" aria-selected="${CAL.scope === 'month'}" aria-label="월 보기">月</button>
+      <button type="button" data-cal-scope="year" class="${CAL.scope === 'year' ? 'on' : ''}" role="tab" aria-selected="${CAL.scope === 'year'}" aria-label="연 보기">年</button>
     </div>`;
   }
 
@@ -1203,13 +1286,34 @@ main > #calendar-view{padding:0 16px;}
     </div>`;
   }
 
+  function calSpiralHTML() {
+    return `<svg class="cal-spiral" width="100%" height="26" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="calRingMetal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#C9CAD1"/>
+          <stop offset=".32" stop-color="#F8F8FA"/>
+          <stop offset=".58" stop-color="#A9ABB4"/>
+          <stop offset=".82" stop-color="#E9E9EE"/>
+          <stop offset="1" stop-color="#BFC1C9"/>
+        </linearGradient>
+        <pattern id="calRingPat" width="30" height="26" patternUnits="userSpaceOnUse">
+          <rect x="12" y="1" width="6" height="19" rx="3" fill="none" stroke="url(#calRingMetal)" stroke-width="2.4"/>
+          <ellipse cx="15" cy="20.5" rx="3.4" ry="1.8" fill="#B7B8C0"/>
+          <ellipse cx="15" cy="20.7" rx="2.2" ry="1.05" fill="#84858E" opacity=".7"/>
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="100%" height="26" fill="url(#calRingPat)"/>
+    </svg>`;
+  }
+
   function calMonthGridHTML(y, mo, ev, now) {
     const first = new Date(y, mo - 1, 1).getDay();
     const total = new Date(y, mo, 0).getDate();
+    const prevTotal = new Date(y, mo - 1, 0).getDate();
     const isCur = now.getFullYear() === y && (now.getMonth() + 1) === mo;
     const dows = ['일', '월', '화', '수', '목', '금', '토'];
     let cells = dows.map((d, i) => `<div class="cal-dow${i === 0 ? ' sun' : (i === 6 ? ' sat' : '')}">${d}</div>`).join('');
-    for (let i = 0; i < first; i++) cells += `<div class="cal-cell cal-pad" aria-hidden="true"></div>`;
+    for (let i = 0; i < first; i++) cells += `<div class="cal-cell cal-pad" aria-hidden="true"><span class="cal-daynum">${prevTotal - first + 1 + i}</span></div>`;
     for (let d = 1; d <= total; d++) {
       const e = ev.get(d) || { fin: [], start: [] };
       const n = e.fin.length + e.start.length;
@@ -1229,7 +1333,7 @@ main > #calendar-view{padding:0 16px;}
       cells += `<button type="button" class="${cls.join(' ')}" data-day="${d}"${aria}>${inner}</button>`;
     }
     const tail = (7 - ((first + total) % 7)) % 7;
-    for (let i = 0; i < tail; i++) cells += `<div class="cal-cell cal-pad" aria-hidden="true"></div>`;
+    for (let i = 1; i <= tail; i++) cells += `<div class="cal-cell cal-pad" aria-hidden="true"><span class="cal-daynum">${i}</span></div>`;
     return `<div class="cal-grid" id="cal-grid">${cells}</div>`;
   }
 
@@ -1286,18 +1390,27 @@ main > #calendar-view{padding:0 16px;}
     const ev = calEvents(list, y, mo);
     let finCount = 0, startCount = 0;
     ev.forEach(v => { finCount += v.fin.length; startCount += v.start.length; });
+    const flip = CAL_FLIP; CAL_FLIP = 0;
+    const flipCls = flip > 0 ? ' flip-next' : (flip < 0 ? ' flip-prev' : '');
     return `
-      <div class="cal-bar">
+      <div class="cal-top">
         ${calSegHTML()}
-        <div class="cal-nav">
-          <button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 달">‹</button>
-          <h2 class="cal-title" id="cal-title">${y}년 ${mo}월</h2>
-          <button type="button" class="cal-arrow" id="cal-next" aria-label="다음 달">›</button>
-        </div>
-        ${todayBtn}
         <span class="cal-summary" id="cal-summary">완독 <b>${finCount}권</b>${startCount ? ` · 시작 <b>${startCount}권</b>` : ''}</span>
       </div>
-      ${calMonthGridHTML(y, mo, ev, now)}
+      <div class="cal-stage">
+        <div class="cal-sheet${flipCls}" id="cal-sheet">
+          ${calSpiralHTML()}
+          <div class="cal-sheet-head">
+            <h2 class="cal-title" id="cal-title"><b>${mo}월</b><span>${y}</span></h2>
+            <div class="cal-head-right">
+              ${todayBtn}
+              <button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 달">‹</button>
+              <button type="button" class="cal-arrow" id="cal-next" aria-label="다음 달">›</button>
+            </div>
+          </div>
+          ${calMonthGridHTML(y, mo, ev, now)}
+        </div>
+      </div>
       ${calPickedHTML(y, mo, list)}`;
   }
 
@@ -1309,6 +1422,7 @@ main > #calendar-view{padding:0 16px;}
       let m = CAL.m + dir, y = CAL.y;
       if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
       CAL.m = m; CAL.y = y;
+      CAL_FLIP = dir;
     }
     render();
   }
@@ -1329,24 +1443,111 @@ main > #calendar-view{padding:0 16px;}
   function render() {
     const list = filteredBooks();
     $('#count-text').innerHTML = `<b>${list.length}권</b> / 전체 ${STATE.total}권`;
-    const shelfEl = $('#shelf-view'), listEl = $('#list-view'), calEl = $('#calendar-view');
+    const shelfEl = $('#shelf-view'), listEl = $('#list-view'), calEl = $('#calendar-view'), setEl = $('#settings-view');
     // only the active view keeps its DOM, so ids stay unique and hidden views never pile up
     if (VIEW !== 'shelf') shelfEl.innerHTML = '';
     if (VIEW !== 'list') listEl.innerHTML = '';
     if (VIEW !== 'calendar') calEl.innerHTML = '';
+    if (VIEW !== 'settings') setEl.innerHTML = '';
     if (VIEW === 'shelf') {
-      shelfEl.hidden = false; listEl.hidden = true; calEl.hidden = true;
+      shelfEl.hidden = false; listEl.hidden = true; calEl.hidden = true; setEl.hidden = true;
       const groups = groupBooks(list);
       shelfEl.innerHTML = groups.length ? shelfHTML(groups) : emptyHTML();
     } else if (VIEW === 'list') {
-      shelfEl.hidden = true; listEl.hidden = false; calEl.hidden = true;
+      shelfEl.hidden = true; listEl.hidden = false; calEl.hidden = true; setEl.hidden = true;
       listEl.innerHTML = list.length ? `<div class="list">${list.map(b => cardHTML(b)).join('')}</div>` : emptyHTML();
-    } else {
-      shelfEl.hidden = true; listEl.hidden = true; calEl.hidden = false;
+    } else if (VIEW === 'calendar') {
+      shelfEl.hidden = true; listEl.hidden = true; calEl.hidden = false; setEl.hidden = true;
       calEl.innerHTML = STATE.total ? calendarHTML(list) : emptyHTML();
+    } else {
+      shelfEl.hidden = true; listEl.hidden = true; calEl.hidden = true; setEl.hidden = false;
+      setEl.innerHTML = settingsHTML();
     }
     renderFoot();
     if (VIEW === 'shelf') requestAnimationFrame(() => $$('#shelf-view .spine-img').forEach(fitSpinePhoto));
+  }
+
+  // ------------------------------------------------------------------ settings view
+  function settingsHTML() {
+    const n = STATE.total;
+    const local = MODE !== 'api';
+    const storageLine = local ? `총 ${n}권 · 이 브라우저에 저장됨` : `총 ${n}권 · 서버에 저장됨`;
+    const clearGroup = local ? `
+    <section class="st-group">
+      <h2 class="st-group-title">책장 비우기</h2>
+      <div class="st-card">
+        <div class="st-row">
+          <span class="st-row-main">
+            <span class="st-row-label">모든 책 삭제</span>
+            <span class="st-row-sub">이 브라우저에 저장된 책 ${n}권과 메모를 모두 지워요</span>
+          </span>
+          <button type="button" class="st-danger-link" id="set-clear"${CLEAR_CONFIRM ? ' hidden' : ''}>전체 삭제</button>
+        </div>
+        <div class="st-confirm" id="set-clear-confirm"${CLEAR_CONFIRM ? '' : ' hidden'}>
+          <p>이 브라우저에 저장된 책 <b>${n}권</b>을 모두 지울까요? 되돌릴 수 없어요.</p>
+          <div class="st-confirm-actions">
+            <button type="button" class="st-btn-plain" id="set-clear-cancel">취소</button>
+            <button type="button" class="st-btn-danger" id="set-clear-apply">전체 삭제</button>
+          </div>
+        </div>
+      </div>
+    </section>` : '';
+    return `<div class="settings">
+    <section class="st-group">
+      <h2 class="st-group-title">데이터 백업</h2>
+      <div class="st-card">
+        <button type="button" class="st-row" id="set-export">
+          <span class="st-row-main"><span class="st-row-label">백업 내보내기</span><span class="st-row-sub">book-log-backup-${ymdLocal(new Date())}.json</span></span>
+          <span class="st-row-arrow" aria-hidden="true">↓</span>
+        </button>
+        <div class="st-sep"></div>
+        <button type="button" class="st-row" id="set-import">
+          <span class="st-row-main"><span class="st-row-label">백업 불러오기</span><span class="st-row-sub">JSON 백업 파일에서 책장 복원</span></span>
+          <span class="st-row-arrow" aria-hidden="true">↑</span>
+        </button>
+      </div>
+    </section>
+    <section class="st-group">
+      <h2 class="st-group-title">현재 저장 정보</h2>
+      <div class="st-card">
+        <div class="st-row"><span class="st-row-label">${storageLine}</span></div>
+      </div>
+    </section>${clearGroup}
+    <section class="st-group">
+      <h2 class="st-group-title">앱 정보</h2>
+      <div class="st-card">
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-sep"></div>
+        <div class="st-tip">
+          <b>홈 화면에 추가</b>
+          <p><span class="st-tip-os">아이폰 사파리</span> · 공유 → 홈 화면에 추가</p>
+          <p><span class="st-tip-os">갤럭시 · 삼성인터넷</span> · 메뉴 → 현재 페이지 추가 → 홈 화면</p>
+        </div>
+      </div>
+    </section>
+  </div>`;
+  }
+
+  function clearLocalBooks() {
+    try {
+      localStorage.removeItem('bookshelf:added');
+      localStorage.removeItem('bookshelf:overlay');
+      localStorage.removeItem('bookshelf:deleted');
+    } catch (e) { toast('초기화하지 못했어요'); return; }
+    CLEAR_CONFIRM = false;
+    ALL = [];
+    setBooks(ALL, true);
+    toast('책장을 비웠어요');
+  }
+
+  function onSettingsClick(ev) {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    if (t.id === 'set-export') { exportBackup(); return; }
+    if (t.id === 'set-import') { const i = $('#backup-file'); if (i) { i.value = ''; i.click(); } return; }
+    if (t.id === 'set-clear') { CLEAR_CONFIRM = true; render(); return; }
+    if (t.id === 'set-clear-cancel') { CLEAR_CONFIRM = false; render(); return; }
+    if (t.id === 'set-clear-apply') { clearLocalBooks(); return; }
   }
 
   function emptyHTML() {
@@ -1369,12 +1570,7 @@ main > #calendar-view{padding:0 16px;}
     const line = MODE === 'api'
       ? `<b>BOOK LOG</b> · ${STATE.total}권 · 책을 누르면 상태·별점·메모, 책등/표지 표시를 고칠 수 있어요`
       : `<b>내 책장</b> · ${STATE.total}권 · 바꾼 내용은 이 브라우저에만 저장돼요`;
-    f.innerHTML = `<p class="foot-line">${line}</p>
-      <div class="foot-actions">
-        <button type="button" class="foot-btn" id="backup-export">↓ 백업 내보내기</button>
-        <button type="button" class="foot-btn" id="backup-import">↑ 백업 불러오기</button>
-        <input type="file" id="backup-file" accept="application/json,.json" hidden>
-      </div>`;
+    f.innerHTML = `<p class="foot-line">${line}</p>`;
     $('#brand-sub').textContent = '내 서재';
   }
 
@@ -1522,11 +1718,7 @@ main > #calendar-view{padding:0 16px;}
           <h3 class="d-title">${esc(b.title)}</h3>
           <p class="d-by">${esc(b.author || '저자 미상')}${b.publisher ? ' · ' + esc(b.publisher) : ''}${b.pubDate ? ' · ' + esc(fmtPubDate(b.pubDate)) : ''}</p>
           ${period ? `<p class="d-period">${esc(period)}</p>` : ''}
-          <div class="d-chips">
-            <span class="tag ${srcCls(b.heightSource)}">높이 ${Math.round(b.heightMm || 210)}mm · ${srcLabel(b.heightSource)}</span>
-            <span class="tag ${srcCls(b.thicknessSource)}">두께 ${Math.round(b.thicknessMm || 18)}mm · ${srcLabel(b.thicknessSource)}</span>
-            ${b.pages ? `<span class="tag">${b.pages}쪽</span>` : ''}
-          </div>
+          ${b.pages ? `<div class="d-chips"><span class="tag">${b.pages}쪽</span></div>` : ''}
         </div>
       </div>
       ${metaBits.length ? `<p class="d-meta">${metaBits.join(' · ')}</p>` : ''}
@@ -2125,8 +2317,7 @@ main > #calendar-view{padding:0 16px;}
         <span class="cand-by" style="display:block">${esc(c.author || '저자 미상')}${c.publisher ? ' · ' + esc(c.publisher) : ''}${c.pubDate ? ' · ' + esc(fmtPubDate(c.pubDate)) : ''}</span>
         <span class="cand-meta">
           ${c.pages ? `<span>${c.pages}쪽</span><span class="dot">·</span>` : ''}
-          <span>${dims}</span>
-          <span class="tag ${combined === 'exact' ? 'exact' : 'est'}">${combined === 'exact' ? '실측' : '추정'}</span>
+          <span>${dims}${combined === 'exact' ? '' : ' 추정'}</span>
           ${c.isbn13 ? `<span class="dot">·</span><span>ISBN ${esc(c.isbn13)}</span>` : ''}
         </span>
       </span>
@@ -2290,7 +2481,7 @@ main > #calendar-view{padding:0 16px;}
 
   // ------------------------------------------------------------------ global events
   function resetFilters() {
-    FILTER = { q: '', year: '', author: '', publisher: '', status: '' };
+    FILTER = { q: '', year: '', status: '', genre: '' };
     $('#f-q').value = '';
     rebuildSelects(); render();
   }
@@ -2298,14 +2489,15 @@ main > #calendar-view{padding:0 16px;}
   function bindGlobal() {
     $('#f-q').addEventListener('input', (e) => { FILTER.q = e.target.value; render(); });
     $('#f-year').addEventListener('change', (e) => { FILTER.year = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
-    $('#f-author').addEventListener('change', (e) => { FILTER.author = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
-    $('#f-publisher').addEventListener('change', (e) => { FILTER.publisher = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
     $('#f-status').addEventListener('change', (e) => { FILTER.status = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
+    $('#f-genre').addEventListener('change', (e) => { FILTER.genre = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
     $('#f-reset').addEventListener('click', resetFilters);
 
     $('#tab-shelf').addEventListener('click', () => setView('shelf'));
     $('#tab-list').addEventListener('click', () => setView('list'));
     $('#tab-cal').addEventListener('click', () => setView('calendar'));
+    $('#tab-settings').addEventListener('click', () => setView('settings'));
+    $('#settings-view').addEventListener('click', onSettingsClick);
 
     $('#add-btn').addEventListener('click', openAdd);
     $('#add-close').addEventListener('click', closeAdd);
@@ -2314,13 +2506,7 @@ main > #calendar-view{padding:0 16px;}
 
     $('#calendar-view').addEventListener('click', onCalClick);
 
-    $('#foot').addEventListener('click', (ev) => {
-      const t = ev.target.closest('button');
-      if (!t) return;
-      if (t.id === 'backup-export') { exportBackup(); return; }
-      if (t.id === 'backup-import') { const i = $('#backup-file'); if (i) { i.value = ''; i.click(); } return; }
-    });
-    $('#foot').addEventListener('change', (ev) => {
+    document.addEventListener('change', (ev) => {
       if (ev.target && ev.target.id === 'backup-file') {
         const f = ev.target.files && ev.target.files[0];
         if (f) readBackupFile(f);
@@ -2380,12 +2566,16 @@ main > #calendar-view{padding:0 16px;}
 
   function setView(v) {
     VIEW = v;
-    $('#tab-shelf').classList.toggle('on', v === 'shelf');
-    $('#tab-list').classList.toggle('on', v === 'list');
-    $('#tab-cal').classList.toggle('on', v === 'calendar');
-    $('#tab-shelf').setAttribute('aria-selected', String(v === 'shelf'));
-    $('#tab-list').setAttribute('aria-selected', String(v === 'list'));
-    $('#tab-cal').setAttribute('aria-selected', String(v === 'calendar'));
+    CLEAR_CONFIRM = false;
+    document.body.classList.toggle('view-settings', v === 'settings');
+    const tabs = { shelf: 'tab-shelf', list: 'tab-list', calendar: 'tab-cal', settings: 'tab-settings' };
+    Object.keys(tabs).forEach((k) => {
+      const b = $('#' + tabs[k]);
+      if (!b) return;
+      const on = v === k;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
     render();
   }
 
