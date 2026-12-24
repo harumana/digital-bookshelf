@@ -2566,7 +2566,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.6</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.6.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -2754,11 +2754,15 @@ button.st-row:hover{background:var(--bg-4);}
       ? `<input class="page-range" id="d-page-range" type="range" min="0" max="${pages}" step="1" value="${cur}" aria-label="현재 쪽수 슬라이더">`
       : '';
     const maxAttr = pages > 0 ? ` max="${pages}"` : '';
-    return `<span class="page-badge" id="d-page-badge">${pctTxt}</span>
+    const badgeHtml = pages > 0 ? `<span class="page-badge" id="d-page-badge">${pctTxt}</span>` : '';
+    const totalHtml = pages > 0
+      ? `<span class="page-total">/ ${pages}쪽</span>`
+      : `<span class="page-total">/</span><input class="d-inline-input page-num" id="d-pages-total" type="number" inputmode="numeric" min="1" step="1" placeholder="총" aria-label="총 쪽수"><span class="page-total">쪽</span>`;
+    return `${badgeHtml}
             ${rangeHtml}
             <span class="page-num-wrap">
               <input class="d-inline-input page-num" id="d-page" type="number" inputmode="numeric" min="0"${maxAttr} step="1" placeholder="0" value="${pi.used ? cur : ''}" aria-label="현재 쪽수">
-              <span class="page-total">${pages > 0 ? '/ ' + pages + '쪽' : '쪽'}</span>
+              ${totalHtml}
             </span>`;
   }
 
@@ -3036,6 +3040,19 @@ button.st-row:hover{background:var(--bg-4);}
     const b = findBook(OPEN_ID); if (!b) return;
     const range = $('#d-page-range'), num = $('#d-page'), badge = $('#d-page-badge');
     const pages = Number(b.pages) > 0 ? Math.round(Number(b.pages)) : 0;
+    if (el.id === 'd-pages-total') {
+      const v = Math.round(Number(el.value));
+      if (v > 0) {
+        patchBook(OPEN_ID, { pages: v }, { silent: true }).then(() => {
+          const b2 = findBook(OPEN_ID);
+          if (b2 && el.isConnected) {
+            const box = el.closest('.d-head-progress, .prop-page');
+            if (box) box.innerHTML = progressControlsHTML(b2);
+          }
+        });
+      }
+      return;
+    }
     if (el.id === 'd-page') {
       if (el.value === '') {
         if (badge) badge.textContent = pages > 0 ? '0%' : '—';
@@ -3667,7 +3684,7 @@ button.st-row:hover{background:var(--bg-4);}
           <div class="pick-fields">
             <div class="full"><label>상태 <span class="pick-hint">여러 개 선택할 수 있어요</span></label>
               <div class="pick-status" id="p-status-seg" role="group" aria-label="상태">
-                <button type="button" class="pst done" data-status="완독" aria-pressed="false">완독</button>
+                <button type="button" class="pst done" data-status="완독" aria-pressed="false">다 읽은 책</button>
                 <button type="button" class="pst read" data-status="읽는 중" aria-pressed="false">읽는 중</button>
                 <button type="button" class="pst wish" data-status="읽고 싶음" aria-pressed="false">읽고 싶은 책</button>
               </div></div>
@@ -3998,6 +4015,7 @@ button.st-row:hover{background:var(--bg-4);}
         const fl = bookFlags(sb);
         const pat = flagsPatch({ done: fl.done, reading: true, wish: false });
         if (!sb.startDate) pat.startDate = ymdLocal(new Date());
+        if (!fl.done) pat.finishedDate = '';
         patchBook(stBtn.dataset.startId, pat, { silent: true }).then(() => toast('읽기 시작했어요!'));
         return;
       }
