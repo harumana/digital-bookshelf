@@ -91,12 +91,13 @@ input, select, textarea{font:inherit; color:inherit;}
   background:var(--bg);
   border-bottom:1px solid var(--line);
 }
-.top-inner{max-width:1180px; margin:0 auto; padding:10px 16px 8px; display:flex; flex-direction:column;}
+.top-inner{max-width:1180px; margin:0 auto; padding:4px 16px 8px; display:flex; flex-direction:column;}
 .top-inner > .brand-bar{order:1;}
 .top-inner > .count-row{order:2;}
 .top-inner > .search-panel{order:3;}
 .top-inner > .filter-panel{order:4;}
 .brand-row, .brand-bar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px;}
+.brand-bar{padding:12px 0 10px; margin-bottom:0;}
 .brand{
   margin:0; font-family:'Unbounded', var(--sans); font-weight:700; font-size:18px; letter-spacing:.02em; line-height:1.1;
   display:flex; align-items:center; white-space:nowrap; color:var(--ink);
@@ -175,14 +176,21 @@ input, select, textarea{font:inherit; color:inherit;}
 .fav-opt.on::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:1.5px; border-radius:1px; background:currentColor;}
 .fav-opt.fav-star.on{color:#E8C547;}
 .fav-opt.fav-star.on svg{fill:#E8C547; stroke:#E8C547;}
-.add-btn{
-  flex:none; width:30px; height:30px; padding:0; border-radius:10px;
-  background:var(--ink); color:var(--bg); display:inline-flex; align-items:center; justify-content:center;
-  transition:opacity .15s, transform .1s;
+/* floating add button (FAB) — bottom-right just above the bottom tab bar */
+.fab-add{
+  position:fixed; right:max(16px, env(safe-area-inset-right));
+  bottom:calc(71px + max(8px, env(safe-area-inset-bottom)));
+  width:48px; height:48px; padding:0; border-radius:50%;
+  background:var(--ink); color:var(--bg);
+  box-shadow:0 4px 16px rgba(0,0,0,.20), 0 1px 3px rgba(0,0,0,.12);
+  z-index:40; display:inline-flex; align-items:center; justify-content:center;
+  transition:transform .15s ease, box-shadow .15s ease, opacity .15s; -webkit-tap-highlight-color:transparent;
 }
-.add-btn svg{width:15px; height:15px; display:block;}
-.add-btn:hover{opacity:.86;}
-.add-btn:active{transform:scale(.96);}
+.fab-add svg{width:22px; height:22px; display:block;}
+.fab-add:hover{opacity:.9;}
+.fab-add:active{transform:scale(.94);}
+.fab-add[hidden]{display:none;}
+body.view-settings .fab-add{display:none;}
 .filter-panel{
   display:grid; grid-template-rows:0fr; margin-top:0;
   transition:grid-template-rows .22s cubic-bezier(.2,.8,.2,1), margin-top .22s ease;
@@ -1016,11 +1024,6 @@ button.st-row:hover{background:var(--bg-4);}
   <div class="top-inner">
     <div class="brand-bar">
       <h1 class="brand">BOOK LOG</h1>
-      <div class="brand-actions">
-        <button type="button" class="add-btn" id="add-btn" aria-label="책 추가" title="책 추가">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-      </div>
     </div>
     <div class="search-panel" id="search-panel" aria-hidden="true" inert>
       <div class="search-panel-inner">
@@ -1094,6 +1097,10 @@ button.st-row:hover{background:var(--bg-4);}
     <button type="button" id="tab-settings" role="tab" aria-selected="false"><svg class="tab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tab-label">설정</span></button>
   </div>
 </nav>
+
+<button type="button" class="fab-add" id="add-btn" aria-label="책 추가" title="책 추가">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+</button>
 
 <div class="overlay" id="overlay"></div>
 
@@ -2067,7 +2074,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.6</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.7</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -3361,7 +3368,7 @@ button.st-row:hover{background:var(--bg-4);}
   let CAL_SWIPE = null;
   function isSwipeBlockedTarget(el) {
     if (!el || !(el instanceof Element)) return true;
-    if (el.closest('input, textarea, select, option, [contenteditable="true"], .modal, .modal-card, .drawer, .overlay, .top, .tabbar, .search-panel, .filter-panel, .toast, .cal-picked, .card, .cal-arrow, .cal-today-btn, .cal-seg, .cal-head-right, .backup-confirm')) return true;
+    if (el.closest('input, textarea, select, option, [contenteditable="true"], .modal, .modal-card, .drawer, .overlay, .top, .tabbar, .fab-add, .search-panel, .filter-panel, .toast, .cal-picked, .card, .cal-arrow, .cal-today-btn, .cal-seg, .cal-head-right, .backup-confirm')) return true;
     // ignore horizontal-scroll containers (chips, carousels, etc.)
     for (let p = el; p && p !== document.body; p = p.parentElement) {
       const cs = getComputedStyle(p);
