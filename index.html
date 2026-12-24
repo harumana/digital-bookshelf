@@ -1004,7 +1004,24 @@ main > #memo-view{padding:0 16px;}
 .cal-nav{display:inline-flex; align-items:center; gap:3px;}
 .cal-arrow{width:26px; height:26px; border-radius:6px; border:0; background:transparent; color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center; font-size:19px; font-weight:500; line-height:1; padding-bottom:2px; transition:background .14s, color .14s;}
 .cal-arrow:hover{background:var(--bg-3); color:var(--ink);}
-.cal-title{margin:0 4px; font-size:16.5px; font-weight:800; letter-spacing:-.02em; min-width:0; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.cal-title{margin:0 4px; font-size:16.5px; font-weight:800; letter-spacing:-.02em; min-width:0; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer;}
+.cal-title-btn{display:inline-flex; align-items:baseline; gap:4px; cursor:pointer; border-radius:6px; padding:2px 4px; -webkit-tap-highlight-color:transparent;}
+.cal-title-btn:active{background:var(--bg-3);}
+.ym-back{position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.32); display:flex; align-items:flex-end; justify-content:center; -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);}
+.ym-back[hidden]{display:none;}
+.ym-sheet{width:100%; max-width:480px; background:var(--bg,#FFFFFF); border-radius:18px 18px 0 0; padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px)); box-shadow:0 -12px 32px rgba(0,0,0,.14);}
+.ym-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+.ym-title{font-size:14px; font-weight:700; color:var(--ink,#18181B);}
+.ym-actions{display:flex; gap:8px;}
+.ym-btn{height:30px; padding:0 12px; border:0; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; background:var(--bg-3,#F4F4F5); color:var(--ink-2,#52525B);}
+.ym-btn.ok{background:var(--ink,#18181B); color:#FFFFFF;}
+.ym-cols{position:relative; display:flex; justify-content:center; gap:18px; height:180px; overflow:hidden;}
+.ym-band{position:absolute; left:8px; right:8px; top:72px; height:36px; border-radius:9px; background:var(--bg-3,#F4F4F5); pointer-events:none; z-index:0;}
+.ym-col{position:relative; z-index:1; flex:1 1 0; max-width:130px; height:180px; overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; padding:72px 0; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;}
+.ym-col::-webkit-scrollbar{display:none;}
+.ym-item{height:36px; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:500; color:#A1A1AA; scroll-snap-align:center; scroll-snap-stop:always; cursor:pointer; font-variant-numeric:tabular-nums;}
+.ym-item.on{color:var(--ink,#18181B); font-weight:800;}
+@media (prefers-color-scheme: dark){ .ym-sheet{background:#18181B;} .ym-band{background:#27272A;} .ym-btn.ok{background:#F4F4F5; color:#18181B;} }
 .cal-today-btn{height:24px; padding:0 8px; border-radius:6px; border:0; background:var(--bg-3); font-size:11px; font-weight:600; color:var(--ink-2); white-space:nowrap;}
 .cal-today-btn:hover{background:var(--bg-3); color:var(--ink);}
 .cal-summary{margin-left:auto; font-size:11.5px; color:var(--ink-3); white-space:nowrap; font-variant-numeric:tabular-nums;}
@@ -1279,6 +1296,22 @@ button.st-row:hover{background:var(--bg-4);}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
 </button>
 
+<div class="ym-back" id="ym-back" hidden>
+  <div class="ym-sheet" role="dialog" aria-modal="true" aria-label="연·월 선택">
+    <div class="ym-head">
+      <span class="ym-title" id="ym-title">날짜 이동</span>
+      <div class="ym-actions">
+        <button type="button" class="ym-btn" id="ym-cancel">취소</button>
+        <button type="button" class="ym-btn ok" id="ym-ok">이동</button>
+      </div>
+    </div>
+    <div class="ym-cols">
+      <div class="ym-band" aria-hidden="true"></div>
+      <div class="ym-col" id="ym-year" aria-label="연도"></div>
+      <div class="ym-col" id="ym-month" aria-label="월"></div>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="overlay"></div>
 
 <!-- detail drawer -->
@@ -2566,7 +2599,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.6.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.7</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -3966,6 +3999,66 @@ button.st-row:hover{background:var(--bg-4);}
       CAL.scope = sc;
       CAL.day = null;
       render();
+    });
+    let ymPicked = { y: _NOW0.getFullYear(), m: _NOW0.getMonth() };
+    function openYM() {
+      const back = $('#ym-back'), yc = $('#ym-year'), mc = $('#ym-month');
+      if (!back || !yc || !mc) return;
+      const nowY = new Date().getFullYear();
+      const yMin = Math.min(2016, CAL.y - 2), yMax = Math.max(nowY + 2, CAL.y + 2);
+      ymPicked = { y: CAL.y, m: CAL.m };
+      yc.innerHTML = Array.from({ length: yMax - yMin + 1 }, (_, i) => {
+        const yv = yMin + i;
+        return `<div class="ym-item${yv === CAL.y ? ' on' : ''}" data-y="${yv}">${yv}년</div>`;
+      }).join('');
+      const showMonth = CAL.scope !== 'year';
+      mc.hidden = !showMonth;
+      $('#ym-title').textContent = showMonth ? '연 · 월 선택' : '연도 선택';
+      if (showMonth) {
+        mc.innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="ym-item${i === CAL.m ? ' on' : ''}" data-m="${i}">${i + 1}월</div>`).join('');
+      }
+      back.hidden = false;
+      requestAnimationFrame(() => {
+        const yo = yc.querySelector('.ym-item.on');
+        if (yo) yc.scrollTop = yo.offsetTop - 72;
+        if (showMonth) {
+          const mo = mc.querySelector('.ym-item.on');
+          if (mo) mc.scrollTop = mo.offsetTop - 72;
+        }
+      });
+    }
+    function syncYMCol(col, key) {
+      const items = [...col.querySelectorAll('.ym-item')];
+      if (!items.length) return;
+      const idx = Math.max(0, Math.min(items.length - 1, Math.round(col.scrollTop / 36)));
+      items.forEach((it, i) => it.classList.toggle('on', i === idx));
+      ymPicked[key] = Number(items[idx].dataset[key]);
+    }
+    $('#ym-year').addEventListener('scroll', () => syncYMCol($('#ym-year'), 'y'), { passive: true });
+    $('#ym-month').addEventListener('scroll', () => syncYMCol($('#ym-month'), 'm'), { passive: true });
+    $('#ym-year').addEventListener('click', (ev) => {
+      const it = ev.target.closest('.ym-item'); if (!it) return;
+      $('#ym-year').scrollTop = it.offsetTop - 72;
+      syncYMCol($('#ym-year'), 'y');
+    });
+    $('#ym-month').addEventListener('click', (ev) => {
+      const it = ev.target.closest('.ym-item'); if (!it) return;
+      $('#ym-month').scrollTop = it.offsetTop - 72;
+      syncYMCol($('#ym-month'), 'm');
+    });
+    $('#ym-cancel').addEventListener('click', () => { $('#ym-back').hidden = true; });
+    $('#ym-back').addEventListener('click', (ev) => { if (ev.target === $('#ym-back')) $('#ym-back').hidden = true; });
+    $('#ym-ok').addEventListener('click', () => {
+      syncYMCol($('#ym-year'), 'y');
+      if (CAL.scope !== 'year') syncYMCol($('#ym-month'), 'm');
+      CAL.y = ymPicked.y;
+      if (CAL.scope !== 'year') CAL.m = ymPicked.m;
+      CAL.day = null;
+      $('#ym-back').hidden = true;
+      render();
+    });
+    $('#calendar-view').addEventListener('click', (ev) => {
+      if (ev.target.closest('#cal-title')) { ev.preventDefault(); openYM(); }
     });
     $('#settings-view').addEventListener('click', onSettingsClick);
 
