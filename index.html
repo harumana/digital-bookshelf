@@ -456,10 +456,12 @@ body.dragging .book{cursor:grabbing;}
 /* ---------------------------------------------------------------- reading zone (floating cover cards) */
 .reading-section{margin-top:14px;}
 .reading-head{padding:0;}
-.sec-toggle{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex:1; min-width:0; padding:0 2px 7px; text-align:left; color:var(--ink-2);}
+.sec-toggle{display:flex; align-items:center; justify-content:space-between; gap:8px; flex:1; min-width:0; padding:2px 2px 8px; text-align:left; color:var(--ink-2); -webkit-tap-highlight-color:transparent;}
 .sec-toggle .year{margin:0;}
-.sec-toggle .sec-right{display:inline-flex; align-items:center; gap:5px; flex:none;}
-.sec-toggle .sec-chev{display:inline-flex; width:12px; justify-content:center; font-size:11px; line-height:1; color:var(--ink-3);}
+.sec-toggle .sec-right{display:inline-flex; align-items:center; gap:6px; flex:none;}
+.sec-toggle .sec-chev{display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; color:var(--ink-2); transition:transform .18s ease;}
+.sec-toggle .sec-chev svg{width:15px; height:15px; display:block;}
+.sec-toggle[aria-expanded="false"] .sec-chev{transform:rotate(-90deg);}
 .sec-toggle:active .sec-chev{color:var(--ink);}
 .reading-row{
   display:flex; gap:10px; overflow-x:auto; margin:0 -16px; padding:2px 16px 6px;
@@ -1308,6 +1310,9 @@ button.st-row:hover{background:var(--bg-4);}
   try { if (localStorage.getItem('bookshelf:shelfMode') === 'list') SHELF_MODE = 'list'; } catch (e) {}
   let READING_OPEN = true; // 책장 읽는 중 row collapse state
   try { if (localStorage.getItem('bookshelf:readingOpen') === '0') READING_OPEN = false; } catch (e) {}
+  let CLOSED_SECS = new Set(); // collapsed bookshelf section keys
+  try { const raw = JSON.parse(localStorage.getItem('bookshelf:closedSecs') || '[]'); if (Array.isArray(raw)) CLOSED_SECS = new Set(raw); } catch (e) {}
+  const CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
   let OPEN_ID = null;
   const _NOW0 = new Date();
   let CAL = { scope: 'month', y: _NOW0.getFullYear(), m: _NOW0.getMonth(), day: null }; // m is 0-based
@@ -2029,7 +2034,7 @@ button.st-row:hover{background:var(--bg-4);}
     if (!books.length) return '';
     const open = READING_OPEN;
     return `<section class="shelf-section reading-section" data-key="reading">
-      <div class="section-head reading-head"><button type="button" class="sec-toggle" id="reading-toggle" aria-expanded="${open}" aria-controls="reading-row"><span class="year">읽는 중</span><span class="sec-right"><span class="sec-count">${books.length}권</span><span class="sec-chev" aria-hidden="true">${open ? '▾' : '▸'}</span></span></button></div>
+      <div class="section-head reading-head"><button type="button" class="sec-toggle" id="reading-toggle" aria-expanded="${open}" aria-controls="reading-row"><span class="year">읽는 중</span><span class="sec-right"><span class="sec-count">${books.length}권</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
       <div class="reading-row" id="reading-row"${open ? '' : ' hidden'}>${books.map(readingCardHTML).join('')}</div>
     </section>`;
   }
@@ -2049,9 +2054,10 @@ button.st-row:hover{background:var(--bg-4);}
       const title = (g.rating > 0)
         ? `<span class="rating-h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="${STAR_PATH}"/></svg>${esc(g.label)}</span>`
         : esc(g.label);
+      const open = !CLOSED_SECS.has(g.key);
       return `<section class="shelf-section" data-key="${g.key}">
-        <div class="section-head"><h2 class="year">${title}</h2><span class="sec-count">${g.books.length}권</span></div>
-        ${rowsHtml}
+        <div class="section-head reading-head"><button type="button" class="sec-toggle" data-sec-toggle="${esc(g.key)}" aria-expanded="${open}"><span class="year">${title}</span><span class="sec-right"><span class="sec-count">${g.books.length}권</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
+        <div class="sec-body"${open ? '' : ' hidden'}>${rowsHtml}</div>
       </section>`;
     };
     let html = readingZoneHTML(reading);
@@ -2511,7 +2517,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.0.3</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.0.4</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -3908,6 +3914,15 @@ button.st-row:hover{background:var(--bg-4);}
         ev.preventDefault();
         READING_OPEN = !READING_OPEN;
         try { localStorage.setItem('bookshelf:readingOpen', READING_OPEN ? '1' : '0'); } catch (e) {}
+        render();
+        return;
+      }
+      const st = ev.target.closest('[data-sec-toggle]');
+      if (st) {
+        ev.preventDefault();
+        const k = st.dataset.secToggle;
+        if (CLOSED_SECS.has(k)) CLOSED_SECS.delete(k); else CLOSED_SECS.add(k);
+        try { localStorage.setItem('bookshelf:closedSecs', JSON.stringify([...CLOSED_SECS])); } catch (e) {}
         render();
         return;
       }
