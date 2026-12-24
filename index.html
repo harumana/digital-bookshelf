@@ -101,7 +101,7 @@ input, select, textarea{font:inherit; color:inherit;}
   background:var(--bg);
   border-bottom:1px solid var(--line);
 }
-.top-inner{max-width:1180px; margin:0 auto; padding:calc(4px + env(safe-area-inset-top, 0px)) 16px 8px; display:flex; flex-direction:column;}
+.top-inner{max-width:1180px; margin:0 auto; padding:max(14px, env(safe-area-inset-top, 0px)) 16px 8px; display:flex; flex-direction:column;}
 .top-inner > .brand-bar{order:1;}
 .top-inner > .count-row{order:2;}
 .top-inner > .search-panel{order:3;}
@@ -2554,7 +2554,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.6</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.7</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -2616,10 +2616,7 @@ button.st-row:hover{background:var(--bg-4);}
 
   function renderFoot() {
     const f = $('#foot');
-    const line = MODE === 'api'
-      ? `<b>BOOK LOG</b> · ${STATE.total}권 · 책을 누르면 상태·별점·메모, 책등/표지 표시를 고칠 수 있어요`
-      : `<b>내 책장</b> · ${STATE.total}권 · 바꾼 내용은 이 브라우저에만 저장돼요`;
-    f.innerHTML = `<p class="foot-line">${line}</p>`;
+    if (f) { f.innerHTML = ''; f.hidden = true; }
   }
 
   // ------------------------------------------------------------------ JSON backup (export / import)
