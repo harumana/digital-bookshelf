@@ -2554,7 +2554,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.8</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.9</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -3987,8 +3987,8 @@ button.st-row:hover{background:var(--bg-4);}
         if (!sb) return;
         const fl = bookFlags(sb);
         const pat = flagsPatch({ done: fl.done, reading: true, wish: false });
-        if (!sb.startDate) pat.startDate = ymdLocal();
-        patchBook(stBtn.dataset.startId, pat, { toastMsg: '읽기 시작했어요!', drawer: false });
+        if (!sb.startDate) pat.startDate = ymdLocal(new Date());
+        patchBook(stBtn.dataset.startId, pat, { silent: true }).then(() => toast('읽기 시작했어요!'));
         return;
       }
       const fv = ev.target.closest('.lrow-fav[data-fav-id]');
