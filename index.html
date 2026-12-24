@@ -175,6 +175,13 @@ input, select, textarea{font:inherit; color:inherit;}
 .icon-btn:active{opacity:.6;}
 .filter-btn.active{border-color:transparent; color:var(--ink);}
 /* 책등 / 목록 view toggle — tiny icon button in .row-tools */
+.mode-pill{position:fixed; left:50%; bottom:calc(var(--tab-h,60px) + env(safe-area-inset-bottom,0px) + 18px); transform:translateX(-50%); z-index:48; display:inline-flex; align-items:center; gap:2px; padding:3px; height:40px; border-radius:999px; background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border:1px solid rgba(24,24,27,.08); box-shadow:0 8px 24px rgba(0,0,0,.11), 0 1px 3px rgba(0,0,0,.05);}
+.mode-pill[hidden]{display:none;}
+.mode-pill button{width:38px; height:32px; border:0; border-radius:999px; background:transparent; color:#A1A1AA; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background .16s, color .16s; -webkit-tap-highlight-color:transparent;}
+.mode-pill button svg{width:17px; height:17px; display:block;}
+.mode-pill button.on{background:#18181B; color:#FFFFFF;}
+@media (prefers-color-scheme: dark){ .mode-pill{background:rgba(30,30,32,.92); border-color:rgba(255,255,255,.10);} .mode-pill button.on{background:#F4F4F5; color:#18181B;} }
+.view-toggle{display:none!important;}
 .view-toggle.active{color:var(--ink);}
 .filter-dot{
   position:absolute; top:2px; right:2px; width:5px; height:5px; border-radius:50%;
@@ -1240,6 +1247,14 @@ button.st-row:hover{background:var(--bg-4);}
 </main>
 <footer class="foot" id="foot"></footer>
 
+<div class="mode-pill" id="mode-pill" role="group" aria-label="보기 전환" hidden>
+  <button type="button" id="mp-shelf" data-mode="shelf" aria-label="책장으로 보기" title="책장으로 보기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 20h18.8"/><rect x="4" y="8.6" width="3.4" height="11.4" rx="0.5"/><rect x="9.7" y="6.2" width="3.4" height="13.8" rx="0.5"/><rect x="15.9" y="7.2" width="3.4" height="12.8" rx="0.5" transform="rotate(13 15.9 20)"/></svg>
+  </button>
+  <button type="button" id="mp-list" data-mode="list" aria-label="목록으로 보기" title="목록으로 보기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/><path d="M8 6.5h12M8 12h12M8 17.5h12"/></svg>
+  </button>
+</div>
 <nav class="tabbar" id="tabbar" role="tablist" aria-label="보기 방식">
   <div class="tabbar-inner">
     <button type="button" id="tab-shelf" class="on" role="tab" aria-selected="true"><svg class="tab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 20h18.8"/><rect x="4" y="8.6" width="3.4" height="11.4" rx="0.5"/><rect x="9.7" y="6.2" width="3.4" height="13.8" rx="0.5"/><rect x="15.9" y="7.2" width="3.4" height="12.8" rx="0.5" transform="rotate(13 15.9 20)"/></svg><span class="tab-label">책장</span></button>
@@ -1885,6 +1900,13 @@ button.st-row:hover{background:var(--bg-4);}
   }
 
   function syncViewToggleUI() {
+    const mp = $('#mode-pill');
+    if (mp) {
+      mp.hidden = VIEW !== 'shelf';
+      const ms = $('#mp-shelf'), ml = $('#mp-list');
+      if (ms) { const on = SHELF_MODE !== 'list'; ms.classList.toggle('on', on); ms.setAttribute('aria-pressed', String(on)); }
+      if (ml) { const on = SHELF_MODE === 'list'; ml.classList.toggle('on', on); ml.setAttribute('aria-pressed', String(on)); }
+    }
     const btn = $('#view-toggle');
     if (!btn) return;
     btn.hidden = VIEW !== 'shelf';
@@ -2517,7 +2539,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.0.4</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -3882,6 +3904,16 @@ button.st-row:hover{background:var(--bg-4);}
     $('#tab-settings').addEventListener('click', () => setView('settings'));
     $('#view-toggle').addEventListener('click', () => {
       SHELF_MODE = SHELF_MODE === 'list' ? 'shelf' : 'list';
+      try { localStorage.setItem('bookshelf:shelfMode', SHELF_MODE); } catch (e) {}
+      LIST_TAB = '';
+      render();
+    });
+    $('#mode-pill').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-mode]');
+      if (!b) return;
+      const m = b.dataset.mode;
+      if (m === SHELF_MODE) return;
+      SHELF_MODE = m;
       try { localStorage.setItem('bookshelf:shelfMode', SHELF_MODE); } catch (e) {}
       LIST_TAB = '';
       render();
