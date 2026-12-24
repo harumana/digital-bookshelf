@@ -867,7 +867,7 @@ button.st-row:hover{background:var(--bg-4);}
       <div class="search-row">
         <label class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <input id="s-q" type="search" placeholder="제목 · 작가 · 태그" autocomplete="off" enterkeyhint="search">
+          <input id="s-q" type="search" placeholder="제목 · 작가 · 리디 링크" autocomplete="off" enterkeyhint="search">
           <button type="button" class="search-clear" id="s-q-clear" aria-label="검색어 지우기" hidden>×</button>
         </label>
         <button type="button" class="search-btn" id="s-go">검색</button>
@@ -2393,7 +2393,8 @@ button.st-row:hover{background:var(--bg-4);}
   }
 
   // ------------------------------------------------------------------ live search modal (Ridibooks)
-  let SEARCH = { q: '', results: [], total: 0, loading: false, error: '', seq: 0, searched: false };
+  let SEARCH = { q: '', results: [], total: 0, loading: false, error: '', seq: 0, searched: false, byLink: false };
+  const RIDI_URL_RE = /ridibooks\.com\/books\/(\d+)/i;
   const SUGGESTIONS = ['패션 : 라가', '시멘틱 에러', '데드맨 스위치', '무흔의 밤', '귀태'];
   let searchDebounce = null;
 
@@ -2430,7 +2431,7 @@ button.st-row:hover{background:var(--bg-4);}
     }
     status.className = 'search-status';
     const extra = SEARCH.total > SEARCH.results.length ? ` (전체 ${SEARCH.total}권 중 ${SEARCH.results.length}권)` : '';
-    status.textContent = `리디북스 검색 결과 ${SEARCH.results.length}권${extra}`;
+    status.textContent = SEARCH.byLink ? `리디 링크에서 찾은 책 ${SEARCH.results.length}권` : `리디북스 검색 결과 ${SEARCH.results.length}권${extra}`;
     results.innerHTML = SEARCH.results.map(candHTML).join('');
   }
   function candHTML(item) {
@@ -2466,7 +2467,7 @@ button.st-row:hover{background:var(--bg-4);}
     modal.classList.add('open');
     $('#overlay').classList.add('open');
     syncScrollLock();
-    SEARCH = { q: '', results: [], total: 0, loading: false, error: '', seq: SEARCH.seq + 1, searched: false };
+    SEARCH = { q: '', results: [], total: 0, loading: false, error: '', seq: SEARCH.seq + 1, searched: false, byLink: false };
     const inp = $('#s-q');
     inp.value = prefill || '';
     const clr = $('#s-q-clear'); if (clr) clr.hidden = !inp.value;
@@ -2482,12 +2483,14 @@ button.st-row:hover{background:var(--bg-4);}
   function doSearch(q) {
     q = String(q || '').trim();
     if (!q) {
-      SEARCH = { q: '', results: [], total: 0, loading: false, error: '', seq: SEARCH.seq + 1, searched: false };
+      SEARCH = { q: '', results: [], total: 0, loading: false, error: '', seq: SEARCH.seq + 1, searched: false, byLink: false };
       renderSearchState();
       return;
     }
     const seq = ++SEARCH.seq;
-    SEARCH.q = q; SEARCH.loading = true; SEARCH.error = ''; SEARCH.searched = true; SEARCH.results = [];
+    const linkMatch = RIDI_URL_RE.exec(q);
+    if (linkMatch) { lookupByBookId(linkMatch[1], seq, q); return; }
+    SEARCH.q = q; SEARCH.loading = true; SEARCH.error = ''; SEARCH.searched = true; SEARCH.results = []; SEARCH.byLink = false;
     renderSearchState();
     const ctrl = new AbortController();
     const to = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 12000);
@@ -2510,6 +2513,61 @@ button.st-row:hover{background:var(--bg-4);}
         SEARCH.error = (err && err.name === 'AbortError') ? '시간이 오래 걸려요. 다시 시도해 주세요.' : '검색 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
         renderSearchState();
       });
+  }
+  function fetchJsonWithTimeout(url, ms) {
+    const ctrl = new AbortController();
+    const to = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ms);
+    return fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } })
+      .then(r => { clearTimeout(to); if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+      .catch(err => { clearTimeout(to); throw err; });
+  }
+  function searchResultFromDetail(detail, id) {
+    const title = String((detail && (detail.seriesTitle || detail.title)) || '').replace(/\s*\d+\s*권\s*$/, '').trim() || id;
+    const total = Number(detail && detail.totalBookCount) || 1;
+    return {
+      id,
+      title,
+      subTitle: '',
+      author: ((detail && detail.authors) || []).join(', '),
+      publisher: (detail && detail.publisher) || '',
+      category: ((detail && detail.categories) || [])[0] || '',
+      bookCount: total,
+      unit: (detail && detail.unit) || '권',
+      isComplete: !!(detail && detail.isComplete),
+      isSerial: !!(detail && detail.isSerial),
+      rating: 0,
+      ratingCount: 0,
+      price: 0,
+      tags: [],
+      desc: '',
+      cover: `https://img.ridicdn.net/cover/${id}/xxlarge`,
+    };
+  }
+  // 리디북스 도서 링크(ridibooks.com/books/<id>) 붙여넣기 → 그 책 한 권을 바로 결과 카드로
+  function lookupByBookId(id, seq, input) {
+    SEARCH.q = input || id; SEARCH.loading = true; SEARCH.error = ''; SEARCH.searched = true; SEARCH.results = []; SEARCH.total = 0; SEARCH.byLink = true;
+    renderSearchState();
+    (async () => {
+      const d = await fetchJsonWithTimeout(API_BASE + '/detail?id=' + encodeURIComponent(id), 9000).catch(() => null);
+      const detail = (d && d.ok && d.detail) || null;
+      if (!detail) throw new Error('detail_failed');
+      let hit = null;
+      const key = String(detail.seriesTitle || detail.title || '').trim();
+      if (key) {
+        const s = await fetchJsonWithTimeout(API_BASE + '/search?q=' + encodeURIComponent(key) + '&rows=24', 9000).catch(() => null);
+        const list = Array.isArray(s && s.results) ? s.results : [];
+        hit = list.find(x => String(x.id) === String(id)) || list.find(x => String(x.seriesId || '') === String(id)) || null;
+      }
+      const item = hit || searchResultFromDetail(detail, id);
+      if (seq !== SEARCH.seq) return;
+      SEARCH.loading = false; SEARCH.error = ''; SEARCH.results = [item]; SEARCH.total = 1;
+      renderSearchState();
+    })().catch(() => {
+      if (seq !== SEARCH.seq) return;
+      SEARCH.loading = false; SEARCH.results = []; SEARCH.total = 0;
+      SEARCH.error = '링크에서 책을 찾지 못했어요. 리디북스 도서 주소를 다시 확인해 주세요.';
+      renderSearchState();
+    });
   }
   async function addFromSearch(item) {
     if (!item || !item.id) return;
