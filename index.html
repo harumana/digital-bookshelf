@@ -226,6 +226,10 @@ body.view-wish .fab-add{display:none;}
 .wish-quick-btn:active{transform:scale(.96);}
 .wish-quick-btn[disabled]{opacity:.5;}
 .wish-quick-sheet{pointer-events:auto; max-width:680px; margin:0 auto 8px; max-height:min(52vh, 420px); overflow-y:auto; overscroll-behavior:contain; background:var(--sheet); border:1px solid var(--line-2); border-radius:16px; box-shadow:0 14px 34px rgba(0,0,0,.2); padding:4px 10px 12px;}
+/* iOS Safari keyboard open on the wish quick-add input: hide the fixed tabbar so it never floats under the bar */
+body.kb-open .tabbar{display:none !important;}
+body.kb-open .wish-quick{bottom:0 !important; padding-bottom:8px;}
+body.kb-open .wish-quick-sheet{max-height:min(42vh, 340px); margin-bottom:6px;}
 .wish-quick-sheet .search-status{margin:10px 4px 6px; font-size:12.5px; color:var(--ink-2);}
 .wish-quick-sheet .cands{margin-top:4px; gap:6px;}
 .wish-qcand{align-items:center; padding:8px 10px;}
@@ -4338,6 +4342,20 @@ button.st-row:hover{background:var(--bg-4);}
 
     $('#add-btn').addEventListener('click', openAdd);
     $('#wish-quick-form').addEventListener('submit', (ev) => { ev.preventDefault(); wishQuickSearch(); });
+    // iOS Safari: fixed tabbar floats up right under the quick-add bar when the keyboard opens → hide it while the wish input is focused
+    (() => {
+      const wi = $('#wish-quick-input') || $('#wish-q');
+      if (!wi) return;
+      let kbBlurTimer = null;
+      wi.addEventListener('focus', () => {
+        clearTimeout(kbBlurTimer);
+        document.body.classList.add('kb-open');
+      });
+      wi.addEventListener('blur', () => {
+        clearTimeout(kbBlurTimer);
+        kbBlurTimer = setTimeout(() => document.body.classList.remove('kb-open'), 120);
+      });
+    })();
     $('#wish-quick-sheet').addEventListener('click', (ev) => {
       const c = ev.target.closest('.wish-qcand');
       if (!c) return;
