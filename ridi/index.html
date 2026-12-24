@@ -705,6 +705,7 @@ button.st-row:hover{background:var(--bg-4);}
 .st-tip p{margin:0 0 5px; font-size:12px; color:var(--ink-2); line-height:1.55; word-break:keep-all;}
 .st-tip p:last-child{margin-bottom:0;}
 .st-tip-os{color:var(--ink); font-weight:600;}
+.st-ver{margin:22px 0 6px; font-size:11.5px; color:var(--ink-3); letter-spacing:.04em; text-align:center;}
 
 /* ---------------------------------------------------------------- toast & backup confirm */
 .toast{
@@ -1845,8 +1846,6 @@ button.st-row:hover{background:var(--bg-4);}
       <section class="st-group">
         <h2 class="st-group-title">앱 정보</h2>
         <div class="st-card">
-          <div class="st-row"><span class="st-row-main"><span class="st-row-label">RIDI LOG v2</span><span class="st-row-sub">리디북스 전자책 · 웹툰 독서 기록장 · 권별 표지와 꽉 찬 달력</span></span></div>
-          <div class="st-sep"></div>
           <div class="st-tip">
             <b>홈 화면에 추가</b>
             <p><span class="st-tip-os">아이폰 사파리</span> · 공유 → 홈 화면에 추가</p>
@@ -1854,6 +1853,7 @@ button.st-row:hover{background:var(--bg-4);}
           </div>
         </div>
       </section>
+      <div class="st-ver">RIDI LOG · v3</div>
     </div>`;
   }
   function renderSettings() { $('#settings-view').innerHTML = settingsHTML(); }
