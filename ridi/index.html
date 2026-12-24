@@ -1632,9 +1632,9 @@ button.st-row:hover{background:var(--bg-4);}
     if (t.classList.contains('pick-card')) { if (t.dataset.id) openDrawer(t.dataset.id); return; }
     if (t.id === 'empty-add') { openSearchModal(); return; }
     if (t.id === 'empty-import') { const i = $('#backup-file'); if (i) { i.value = ''; i.click(); } return; }
-    if (t.id === 'cal-title') { openYM(); return; }
-    if (t.id === 'cal-prev') { calStep(-1); return; }
-    if (t.id === 'cal-next') { calStep(1); return; }
+    if (t.closest('#cal-title')) { openYM(); return; }
+    if (t.closest('#cal-prev')) { calStep(-1); return; }
+    if (t.closest('#cal-next')) { calStep(1); return; }
     if (t.id === 'cal-today') { const n = new Date(); CAL.scope = 'month'; CAL.y = n.getFullYear(); CAL.m = n.getMonth(); CAL.day = null; render(); return; }
     if (t.dataset.month) { CAL.m = Number(t.dataset.month) - 1; CAL.scope = 'month'; CAL.day = null; render(); return; }
     if (t.dataset.day) { const d = Number(t.dataset.day); CAL.day = (CAL.day === d) ? null : d; render(); return; }
