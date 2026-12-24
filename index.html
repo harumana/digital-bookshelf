@@ -2109,7 +2109,7 @@ button.st-row:hover{background:var(--bg-4);}
   }
 
   // 목록 toggle mode: flat underline filter tabs (전체 · 완독 · 읽는 중) + minimal rows (cover 38×54, icon-only status)
-  const LIST_TABS = [['', '전체'], ['완독', '완독'], ['읽는 중', '읽는 중']];
+  const LIST_TABS = [['', '전체'], ['완독', '다 읽은 책'], ['읽는 중', '읽는 중']];
   function listTabsHTML() {
     return `<div class="list-tabs" role="tablist" aria-label="상태별 보기">${LIST_TABS.map(([v, label]) => `<button type="button" class="list-tab${LIST_TAB === v ? ' on' : ''}" role="tab" aria-selected="${LIST_TAB === v}" data-list-tab="${v}">${label}</button>`).join('')}</div>`;
   }
@@ -2434,8 +2434,9 @@ button.st-row:hover{background:var(--bg-4);}
     // 책장 = pure read / reading books (wish-only books live in the 위시 tab)
     const readBooks = list.filter(b => { const fl = bookFlags(b); return fl.done || fl.reading; });
     const wishBooks = list.filter(b => bookFlags(b).wish);
-    const inListMode = VIEW === 'shelf' && SHELF_MODE === 'list';
-    const shelfListShown = (inListMode && LIST_TAB) ? readBooks.filter(b => { const k = FLAG_KEY[LIST_TAB]; return !!k && !!bookFlags(b)[k]; }) : readBooks;
+    const inShelfView = VIEW === 'shelf';
+    const inListMode = inShelfView && SHELF_MODE === 'list';
+    const shelfListShown = (inShelfView && LIST_TAB) ? readBooks.filter(b => { const k = FLAG_KEY[LIST_TAB]; return !!k && !!bookFlags(b)[k]; }) : readBooks;
     // a year filter also steers the calendar to that year (entries stay filtered live)
     if (FILTER.year !== LAST_FILTER_YEAR) {
       const hadYear = !!LAST_FILTER_YEAR;
@@ -2443,8 +2444,8 @@ button.st-row:hover{background:var(--bg-4);}
       if (FILTER.year && FILTER.year !== 'none') { const fy = Number(FILTER.year); if (fy) { CAL.y = fy; CAL.day = null; } }
       else if (hadYear) CAL.day = null;
     }
-    const filtering = !!(FILTER.q && FILTER.q.trim()) || activeFilterCount() > 0 || !!FILTER.fav || (inListMode && !!LIST_TAB);
-    const countShown = VIEW === 'wish' ? wishBooks.length : (inListMode ? shelfListShown.length : list.length);
+    const filtering = !!(FILTER.q && FILTER.q.trim()) || activeFilterCount() > 0 || !!FILTER.fav || (inShelfView && !!LIST_TAB);
+    const countShown = VIEW === 'wish' ? wishBooks.length : (inShelfView ? shelfListShown.length : list.length);
     $('#count-text').innerHTML = (filtering || VIEW === 'wish') ? `<b>${countShown} / ${STATE.total}권</b>` : `<b>${STATE.total}권</b>`;
     syncFilterUI();
     syncFavUI();
@@ -2472,7 +2473,8 @@ button.st-row:hover{background:var(--bg-4);}
           : `<div class="empty"><div class="big">📚</div><p>조건에 맞는 책이 없어요</p><button type="button" class="btn-soft" id="empty-reset">필터 초기화</button></div>`;
         shelfEl.innerHTML = listTabsHTML() + rowsHtml;
       } else {
-        shelfEl.innerHTML = readBooks.length ? shelfHTML(readBooks) : (filtering ? emptyHTML() : shelfEmptyHTML());
+        const bodyHtml = shelfListShown.length ? shelfHTML(shelfListShown) : (filtering ? emptyHTML() : shelfEmptyHTML());
+        shelfEl.innerHTML = listTabsHTML() + bodyHtml;
       }
     } else if (VIEW === 'wish') {
       shelfEl.hidden = true; wishEl.hidden = false; calEl.hidden = true; memoEl.hidden = true; setEl.hidden = true;
@@ -2543,7 +2545,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.3</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -3919,7 +3921,6 @@ button.st-row:hover{background:var(--bg-4);}
       if (m === SHELF_MODE) return;
       SHELF_MODE = m;
       try { localStorage.setItem('bookshelf:shelfMode', SHELF_MODE); } catch (e) {}
-      LIST_TAB = '';
       render();
     });
     $('#settings-view').addEventListener('click', onSettingsClick);
