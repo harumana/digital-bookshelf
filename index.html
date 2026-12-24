@@ -213,6 +213,26 @@ input, select, textarea{font:inherit; color:inherit;}
 .fab-add:active{transform:scale(.94);}
 .fab-add[hidden]{display:none;}
 body.view-settings .fab-add{display:none;}
+body.view-wish .fab-add{display:none;}
+/* 위시 tab quick-add bar (sticky right above the bottom tab bar) */
+.wish-quick{position:fixed; left:0; right:0; z-index:44; bottom:calc(71px + max(8px, env(safe-area-inset-bottom))); padding:8px 12px; pointer-events:none;}
+.wish-quick[hidden]{display:none;}
+.wish-quick-bar{pointer-events:auto; display:flex; align-items:center; gap:6px; max-width:680px; margin:0 auto; padding:6px; border-radius:999px; background:var(--sheet); border:1px solid var(--line-2); box-shadow:0 8px 24px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.06);}
+.wish-quick-input{flex:1; min-width:0; height:36px; padding:0 14px; border:0; border-radius:999px; background:var(--bg-3); font-size:13px; color:var(--ink); outline:none;}
+.wish-quick-input::placeholder{color:var(--ink-3);}
+.wish-quick-input::-webkit-search-cancel-button{-webkit-appearance:none; appearance:none;}
+.wish-quick-input:focus{box-shadow:inset 0 0 0 1.5px var(--ink);}
+.wish-quick-btn{flex:none; height:36px; padding:0 15px; border:0; border-radius:999px; background:var(--ink); color:var(--bg); font-size:12.5px; font-weight:700; white-space:nowrap;}
+.wish-quick-btn:active{transform:scale(.96);}
+.wish-quick-btn[disabled]{opacity:.5;}
+.wish-quick-sheet{pointer-events:auto; max-width:680px; margin:0 auto 8px; max-height:min(52vh, 420px); overflow-y:auto; overscroll-behavior:contain; background:var(--sheet); border:1px solid var(--line-2); border-radius:16px; box-shadow:0 14px 34px rgba(0,0,0,.2); padding:4px 10px 12px;}
+.wish-quick-sheet .search-status{margin:10px 4px 6px; font-size:12.5px; color:var(--ink-2);}
+.wish-quick-sheet .cands{margin-top:4px; gap:6px;}
+.wish-qcand{align-items:center; padding:8px 10px;}
+.wish-qcand .cand-cover{width:34px; height:48px;}
+.wish-qcand .cand-meta .cand-added{display:inline-flex;}
+body.view-wish main > #wish-view{padding-bottom:90px;}
+body.view-wish .toast{bottom:calc(150px + max(8px, env(safe-area-inset-bottom)));}
 .filter-panel{
   display:grid; grid-template-rows:0fr; margin-top:0;
   transition:grid-template-rows .22s cubic-bezier(.2,.8,.2,1), margin-top .22s ease;
@@ -1039,36 +1059,42 @@ main > #memo-view{padding:0 16px;}
 .cal-sheet.flip-prev{animation:calFlipPrev .32s cubic-bezier(.2,.8,.2,1);}
 @keyframes calFlipNext{0%{transform:rotateX(12deg) translateY(-2px); opacity:.5; box-shadow:0 16px 26px -18px rgba(var(--paper-shadow),.28);} 100%{transform:rotateX(0); opacity:1;}}
 @keyframes calFlipPrev{0%{transform:rotateX(-10deg) translateY(-2px); opacity:.5;} 100%{transform:rotateX(0); opacity:1;}}
-.cal-sheet-head{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 4px 4px;}
-.cal-sheet-head .cal-title{margin:0; padding:0 4px; text-align:center; min-width:0; font-size:19px; font-weight:800; letter-spacing:-.03em; display:inline-flex; align-items:center; gap:0;}
+.cal-sheet-head{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:12px 4px 14px;}
+.cal-sheet-head .cal-title{margin:0; padding:0 4px; text-align:center; justify-content:center; min-width:120px; font-size:19px; font-weight:800; letter-spacing:-.03em; display:inline-flex; align-items:center; gap:0;}
 .cal-sheet-head .cal-title b{font-weight:800;}
 .cal-head-right{display:inline-flex; align-items:center; gap:4px;}
 .cal-sheet-head .cal-arrow{width:28px; height:28px; border:0; background:transparent; border-radius:50%; font-size:19px; color:var(--ink-2); padding-bottom:2px; display:grid; place-items:center;}
 .cal-sheet-head .cal-arrow:active{background:var(--bg-3);}
 .cal-sheet-head .cal-arrow:hover{background:var(--bg-3); color:var(--ink);}
 .cal-sheet-head .cal-today-btn{height:24px; padding:0 8px; border:0; border-radius:6px; background:var(--bg-3); font-size:11px; margin-right:2px;}
+.cal-year-head{margin-top:26px; margin-left:9px; margin-right:9px;}
 
-.cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px 0;}
-.cal-dow{height:24px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--ink-3);}
+/* full-bleed calendar: every day cell fills edge-to-edge with the cover art */
+.cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; padding-top:2px;}
+.cal-dow{height:22px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--ink-3);}
 .cal-dow.sun{color:#C2726C;}
 .cal-dow.sat{color:#6B87AE;}
-.cal-cell{position:relative; min-height:74px; padding:6px 1px 8px; border:0; background:transparent; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; cursor:default; border-radius:8px; transition:background .14s;}
-.cal-cell.cal-pad{opacity:.34;}
+.cal-cell{position:relative; aspect-ratio:3 / 4.05; min-width:0; border:0; padding:0; border-radius:5px; overflow:hidden; background:var(--bg-4); display:block; text-align:center;}
+@media (prefers-color-scheme: dark){ .cal-cell{background:var(--bg-3);} }
+.cal-cell.cal-pad{background:transparent; opacity:.24;}
 .cal-cell.has-books{cursor:pointer;}
-.cal-cell.has-books:hover{background:var(--bg-4);}
-.cal-daynum{display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 3px; font-size:11.5px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1; border-radius:50%;}
-.cal-cell.sun .cal-daynum{color:#C2726C;}
-.cal-cell.sat .cal-daynum{color:#6B87AE;}
-.cal-cell.today .cal-daynum{background:var(--ink); color:var(--paper); font-weight:700; box-shadow:0 1px 4px -1px rgba(0,0,0,.24);}
-.cal-cell.selected:not(.today){background:var(--bg-4);}
-.cal-cell.selected:not(.today) .cal-daynum{box-shadow:inset 0 0 0 1.4px var(--ink);}
-.cal-thumbs{display:flex; align-items:center; justify-content:center; gap:2px; margin-top:1px; min-width:0; max-width:100%;}
-.cal-thumb{flex:none; width:14px; height:20px; border-radius:2px; overflow:hidden; background:var(--bg-3); box-shadow:0 2px 4px -2px rgba(0,0,0,.24), 0 1px 1px rgba(0,0,0,.1); position:relative; display:block;}
-.cal-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
-.cal-thumb .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:8.5px; font-weight:700; color:#fff; background:var(--spine,#5B6478);}
-.cal-more{flex:none; font-size:8.5px; font-weight:700; color:var(--ink-3); background:transparent; padding:0; line-height:1.2;}
-.cal-start{display:inline-flex; align-items:center; justify-content:center; gap:2px; font-size:8px; font-weight:600; color:var(--ink-3); line-height:1.15; white-space:nowrap; max-width:100%; overflow:hidden;}
-.cal-start i{display:inline-block; width:4px; height:4px; border-radius:50%; border:1.1px solid var(--ink-3); background:transparent; flex:none;}
+.cal-cell.has-books:active .cal-fill{filter:brightness(.94);}
+.cal-dn{position:absolute; top:2px; left:2px; z-index:4; display:inline-flex; align-items:center; justify-content:center; min-width:15px; height:14px; padding:0 3px; border-radius:4px; font-size:8.5px; font-weight:700; line-height:1; letter-spacing:0; font-variant-numeric:tabular-nums;}
+.cal-cell:not(.has-books) .cal-dn{top:3px; left:4px; height:auto; min-width:0; padding:0; background:transparent; font-size:10px; font-weight:600; color:var(--ink-3);}
+.cal-cell.sun:not(.has-books) .cal-dn{color:#C2726C;}
+.cal-cell.sat:not(.has-books) .cal-dn{color:#6B87AE;}
+.cal-cell.has-books .cal-dn{background:rgba(15,15,18,.60); color:#fff; -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); box-shadow:0 1px 2px rgba(0,0,0,.25);}
+.cal-cell.today::after{content:""; position:absolute; inset:0; border-radius:5px; box-shadow:inset 0 0 0 2px var(--ink); pointer-events:none; z-index:5;}
+.cal-cell.today.has-books::after{box-shadow:inset 0 0 0 2px #fff, inset 0 0 0 3.5px #18181B;}
+.cal-cell.selected{box-shadow:0 0 0 2px var(--ink); z-index:2;}
+.cal-fill{position:absolute; inset:0; display:grid; gap:1px; background:var(--bg-3);}
+.cal-fill.one{grid-template-columns:1fr;}
+.cal-fill.two{grid-template-columns:1fr 1fr;}
+.cal-fill.many{grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;}
+.cal-fc{position:relative; display:block; overflow:hidden; min-width:0; min-height:0; background:var(--bg-3);}
+.cal-fc img{width:100%; height:100%; object-fit:cover; display:block;}
+.cal-fc .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; color:#fff; background:var(--spine,#5B6478);}
+.cal-plus{position:absolute; right:2px; bottom:2px; z-index:4; display:inline-flex; align-items:center; height:15px; padding:0 4px; border-radius:4px; background:rgba(15,15,18,.72); color:#fff; font-size:8.5px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums;}
 
 .cal-picked{margin-top:10px; border:1px solid var(--paper-line); border-radius:12px; background:var(--paper); padding:9px 10px; box-shadow:0 6px 16px -14px rgba(var(--paper-shadow),.2);}
 .cal-pick-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 2px 8px; flex-wrap:wrap;}
@@ -1109,6 +1135,8 @@ button.st-row:hover{background:var(--bg-4);}
 .st-row-main{display:flex; flex-direction:column; gap:2px; min-width:0;}
 .st-row-label{font-size:14.5px; font-weight:600; letter-spacing:-.01em; line-height:1.35;}
 .st-row-sub{font-size:11.5px; font-weight:400; color:var(--ink-3); line-height:1.4; word-break:keep-all;}
+.st-row-val{flex:none; font-size:13px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.st-ver{font-size:11.5px; color:var(--ink-3); letter-spacing:.04em; text-align:center; padding:8px 0 4px;}
 .st-row-arrow{flex:none; font-size:13px; color:var(--ink-3); line-height:1;}
 .st-sep{height:1px; background:var(--line); margin:0 14px;}
 .st-danger-link{flex:none; height:32px; padding:0 10px; border-radius:8px; font-size:12.5px; font-weight:600; color:var(--danger); background:transparent; transition:background .14s;}
@@ -1142,12 +1170,8 @@ button.st-row:hover{background:var(--bg-4);}
 @media (min-width:600px){
   .cal-title{font-size:18px; min-width:112px;}
   .cal-sheet{padding:18px 12px 12px;}
-  .cal-sheet-head{padding:0 6px 8px;}
-  .cal-sheet-head .cal-title{font-size:20px; min-width:0;}
-  .cal-sheet-head .cal-title span{font-size:13.5px;}
-  .cal-cell{min-height:64px; padding:4px 2px 6px;}
-  .cal-daynum{font-size:12.5px; min-width:24px; height:24px;}
-  .cal-thumb{width:28px; height:38px; border-radius:4px;}
+  .cal-sheet-head{padding:12px 6px 14px;}
+  .cal-sheet-head .cal-title{font-size:20px; min-width:120px;}
   .cal-year-grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px;}
   .ym-card{padding:9px 9px 10px; gap:6px;}
   .ym-name{font-size:13px;}
@@ -1157,8 +1181,6 @@ button.st-row:hover{background:var(--bg-4);}
 }
 @media (min-width:900px){
   .cal-sheet{padding:20px 16px 14px;}
-  .cal-cell{min-height:78px; padding:5px 2px 7px;}
-  .cal-thumb{width:32px; height:44px;}
   .ym-thumb{width:26px; height:36px;}
   .ym-thumbs{min-height:36px;}
   .ym-none{line-height:36px;}
@@ -1296,6 +1318,14 @@ button.st-row:hover{background:var(--bg-4);}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
 </button>
 
+<div class="wish-quick" id="wish-quick" hidden>
+  <div class="wish-quick-sheet" id="wish-quick-sheet" hidden></div>
+  <form class="wish-quick-bar" id="wish-quick-form" autocomplete="off">
+    <input class="wish-quick-input" id="wish-quick-input" type="search" placeholder="제목 · 작가 · 예스24 링크" enterkeyhint="search" aria-label="읽고 싶은 책 찾기">
+    <button type="submit" class="wish-quick-btn" id="wish-quick-btn">검색</button>
+  </form>
+</div>
+
 <div class="ym-back" id="ym-back" hidden>
   <div class="ym-sheet" role="dialog" aria-modal="true" aria-label="연·월 선택">
     <div class="ym-head">
@@ -1366,6 +1396,7 @@ button.st-row:hover{background:var(--bg-4);}
   let STATE = { books: [], years: [], authors: [], publishers: [], counts: {}, total: 0 };
   let FILTER = { q: '', year: '', status: '', genre: '', tag: '', fav: false };
   let VIEW = 'shelf';
+  try { const _vt = new URLSearchParams(location.search).get('tab'); if (_vt === 'shelf' || _vt === 'calendar' || _vt === 'memo' || _vt === 'wish' || _vt === 'settings') VIEW = _vt; } catch (e) {}
   let SHELF_MODE = 'shelf'; // 책장 view toggle: 'shelf' (책등) | 'list' (목록)
   try { if (localStorage.getItem('bookshelf:shelfMode') === 'list') SHELF_MODE = 'list'; } catch (e) {}
   let READING_OPEN = true; // 책장 읽는 중 row collapse state
@@ -1951,6 +1982,19 @@ button.st-row:hover{background:var(--bg-4);}
   }
 
   function syncViewToggleUI() {
+    document.body.dataset.tab = VIEW;
+    document.body.classList.toggle('view-settings', VIEW === 'settings');
+    document.body.classList.toggle('view-wish', VIEW === 'wish');
+    const wq = $('#wish-quick');
+    if (wq) { wq.hidden = VIEW !== 'wish'; if (VIEW !== 'wish') wishQuickClose(); }
+    const tabs = { shelf: 'tab-shelf', wish: 'tab-wish', calendar: 'tab-cal', memo: 'tab-memo', settings: 'tab-settings' };
+    Object.keys(tabs).forEach((k) => {
+      const b = $('#' + tabs[k]);
+      if (!b) return;
+      const on = VIEW === k;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
     const mp = $('#mode-pill');
     if (mp) {
       mp.hidden = VIEW !== 'shelf';
@@ -2352,6 +2396,19 @@ button.st-row:hover{background:var(--bg-4);}
     </svg>`;
   }
 
+  // full-bleed calendar entries for one day: finished books first, then books started that day
+  function calDayItems(e) {
+    const out = [];
+    (e.fin || []).forEach(b => out.push({ book: b, kind: 'done', cover: b.coverUrl }));
+    (e.start || []).forEach(b => out.push({ book: b, kind: 'start', cover: b.coverUrl }));
+    return out;
+  }
+  function calCoverHTML(it) {
+    const b = it.book;
+    const ch = esc(String(b.title || '?').slice(0, 1));
+    if (!it.cover) return `<span class="noimg">${ch}</span>`;
+    return `<img src="${esc(imgURL(it.cover))}" alt="" loading="lazy" onerror="this.style.display='none';var n=this.nextElementSibling;if(n)n.hidden=false;"><span class="noimg" hidden>${ch}</span>`;
+  }
   function calMonthGridHTML(y, mo, ev, now) {
     const first = new Date(y, mo - 1, 1).getDay();
     const total = new Date(y, mo, 0).getDate();
@@ -2359,10 +2416,11 @@ button.st-row:hover{background:var(--bg-4);}
     const isCur = now.getFullYear() === y && (now.getMonth() + 1) === mo;
     const dows = ['일', '월', '화', '수', '목', '금', '토'];
     let cells = dows.map((d, i) => `<div class="cal-dow${i === 0 ? ' sun' : (i === 6 ? ' sat' : '')}">${d}</div>`).join('');
-    for (let i = 0; i < first; i++) cells += `<div class="cal-cell cal-pad" aria-hidden="true"><span class="cal-daynum">${prevTotal - first + 1 + i}</span></div>`;
+    for (let i = 0; i < first; i++) cells += `<div class="cal-cell cal-pad" aria-hidden="true"><span class="cal-dn">${prevTotal - first + 1 + i}</span></div>`;
     for (let d = 1; d <= total; d++) {
       const e = ev.get(d) || { fin: [], start: [] };
-      const n = e.fin.length + e.start.length;
+      const es = calDayItems(e);
+      const n = es.length;
       const col = (first + d - 1) % 7;
       const cls = ['cal-cell'];
       if (col === 0) cls.push('sun');
@@ -2370,20 +2428,20 @@ button.st-row:hover{background:var(--bg-4);}
       if (n) cls.push('has-books');
       if (isCur && d === now.getDate()) cls.push('today');
       if (CAL.day === d) cls.push('selected');
-      let inner = `<span class="cal-daynum">${d}</span>`;
+      const dayChip = `<span class="cal-dn">${d}</span>`;
+      let inner = dayChip;
       if (n) {
-        if (e.fin.length) {
-          const shown = e.fin.slice(0, 2);
-          const extra = e.fin.length - shown.length;
-          inner += `<span class="cal-thumbs">${shown.map(x => calThumbHTML(x, 'cal-thumb')).join('')}${extra > 0 ? `<span class="cal-more">+${extra}</span>` : ''}</span>`;
-        }
-        if (e.start.length) inner += `<span class="cal-start" title="${esc(e.start.map(x => x.title).join(', '))}"><i></i>시작${e.start.length > 1 ? ` +${e.start.length - 1}` : ''}</span>`;
+        const size = n === 1 ? 'one' : 'two';
+        const shown = es.slice(0, 2);
+        const extra = n - shown.length;
+        const fills = shown.map(it => `<span class="cal-fc" style="--spine:${esc(safeHex(it.book.spineColor, '#5B6478'))}">${calCoverHTML(it)}</span>`).join('');
+        inner = `<span class="cal-fill ${size}" aria-hidden="true">${fills}</span>${dayChip}${extra > 0 ? `<span class="cal-plus">+${extra}</span>` : ''}`;
       }
       const aria = n ? ` aria-label="${mo}월 ${d}일, 책 ${n}권"` : '';
       cells += `<button type="button" class="${cls.join(' ')}" data-day="${d}"${aria}>${inner}</button>`;
     }
     const tail = (7 - ((first + total) % 7)) % 7;
-    for (let i = 1; i <= tail; i++) cells += `<div class="cal-cell cal-pad" aria-hidden="true"><span class="cal-daynum">${i}</span></div>`;
+    for (let i = 1; i <= tail; i++) cells += `<div class="cal-cell cal-pad" aria-hidden="true"><span class="cal-dn">${i}</span></div>`;
     return `<div class="cal-grid" id="cal-grid">${cells}</div>`;
   }
 
@@ -2423,15 +2481,18 @@ button.st-row:hover{background:var(--bg-4);}
     if (CAL.scope === 'year') {
       const yr = calYearHTML(CAL.y, list);
       return `
-        <div class="cal-bar">
-          ${calSegHTML()}
-          <div class="cal-nav">
+        <div class="cal-top">
+          <span class="cal-summary" id="cal-summary">연간 완독 <b>${yr.total}권</b></span>
+        </div>
+        <div class="cal-sheet-head cal-year-head">
+          <div class="cal-nav" style="gap:2px;">
             <button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 해">‹</button>
-            <h2 class="cal-title" id="cal-title">${CAL.y}년</h2>
+            <h2 class="cal-title" id="cal-title"><b>${CAL.y}년</b></h2>
             <button type="button" class="cal-arrow" id="cal-next" aria-label="다음 해">›</button>
           </div>
-          ${todayBtn}
-          <span class="cal-summary" id="cal-summary">연간 완독 <b>${yr.total}권</b></span>
+          <div class="cal-head-right">
+            ${todayBtn}
+          </div>
         </div>
         ${yr.html}`;
     }
@@ -2564,20 +2625,20 @@ button.st-row:hover{background:var(--bg-4);}
   function settingsHTML() {
     const n = STATE.total;
     const local = MODE !== 'api';
-    const storageLine = local ? `총 ${n}권 · 이 브라우저에 저장됨` : `총 ${n}권 · 서버에 저장됨`;
-    const clearGroup = local ? `
+    const storageSub = local ? '이 기기에만 저장돼요 · 다른 기기로 옮길 땐 백업해 주세요' : '서버에 저장돼요';
+    const clearGroup = (n > 0) ? `
     <section class="st-group">
-      <h2 class="st-group-title">책장 비우기</h2>
+      <h2 class="st-group-title">초기화</h2>
       <div class="st-card">
         <div class="st-row">
           <span class="st-row-main">
             <span class="st-row-label">모든 책 삭제</span>
-            <span class="st-row-sub">이 브라우저에 저장된 책 ${n}권과 메모를 모두 지워요</span>
+            <span class="st-row-sub">저장된 책 ${n}권과 메모를 모두 지워요</span>
           </span>
           <button type="button" class="st-danger-link" id="set-clear"${CLEAR_CONFIRM ? ' hidden' : ''}>전체 삭제</button>
         </div>
         <div class="st-confirm" id="set-clear-confirm"${CLEAR_CONFIRM ? '' : ' hidden'}>
-          <p>이 브라우저에 저장된 책 <b>${n}권</b>을 모두 지울까요? 되돌릴 수 없어요.</p>
+          <p>저장된 책 <b>${n}권</b>을 모두 지울까요? 되돌릴 수 없어요.</p>
           <div class="st-confirm-actions">
             <button type="button" class="st-btn-plain" id="set-clear-cancel">취소</button>
             <button type="button" class="st-btn-danger" id="set-clear-apply">전체 삭제</button>
@@ -2587,30 +2648,27 @@ button.st-row:hover{background:var(--bg-4);}
     </section>` : '';
     return `<div class="settings">
     <section class="st-group">
-      <h2 class="st-group-title">데이터 백업</h2>
+      <h2 class="st-group-title">내 데이터</h2>
       <div class="st-card">
+        <div class="st-row">
+          <span class="st-row-main"><span class="st-row-label">저장된 책</span><span class="st-row-sub">${storageSub}</span></span>
+          <span class="st-row-val" aria-label="저장된 책 ${n}권">${n}권</span>
+        </div>
+        <div class="st-sep"></div>
         <button type="button" class="st-row" id="set-export">
-          <span class="st-row-main"><span class="st-row-label">백업 내보내기</span><span class="st-row-sub">book-log-backup-${ymdLocal(new Date())}.json</span></span>
+          <span class="st-row-main"><span class="st-row-label">백업 파일 저장</span><span class="st-row-sub">다른 기기·브라우저로 옮길 때 사용</span></span>
           <span class="st-row-arrow" aria-hidden="true">↓</span>
         </button>
         <div class="st-sep"></div>
         <button type="button" class="st-row" id="set-import">
-          <span class="st-row-main"><span class="st-row-label">백업 불러오기</span><span class="st-row-sub">JSON 백업 파일에서 책장 복원</span></span>
+          <span class="st-row-main"><span class="st-row-label">백업 파일 불러오기</span><span class="st-row-sub">저장해 둔 백업 파일에서 복원</span></span>
           <span class="st-row-arrow" aria-hidden="true">↑</span>
         </button>
-      </div>
-    </section>
-    <section class="st-group">
-      <h2 class="st-group-title">현재 저장 정보</h2>
-      <div class="st-card">
-        <div class="st-row"><span class="st-row-label">${storageLine}</span></div>
       </div>
     </section>${clearGroup}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.8</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
-        <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
           <p><span class="st-tip-os">아이폰 사파리</span> · 공유 → 홈 화면에 추가</p>
@@ -2618,6 +2676,7 @@ button.st-row:hover{background:var(--bg-4);}
         </div>
       </div>
     </section>
+    <div class="st-ver">BOOK LOG · v6.9</div>
   </div>`;
   }
 
@@ -3526,6 +3585,100 @@ button.st-row:hover{background:var(--bg-4);}
     }
   }
 
+  // ------------------------------------------------------------------ wish tab quick-add
+  let WISH_CANDS = [];
+  let WISH_CTRL = null;
+  let WISH_SEQ = 0;
+  function wishQuickClose() {
+    WISH_SEQ++;
+    if (WISH_CTRL) { try { WISH_CTRL.abort(); } catch (e) {} WISH_CTRL = null; }
+    const s = $('#wish-quick-sheet'); if (s) { s.hidden = true; s.innerHTML = ''; }
+    const b = $('#wish-quick-btn'); if (b) b.disabled = false;
+    WISH_CANDS = [];
+  }
+  function wishQCandHTML(c, i) {
+    const cover = c.coverUrl ? `<img src="${esc(imgURL(c.coverUrl))}" alt="" loading="lazy" onerror="this.style.display='none'">` : '';
+    const color = safeHex(c.spineColor, '#5B6478');
+    const existing = findExistingBook(c);
+    const inWish = !!(existing && bookFlags(existing).wish);
+    return `<button type="button" class="cand wish-qcand${existing ? ' added' : ''}" data-wq="${i}" aria-label="${esc(c.title)} 위시에 담기">
+      <span class="cand-cover" style="--spine:${esc(color)}">${cover}</span>
+      <span class="cand-body">
+        <span class="cand-title" style="display:block">${esc(c.title)}</span>
+        <span class="cand-by" style="display:block">${esc(c.author || '저자 미상')}${c.publisher ? ' · ' + esc(c.publisher) : ''}</span>
+        <span class="cand-meta">${inWish ? '<span class="cand-added">담김</span>' : (existing ? '<span>이미 있는 책</span>' : '')}</span>
+      </span>
+      <span class="cand-act"><span class="qadd${inWish ? ' in' : ''}">${inWish ? CHECK_SVG16 : PLUS_SVG16}</span></span>
+    </button>`;
+  }
+  function wishQuickSearch() {
+    const inp = $('#wish-quick-input');
+    const sheet = $('#wish-quick-sheet');
+    const btn = $('#wish-quick-btn');
+    const q = (inp && inp.value || '').trim();
+    if (WISH_CTRL) { try { WISH_CTRL.abort(); } catch (e) {} WISH_CTRL = null; }
+    const seq = ++WISH_SEQ;
+    if (!q) { sheet.hidden = false; sheet.innerHTML = '<p class="search-status">책 제목이나 예스24 링크를 입력해 주세요.</p>'; return; }
+    sheet.hidden = false;
+    sheet.innerHTML = `<div class="spinner-line"><span class="spinner"></span>책 정보를 찾고 있어요…</div>`;
+    if (btn) btn.disabled = true;
+    const url = MODE === 'api'
+      ? ('api/search?q=' + encodeURIComponent(q))
+      : (STATIC_SEARCH_API + '/search?q=' + encodeURIComponent(q) + '&limit=8');
+    const ctrl = new AbortController();
+    WISH_CTRL = ctrl;
+    const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 15000);
+    fetch(url, { signal: ctrl.signal }).then(r => r.ok ? r.json() : Promise.reject(new Error('http' + r.status))).then(d => {
+      if (seq !== WISH_SEQ) return;
+      const list = (d && Array.isArray(d.results)) ? d.results.map(normCandidate).filter(Boolean) : [];
+      WISH_CANDS = list;
+      if (!list.length) {
+        sheet.innerHTML = `<p class="search-status">검색 결과가 없어요. 제목을 조금 바꿔 보세요.</p>`;
+      } else {
+        sheet.innerHTML = `<p class="search-status">${list.length}권을 찾았어요 · 누르면 위시에 담아요</p>
+          <div class="cands">${list.map((c, i) => wishQCandHTML(c, i)).join('')}</div>`;
+      }
+    }).catch(() => {
+      if (seq !== WISH_SEQ) return;
+      sheet.innerHTML = `<p class="search-status">검색이 잘 안 됐어요. 잠시 후 다시 시도해 주세요.</p>`;
+    }).finally(() => {
+      clearTimeout(timer);
+      if (WISH_CTRL === ctrl) WISH_CTRL = null;
+      if (seq === WISH_SEQ && btn) btn.disabled = false;
+    });
+  }
+  function wishQuickPick(i) {
+    const c = WISH_CANDS[i];
+    if (!c) return;
+    const existing = findExistingBook(c);
+    if (existing) {
+      const fl = bookFlags(existing);
+      if (fl.wish) { toast('이미 위시에 담아 둔 책이에요'); return; }
+      patchBook(existing.id, flagsPatch({ done: fl.done, reading: fl.reading, wish: true }), { silent: true });
+      wishQuickClose();
+      const inp = $('#wish-quick-input'); if (inp) inp.value = '';
+      toast('위시에 담았어요');
+      return;
+    }
+    const body = makeBookFromCandidate(c, '읽고 싶음');
+    if (MODE !== 'api') {
+      const id = addLocalBook(body);
+      if (!id) return;
+      wishQuickClose();
+      const inp = $('#wish-quick-input'); if (inp) inp.value = '';
+      toast(`『${shortVal(c.title, 14)}』 위시에 담았어요`);
+      return;
+    }
+    fetch('api/books', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(r => r.json()).then(d => {
+        if (!d.ok) throw new Error();
+        if (d.load && Array.isArray(d.load.books)) setBooks(d.load.books, true);
+        wishQuickClose();
+        const inp = $('#wish-quick-input'); if (inp) inp.value = '';
+        toast(`『${shortVal(c.title, 14)}』 위시에 담았어요`);
+      }).catch(() => toast('담지 못했어요. 다시 시도해 주세요'));
+  }
+
   // ------------------------------------------------------------------ add modal
   let CANDIDATES = [];
   let PICKED = null;
@@ -4125,6 +4278,12 @@ button.st-row:hover{background:var(--bg-4);}
     $('#settings-view').addEventListener('click', onSettingsClick);
 
     $('#add-btn').addEventListener('click', openAdd);
+    $('#wish-quick-form').addEventListener('submit', (ev) => { ev.preventDefault(); wishQuickSearch(); });
+    $('#wish-quick-sheet').addEventListener('click', (ev) => {
+      const c = ev.target.closest('.wish-qcand');
+      if (!c) return;
+      wishQuickPick(Number(c.dataset.wq));
+    });
     $('#add-close').addEventListener('click', closeAdd);
 
     $('#overlay').addEventListener('click', () => { closeDrawer(); closeAdd(); });
@@ -4289,6 +4448,7 @@ button.st-row:hover{background:var(--bg-4);}
 
   function setView(v) {
     VIEW = v;
+    document.body.dataset.tab = v;
     CLEAR_CONFIRM = false;
     if (v === 'settings') setFilterPanel(false);
     document.body.classList.toggle('view-settings', v === 'settings');
@@ -4352,7 +4512,8 @@ button.st-row:hover{background:var(--bg-4);}
     const b = el.querySelector('.bw-book'), r = el.querySelector('.bw-ridi');
     if(b){ b.style.opacity = '0'; b.style.filter = 'blur(2px)'; }
     if(r){ r.style.opacity = '1'; r.style.filter = 'blur(0)'; }
-    setTimeout(function(){ window.location.href = './ridi/?v=' + Date.now(); }, 220);
+    var tab = document.body.dataset.tab || 'shelf';
+    setTimeout(function(){ window.location.href = './ridi/?v=' + Date.now() + '&tab=' + encodeURIComponent(tab); }, 220);
   });
 })();
 </script>
