@@ -2421,7 +2421,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.9</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.9.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -2653,6 +2653,11 @@ button.st-row:hover{background:var(--bg-4);}
           ${fl.reading ? `<div class="d-head-progress prop-page" id="d-progress-head">${progressControlsHTML(b)}</div>` : ''}
         </div>
       </div>
+      <div class="d-confirm" id="d-del-confirm" hidden style="margin-top:10px">
+        <span>책장에서 <b>뺄까요?</b></span>
+        <button type="button" class="btn-danger" id="d-del-yes" style="height:32px;padding:0 12px;font-size:12px">삭제</button>
+        <button type="button" class="btn-plain" id="d-del-no" style="height:32px;padding:0 12px;font-size:12px">취소</button>
+      </div>
 
       <div class="d-props">
         <div class="d-prop">
@@ -2720,11 +2725,6 @@ button.st-row:hover{background:var(--bg-4);}
 
       <div class="d-bottom">
         <button type="button" class="d-more-toggle" id="d-more-toggle" aria-expanded="${DRAWER_MORE ? 'true' : 'false'}" aria-controls="d-more">책 크기 · 책등 색 편집 <span class="chev" aria-hidden="true">▸</span></button>
-      </div>
-      <div class="d-confirm" id="d-del-confirm" hidden>
-        <span>책장에서 <b>뺄까요?</b></span>
-        <button type="button" class="btn-danger" id="d-del-yes" style="height:36px">빼기</button>
-        <button type="button" class="btn-plain" id="d-del-no" style="height:36px">취소</button>
       </div>
       <div class="d-more" id="d-more"${DRAWER_MORE ? '' : ' hidden'}>
         ${!fl.reading && progressInfo(b).used ? progressFieldHTML(b) : ''}
@@ -3008,7 +3008,7 @@ button.st-row:hover{background:var(--bg-4);}
         t.setAttribute('aria-expanded', String(DRAWER_MORE));
         return;
       }
-      if (t.id === 'd-del') { const c = $('#d-del-confirm'); if (c) c.hidden = false; return; }
+      if (t.id === 'd-del') { const c = $('#d-del-confirm'); if (c) { c.hidden = !c.hidden; if (!c.hidden) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }
       if (t.id === 'd-del-yes') { deleteBook(OPEN_ID); return; }
       if (t.id === 'd-del-no') { const c = $('#d-del-confirm'); if (c) c.hidden = true; return; }
     });
