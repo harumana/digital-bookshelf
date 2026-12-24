@@ -827,6 +827,146 @@ button.st-row:hover{background:var(--bg-4);}
   .brand{font-size:17px; gap:4px;}
   .list-tabs{gap:15px;}
 }
+
+/* ---------------------------------------------------------------- shelf view toggle + coverflow (v3.2) */
+.shelf-tools{display:flex; align-items:center; gap:10px; margin-top:8px;}
+.shelf-tools .list-tabs{margin-top:0; flex:1; min-width:0;}
+.view-toggle{
+  flex:none; display:inline-flex; align-items:center; gap:2px; padding:2px; border-radius:999px;
+  background:var(--bg-3); border:1px solid var(--line-2);
+}
+.view-toggle button{
+  display:inline-flex; align-items:center; gap:4px; height:26px; padding:0 9px 0 7px; border-radius:999px;
+  font-size:11px; font-weight:600; letter-spacing:-.01em; color:var(--ink-3); white-space:nowrap;
+  transition:background .16s, color .16s;
+}
+.view-toggle button svg{width:14px; height:14px; display:block; flex:none;}
+.view-toggle button:hover{color:var(--ink-2);}
+.view-toggle button.on{background:var(--ink); color:var(--bg); font-weight:700;}
+.view-toggle button:focus-visible{outline:2px solid var(--ink); outline-offset:1px;}
+@media (max-width:420px){
+  .shelf-tools{gap:6px;}
+  .shelf-tools .list-tabs{gap:11px;}
+  .list-tab{font-size:12.5px;}
+  .view-toggle button{padding:0 7px 0 6px; font-size:10.5px; gap:3px;}
+  .view-toggle button svg{width:13px; height:13px;}
+}
+
+.cf{margin:6px -16px 0;}
+@media (min-width:820px){ .cf{margin:10px 0 0;} }
+.cf-stage{
+  position:relative; height:358px; overflow:hidden; isolation:isolate;
+  background:var(--bg);
+  perspective:1000px; perspective-origin:50% 44%;
+  touch-action:pan-y; user-select:none; -webkit-user-select:none;
+  cursor:grab;
+}
+.cf-stage:active{cursor:grabbing;}
+.cf-stage::before{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(58% 52% at 50% 42%, rgba(24,24,27,.06), rgba(24,24,27,0) 72%);
+}
+.cf-stage::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:70px; pointer-events:none; z-index:400;
+  background:linear-gradient(to bottom, rgba(255,255,255,0), var(--bg) 90%);
+}
+@media (prefers-color-scheme: dark){
+  .cf-stage{background:linear-gradient(180deg, var(--bg) 0%, #08080A 16%, #08080A 76%, var(--bg) 100%);}
+  .cf-stage::before{background:radial-gradient(58% 52% at 50% 42%, rgba(255,255,255,.075), rgba(255,255,255,0) 72%);}
+  .cf-stage::after{background:linear-gradient(to bottom, rgba(17,17,19,0), var(--bg) 92%);}
+}
+@media (min-width:820px){
+  .cf-stage{height:478px; border-radius:20px; border:1px solid var(--line); perspective:1500px; perspective-origin:50% 43%;}
+}
+.cf-track{position:absolute; inset:0; transform-style:preserve-3d; --cf-w:166px; --cf-cy:150px;}
+@media (min-width:820px){ .cf-track{--cf-w:clamp(190px,16vw,230px); --cf-cy:212px;} }
+.cf-item{
+  position:absolute; left:50%; top:var(--cf-cy); width:var(--cf-w); height:calc(var(--cf-w) * 4.3 / 3);
+  margin:0 0 0 calc(var(--cf-w) / -2); padding:0; border:0; background:transparent; display:block; text-align:left;
+  transform-origin:50% 50%;
+  transform:translate3d(var(--dx,0px), -50%, var(--dz,0px)) rotateY(var(--ry,0deg));
+  opacity:var(--op,1);
+  transition:transform .5s cubic-bezier(.22,.8,.25,1), opacity .35s ease;
+  will-change:transform, opacity;
+  cursor:pointer;
+}
+.cf-item:focus-visible{outline:none;}
+.cf-item:focus-visible .cf-cover{box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--ink), 0 20px 40px -12px rgba(0,0,0,.5);}
+.cf-cover{
+  position:relative; display:block; width:100%; height:100%; border-radius:5px; overflow:hidden;
+  background:var(--bg-3);
+  box-shadow:0 10px 24px -9px rgba(0,0,0,.42), 0 3px 8px rgba(0,0,0,.18), inset 0 0 0 1px rgba(24,24,27,.08);
+  transition:box-shadow .3s ease;
+}
+@media (prefers-color-scheme: dark){
+  .cf-cover{box-shadow:0 12px 28px -8px rgba(0,0,0,.85), 0 3px 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.06);}
+}
+.cf-item.is-active .cf-cover{box-shadow:0 24px 48px -14px rgba(0,0,0,.5), 0 8px 18px rgba(0,0,0,.22), inset 0 0 0 1px rgba(24,24,27,.08);}
+@media (prefers-color-scheme: dark){
+  .cf-item.is-active .cf-cover{box-shadow:0 26px 54px -12px rgba(0,0,0,.9), 0 8px 20px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.07);}
+}
+.cf-cover img, .cf-refl img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; -webkit-user-drag:none;}
+.cf-cover .noimg, .cf-refl .noimg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:30px; color:#fff; background:linear-gradient(145deg,#6B7280,#3F3F46);}
+@media (min-width:820px){ .cf-cover .noimg, .cf-refl .noimg{font-size:40px;} }
+/* mirrored cover reflection — a real layer with a gradient mask (stable on iOS Safari) */
+.cf-refl{
+  position:absolute; left:0; right:0; top:calc(100% + 2px); height:112px; overflow:hidden; pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.46) 0%, rgba(0,0,0,.22) 34%, rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.46) 0%, rgba(0,0,0,.22) 34%, rgba(0,0,0,0) 100%);
+}
+@media (min-width:820px){ .cf-refl{height:150px;} }
+.cf-refl-in{
+  position:relative; display:block; width:100%; height:calc(var(--cf-w) * 4.3 / 3); overflow:hidden;
+  border-radius:5px; transform:scaleY(-1);
+}
+.cf-meta{display:flex; flex-direction:column; align-items:center; text-align:center; padding:4px 20px 0; min-height:78px;}
+.cf-title{
+  max-width:min(560px, 100%); padding:0; border:0; background:transparent; color:var(--ink);
+  font-size:18px; font-weight:800; letter-spacing:-.025em; line-height:1.3; word-break:keep-all;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  text-decoration:underline; text-decoration-thickness:1.2px; text-underline-offset:3px;
+  text-decoration-color:rgba(24,24,27,.32);
+}
+@media (prefers-color-scheme: dark){ .cf-title{text-decoration-color:rgba(244,244,245,.34);} }
+.cf-title:hover{text-decoration-color:currentColor;}
+.cf-author{margin-top:3px; max-width:100%; font-size:12.5px; font-weight:500; color:var(--ink-2); letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.cf-status{margin-top:5px; display:inline-flex; align-items:center; gap:7px; min-height:16px; font-size:11.5px; font-weight:600; color:var(--ink-2); letter-spacing:-.005em; font-variant-numeric:tabular-nums;}
+.cf-st{display:inline-flex; align-items:center; gap:4px; white-space:nowrap; color:var(--ink-2);}
+.cf-st-dot{width:5px; height:5px; border-radius:50%; background:#E59A1A; flex:none; display:inline-block;}
+.cf-st-dot.done{background:#2E9E5B;}
+.cf-st svg{width:11px; height:11px; flex:none; color:var(--star);}
+.cf-sep{width:3px; height:3px; border-radius:50%; background:var(--line-3); flex:none;}
+.cf-scrubber{
+  display:flex; align-items:center; gap:2px; width:min(332px, calc(100% - 48px)); height:44px; margin:6px auto 0;
+  padding:0 4px; border-radius:999px; background:var(--bg-3); border:1px solid var(--line);
+}
+@media (min-width:820px){ .cf-scrubber{width:400px; height:46px;} }
+.cf-arrow{flex:none; width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:var(--ink-2); transition:color .15s, background .15s, opacity .15s;}
+.cf-arrow:hover{color:var(--ink);}
+.cf-arrow:active{background:var(--bg-4);}
+.cf-arrow svg{width:15px; height:15px; display:block;}
+.cf-arrow[disabled]{opacity:.28; cursor:default;}
+.cf-range{
+  flex:1; min-width:0; height:22px; margin:0; padding:0; background:transparent; cursor:pointer;
+  -webkit-appearance:none; appearance:none; --pct:0%;
+}
+.cf-range:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:999px;}
+.cf-range::-webkit-slider-runnable-track{height:2px; border-radius:2px; background:linear-gradient(to right, var(--ink) 0, var(--ink) var(--pct), var(--line-3) var(--pct));}
+.cf-range::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:22px; height:22px; margin-top:-10px; border-radius:50%;
+  background:var(--ink); border:3px solid var(--bg-3); box-shadow:0 1px 4px rgba(0,0,0,.3);
+}
+.cf-range::-moz-range-track{height:2px; border-radius:2px; background:var(--line-3);}
+.cf-range::-moz-range-progress{height:2px; border-radius:2px; background:var(--ink);}
+.cf-range::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--ink); border:3px solid var(--bg-3); box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.cf-count{flex:none; min-width:46px; padding:0 8px 0 2px; text-align:right; font-size:11.5px; font-weight:600; color:var(--ink-2); letter-spacing:0; font-variant-numeric:tabular-nums; white-space:nowrap;}
+@media (min-width:820px){
+  .cf-title{font-size:21px;}
+  .cf-author{font-size:13.5px; margin-top:4px;}
+  .cf-status{font-size:12.5px;}
+  .cf-meta{min-height:90px; padding-top:8px;}
+  .cf-count{font-size:12.5px; min-width:56px;}
+}
 @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important;} }
 /* iOS Safari never auto-zooms on focus: text-entry fields stay 16px on mobile */
 @media (max-width:768px){
@@ -1024,6 +1164,7 @@ button.st-row:hover{background:var(--bg-4);}
   const API_BASE = 'https://ridi-log-search.hrmnt8687.workers.dev';
   const LS_BOOKS = 'ridi-log:v1:books';
   const LS_MODE = 'ridi-log:v1:shelfMode';
+  const LS_VIEW = 'ridi-log:v1:view';
   const LS_CLOSED = 'ridi-log:v1:closed';
   const LS_GROUP = 'ridi-log:v1:groupBy';
   const LS_SERIAL_CHECK = 'ridi-log:v1:lastSerialCheck';
@@ -1046,6 +1187,8 @@ button.st-row:hover{background:var(--bg-4);}
   let BOOKS = [];
   let VIEW = 'shelf';
   let SHELF_MODE = 'cover'; // 'cover' | 'list'
+  let SHELF_VIEW = 'coverflow'; // 'coverflow' | 'wall' (기본값: 커버플로우)
+  let CF = { list: [], index: 0, id: null, items: new Map() }; // 커버플로우 스테이지 상태
   let LIST_TAB = '';        // '' | '완독' | '읽는 중'
   let GROUP_BY = 'year';    // 'year' | 'genre' | 'series' | 'author' | 'rating'
   let FILTER = { q: '', year: '', genre: '', tag: '', form: '', type: '', fav: false };
@@ -1056,6 +1199,7 @@ button.st-row:hover{background:var(--bg-4);}
   let CLEAR_CONFIRM = false;
   let PENDING_BACKUP = null;
   try { if (localStorage.getItem(LS_MODE) === 'list') SHELF_MODE = 'list'; } catch (e) {}
+  try { const v = localStorage.getItem(LS_VIEW); if (v === 'wall' || v === 'coverflow') SHELF_VIEW = v; } catch (e) {}
   try { const g = localStorage.getItem(LS_GROUP); if (GROUP_VALUES.includes(g)) GROUP_BY = g; } catch (e) {}
   try { const raw = JSON.parse(localStorage.getItem(LS_CLOSED) || '[]'); if (Array.isArray(raw)) CLOSED_SECS = new Set(raw); } catch (e) {}
 
@@ -1293,6 +1437,7 @@ button.st-row:hover{background:var(--bg-4);}
     BOOKS = SEED.filter(b => b && b.id && b.title).map(normalizeBook);
   }
   function saveMode() { try { localStorage.setItem(LS_MODE, SHELF_MODE); } catch (e) {} }
+  function saveView() { try { localStorage.setItem(LS_VIEW, SHELF_VIEW); } catch (e) {} }
   function saveClosed() { try { localStorage.setItem(LS_CLOSED, JSON.stringify([...CLOSED_SECS])); } catch (e) {} }
 
   // ------------------------------------------------------------------ filter meta
@@ -1430,8 +1575,19 @@ button.st-row:hover{background:var(--bg-4);}
 
   // ------------------------------------------------------------------ shelf rendering
   const LIST_TABS = [['', '전체'], ['완독', '다 읽은 책'], ['읽는 중', '읽는 중']];
+  const ICON_WALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4" width="5" height="7" rx="1"/><rect x="9.5" y="4" width="5" height="7" rx="1"/><rect x="15.5" y="4" width="5" height="7" rx="1"/><rect x="3.5" y="13" width="5" height="7" rx="1"/><rect x="9.5" y="13" width="5" height="7" rx="1"/><rect x="15.5" y="13" width="5" height="7" rx="1"/></svg>';
+  const ICON_COVERFLOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="4" width="6" height="16" rx="1.2"/><path d="M8.6 5.6 4.9 6.5a1 1 0 0 0-.7 1.24l2.3 9.4a1 1 0 0 0 1.22.72l2.2-.5"/><path d="M15.4 5.6l3.7.9a1 1 0 0 1 .7 1.24l-2.3 9.4a1 1 0 0 1-1.22.72l-2.2-.5"/></svg>';
+  const CF_CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>';
+  const CF_CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
+  function viewToggleHTML() {
+    const wall = SHELF_VIEW !== 'coverflow';
+    return `<div class="view-toggle" role="group" aria-label="서재 보기 방식">`
+      + `<button type="button" data-shelf-view="wall" class="${wall ? 'on' : ''}" aria-pressed="${wall}" title="표지벽으로 보기" aria-label="표지벽으로 보기">${ICON_WALL}<span>표지벽</span></button>`
+      + `<button type="button" data-shelf-view="coverflow" class="${wall ? '' : 'on'}" aria-pressed="${!wall}" title="커버플로우로 보기" aria-label="커버플로우로 보기">${ICON_COVERFLOW}<span>커버플로우</span></button>`
+      + `</div>`;
+  }
   function listTabsHTML(count) {
-    return `<div class="list-tabs" role="tablist" aria-label="상태별 보기">${LIST_TABS.map(([v, label]) => `<button type="button" class="list-tab${LIST_TAB === v ? ' on' : ''}" role="tab" aria-selected="${LIST_TAB === v}" data-list-tab="${v}">${label}</button>`).join('')}<span class="list-tabs-count">${count}권</span></div>`;
+    return `<div class="shelf-tools"><div class="list-tabs" role="tablist" aria-label="상태별 보기">${LIST_TABS.map(([v, label]) => `<button type="button" class="list-tab${LIST_TAB === v ? ' on' : ''}" role="tab" aria-selected="${LIST_TAB === v}" data-list-tab="${v}">${label}</button>`).join('')}<span class="list-tabs-count">${count}권</span></div>${viewToggleHTML()}</div>`;
   }
 
   function readingCardHTML(b) {
@@ -1638,6 +1794,204 @@ button.st-row:hover{background:var(--bg-4);}
     return html;
   }
 
+  // ------------------------------------------------------------------ coverflow (v3.2)
+  function coverflowList(shown) {
+    const reading = sortReading(shown.filter(b => bookFlags(b).reading));
+    const readingIds = new Set(reading.map(b => b.id));
+    const done = shown.filter(b => bookFlags(b).done && !readingIds.has(b.id));
+    const doneFlat = groupBooks(done).reduce((arr, g) => arr.concat(g.books), []);
+    const picked = new Set();
+    const out = [];
+    reading.concat(doneFlat).forEach(b => { if (!picked.has(b.id)) { picked.add(b.id); out.push(b); } });
+    return out;
+  }
+  function cfIsDesktop() { return window.innerWidth >= 820; }
+  function cfWindowW() { return cfIsDesktop() ? 8 : 4; }
+  function cfGeom(d) {
+    if (cfIsDesktop()) {
+      const T = [
+        { dx: 0, z: 0, ry: 0, op: 1 },
+        { dx: 172, z: 110, ry: 50, op: 1 },
+        { dx: 311, z: 230, ry: 56, op: 1 },
+        { dx: 432, z: 350, ry: 60, op: 1 },
+        { dx: 506, z: 400, ry: 60, op: .98 },
+        { dx: 589, z: 500, ry: 63, op: .94 },
+        { dx: 660, z: 600, ry: 65, op: .86 },
+        { dx: 720, z: 700, ry: 67, op: .76 },
+        { dx: 775, z: 800, ry: 68, op: .62 },
+        { dx: 820, z: 900, ry: 69, op: .45 }
+      ];
+      return T[Math.min(d, T.length - 1)];
+    }
+    const T = [
+      { dx: 0, z: 0, ry: 0, op: 1 },
+      { dx: 84, z: 70, ry: 48, op: 1 },
+      { dx: 140, z: 150, ry: 54, op: 1 },
+      { dx: 186, z: 230, ry: 58, op: .95 },
+      { dx: 224, z: 310, ry: 62, op: .82 },
+      { dx: 256, z: 390, ry: 65, op: .58 }
+    ];
+    return T[Math.min(d, T.length - 1)];
+  }
+  function cfStatusHTML(b) {
+    const f = bookFlags(b);
+    const bits = [];
+    if (f.reading) {
+      const readout = hasSeries(b) ? `${Number(b.currentVolume) || 0}/${b.totalVolumes}${b.unit || '권'}` : `${pctOf(b)}%`;
+      bits.push(`<span class="cf-st cf-st-reading"><i class="cf-st-dot" aria-hidden="true"></i>읽는 중 · ${esc(readout)}</span>`);
+    }
+    if (f.done) {
+      const dateTxt = b.finishedDate ? ' · ' + esc(fmtDot(b.finishedDate)) : '';
+      bits.push(`<span class="cf-st cf-st-done"><i class="cf-st-dot done" aria-hidden="true"></i>완독${dateTxt}</span>`);
+      if (b.userRating) bits.push(`<span class="cf-st">${STAR_SVG(11, true)} ${Number(b.userRating)}</span>`);
+    }
+    if (!bits.length) bits.push(`<span class="cf-st">${esc(formKind(b))}</span>`);
+    return bits.join('<span class="cf-sep" aria-hidden="true"></span>');
+  }
+  function coverflowHTML(shown) {
+    const list = coverflowList(shown);
+    if (!list.length) return '';
+    let idx = 0;
+    if (CF.id) {
+      const p = list.findIndex(b => b.id === CF.id);
+      if (p >= 0) idx = p;
+    }
+    CF.list = list;
+    CF.index = idx;
+    CF.id = list[idx].id;
+    CF.items = new Map();
+    const b = list[idx];
+    return `<div class="cf" id="cf">
+      <div class="cf-stage" id="cf-stage" role="group" aria-roledescription="커버플로우" aria-label="서재 표지 커버플로우 · 좌우로 넘겨 보세요">
+        <div class="cf-track" id="cf-track"></div>
+      </div>
+      <div class="cf-meta" aria-live="polite">
+        <button type="button" class="cf-title" id="cf-title">${esc(b.title)}</button>
+        <div class="cf-author" id="cf-author">${esc(b.author || '작가 미상')}</div>
+        <div class="cf-status" id="cf-status">${cfStatusHTML(b)}</div>
+      </div>
+      <div class="cf-scrubber" role="group" aria-label="책 넘기기">
+        <button type="button" class="cf-arrow" id="cf-prev" aria-label="이전 책" title="이전 책"${idx <= 0 ? ' disabled' : ''}>${CF_CHEV_L}</button>
+        <input type="range" class="cf-range" id="cf-range" min="0" max="${list.length - 1}" step="1" value="${idx}" aria-label="서재 책 위치"${list.length < 2 ? ' disabled' : ''}>
+        <button type="button" class="cf-arrow" id="cf-next" aria-label="다음 책" title="다음 책"${idx >= list.length - 1 ? ' disabled' : ''}>${CF_CHEV_R}</button>
+        <span class="cf-count" id="cf-count">${idx + 1} / ${list.length}</span>
+      </div>
+    </div>`;
+  }
+  function cfMakeCover(b) {
+    const ch = String(b.title || '?').slice(0, 1);
+    const frag = document.createDocumentFragment();
+    if (b.coverUrl) {
+      const img = document.createElement('img');
+      img.src = b.coverUrl; img.alt = ''; img.draggable = false; img.loading = 'lazy';
+      img.addEventListener('error', () => { img.style.display = 'none'; const n = img.nextElementSibling; if (n) n.hidden = false; });
+      frag.appendChild(img);
+    }
+    const sp = document.createElement('span');
+    sp.className = 'noimg'; sp.textContent = ch;
+    sp.hidden = !!b.coverUrl;
+    frag.appendChild(sp);
+    return frag;
+  }
+  function cfMakeItem(b, i) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'cf-item';
+    el.dataset.cfIdx = String(i);
+    el.setAttribute('aria-label', `${b.title}${b.author ? ' · ' + b.author : ''}`);
+    const cover = document.createElement('span'); cover.className = 'cf-cover';
+    cover.appendChild(cfMakeCover(b));
+    const refl = document.createElement('span'); refl.className = 'cf-refl'; refl.setAttribute('aria-hidden', 'true');
+    const inner = document.createElement('span'); inner.className = 'cf-refl-in';
+    inner.appendChild(cfMakeCover(b));
+    refl.appendChild(inner);
+    el.appendChild(cover); el.appendChild(refl);
+    return el;
+  }
+  function cfApply(el, d) {
+    const g = cfGeom(Math.abs(d));
+    const sign = d < 0 ? -1 : 1;
+    el.style.setProperty('--dx', (sign * g.dx) + 'px');
+    el.style.setProperty('--dz', (-g.z) + 'px');
+    el.style.setProperty('--ry', (sign * g.ry) + 'deg');
+    el.style.setProperty('--op', String(g.op));
+    el.style.zIndex = String(200 - Math.abs(d));
+    el.classList.toggle('is-active', d === 0);
+    if (d === 0) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
+    el.tabIndex = d === 0 ? 0 : -1;
+  }
+  function cfLayout() {
+    const track = $('#cf-track'); if (!track || !CF.list.length) return;
+    const W = cfWindowW();
+    const lo = Math.max(0, CF.index - W), hi = Math.min(CF.list.length - 1, CF.index + W);
+    CF.items.forEach((el, i) => { if (i < lo || i > hi) { el.remove(); CF.items.delete(i); } });
+    for (let i = lo; i <= hi; i++) {
+      let el = CF.items.get(i);
+      if (!el) { el = cfMakeItem(CF.list[i], i); track.appendChild(el); CF.items.set(i, el); }
+      cfApply(el, i - CF.index);
+    }
+  }
+  function cfSyncMeta() {
+    const b = CF.list[CF.index]; if (!b) return;
+    const n = CF.list.length;
+    const t = $('#cf-title'), a = $('#cf-author'), s = $('#cf-status'), c = $('#cf-count'), r = $('#cf-range');
+    if (t) t.textContent = b.title;
+    if (a) a.textContent = b.author || '작가 미상';
+    if (s) s.innerHTML = cfStatusHTML(b);
+    if (c) c.textContent = `${CF.index + 1} / ${n}`;
+    if (r) {
+      r.max = String(Math.max(0, n - 1));
+      r.value = String(CF.index);
+      r.disabled = n < 2;
+      const pct = n > 1 ? (CF.index / (n - 1)) * 100 : 0;
+      r.style.setProperty('--pct', pct.toFixed(2) + '%');
+    }
+    const pv = $('#cf-prev'), nx = $('#cf-next');
+    if (pv) pv.disabled = CF.index <= 0;
+    if (nx) nx.disabled = CF.index >= n - 1;
+  }
+  function cfGo(i) {
+    const n = CF.list.length; if (!n) return;
+    const next = clamp(Math.round(Number(i) || 0), 0, n - 1);
+    if (next === CF.index) { cfSyncMeta(); return; }
+    CF.index = next;
+    CF.id = CF.list[next].id;
+    cfLayout();
+    cfSyncMeta();
+  }
+  function cfStep(dir) {
+    if (!CF.list.length) return;
+    cfGo(CF.index + dir);
+  }
+  function cfHitItem(x, y) {
+    // 3D-transformed items can't be hit-tested reliably in every browser (Chromium reports the track) — pick by projected rects
+    let best = -1, bestAbs = Infinity;
+    CF.items.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = r.width * 0.12, py = r.height * 0.06;
+      if (x >= r.left + px && x <= r.right - px && y >= r.top + py && y <= r.bottom - py) {
+        const d = Math.abs(i - CF.index);
+        if (d < bestAbs) { bestAbs = d; best = i; }
+      }
+    });
+    return best;
+  }
+  function cfMount() {
+    CF.items = new Map();
+    cfLayout();
+    cfSyncMeta();
+  }
+  function setShelfView(v) {
+    const next = v === 'wall' ? 'wall' : 'coverflow';
+    if (next === SHELF_VIEW && SHELF_MODE === 'cover') return;
+    SHELF_VIEW = next;
+    SHELF_MODE = 'cover';
+    saveView(); saveMode();
+    render();
+  }
+  let cfSuppressClick = false;
+
   function emptyFilterHTML() {
     return `<div class="empty"><div class="big"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8.5 3v18"/></svg></div><p>조건에 맞는 책이 없어요</p><button type="button" class="btn-soft" id="empty-reset">필터 초기화</button></div>`;
   }
@@ -1666,6 +2020,11 @@ button.st-row:hover{background:var(--bg-4);}
       if (filtering) { el.innerHTML = tabs + emptyFilterHTML(); return; }
       const msg = LIST_TAB === '읽는 중' ? '지금 읽는 책이 없어요' : (LIST_TAB === '완독' ? '다 읽은 책이 없어요' : '읽은 책이 없어요');
       el.innerHTML = tabs + `<div class="empty"><div class="big"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2.5Z"/><path d="M8.5 3v18"/></svg></div><p>${msg}</p></div>`;
+      return;
+    }
+    if (SHELF_VIEW === 'coverflow') {
+      el.innerHTML = tabs + coverflowHTML(shown);
+      cfMount();
       return;
     }
     if (SHELF_MODE === 'list') el.innerHTML = tabs + shelfListHTML(shown);
@@ -1996,7 +2355,7 @@ button.st-row:hover{background:var(--bg-4);}
           </div>
         </div>
       </section>
-      <div class="st-ver">RIDI LOG · v3.1</div>
+      <div class="st-ver">RIDI LOG · v3.2</div>
     </div>`;
   }
   function renderSettings() { $('#settings-view').innerHTML = settingsHTML(); }
@@ -2172,6 +2531,7 @@ button.st-row:hover{background:var(--bg-4);}
       if (raw != null) { const arr = JSON.parse(raw); if (Array.isArray(arr)) BOOKS = arr.filter(b => b && b.id && b.title).map(normalizeBook); }
     } catch (e) {}
     try { SHELF_MODE = localStorage.getItem(LS_MODE) === 'list' ? 'list' : 'cover'; } catch (e) {}
+    try { const v = localStorage.getItem(LS_VIEW); SHELF_VIEW = (v === 'wall' || v === 'coverflow') ? v : 'coverflow'; } catch (e) {}
     try { const g = localStorage.getItem(LS_GROUP); if (GROUP_VALUES.includes(g)) GROUP_BY = g; } catch (e) {}
     try { const raw = JSON.parse(localStorage.getItem(LS_CLOSED) || '[]'); CLOSED_SECS = Array.isArray(raw) ? new Set(raw) : new Set(); } catch (e) {}
   }
@@ -3180,7 +3540,7 @@ button.st-row:hover{background:var(--bg-4);}
       b.setAttribute('aria-selected', String(on));
     });
     const shelfPill = $('#shelf-pill'), calPill = $('#cal-pill');
-    if (shelfPill) shelfPill.hidden = (VIEW !== 'shelf');
+    if (shelfPill) shelfPill.hidden = (VIEW !== 'shelf') || (SHELF_VIEW === 'coverflow');
     if (calPill) calPill.hidden = (VIEW !== 'calendar');
     const mc = $('#mp-cover'), ml = $('#mp-list');
     if (mc) mc.classList.toggle('on', SHELF_MODE === 'cover');
@@ -3295,6 +3655,27 @@ button.st-row:hover{background:var(--bg-4);}
 
     // shelf view (delegated)
     $('#shelf-view').addEventListener('click', (ev) => {
+      const vt = ev.target.closest('[data-shelf-view]');
+      if (vt) { setShelfView(vt.dataset.shelfView); return; }
+      if (cfSuppressClick) { cfSuppressClick = false; return; }
+      if (ev.target.closest('#cf-prev')) { cfStep(-1); return; }
+      if (ev.target.closest('#cf-next')) { cfStep(1); return; }
+      const cfi = ev.target.closest('[data-cf-idx]');
+      if (cfi) {
+        const i = Number(cfi.dataset.cfIdx);
+        if (i === CF.index) { if (CF.list[i]) openDrawer(CF.list[i].id); }
+        else cfGo(i);
+        return;
+      }
+      if (ev.target.closest('#cf-stage')) {
+        const hit = cfHitItem(ev.clientX, ev.clientY);
+        if (hit >= 0) {
+          if (hit === CF.index) { if (CF.list[hit]) openDrawer(CF.list[hit].id); }
+          else cfGo(hit);
+        }
+        return;
+      }
+      if (ev.target.closest('#cf-title')) { if (CF.list[CF.index]) openDrawer(CF.list[CF.index].id); return; }
       const sec = ev.target.closest('[data-sec-toggle]');
       if (sec) {
         const k = sec.dataset.secToggle;
@@ -3315,6 +3696,46 @@ button.st-row:hover{background:var(--bg-4);}
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       const fav = ev.target.closest && ev.target.closest('[data-fav-id]');
       if (fav) { ev.preventDefault(); toggleFavorite(fav.dataset.favId); }
+    });
+    // coverflow: slider + touch swipe + mouse drag
+    $('#shelf-view').addEventListener('input', (ev) => {
+      if (ev.target && ev.target.id === 'cf-range') cfGo(Number(ev.target.value));
+    });
+    let cfd = null;
+    const cfDragMove = (ev) => {
+      if (!cfd || ev.pointerId !== cfd.id) return;
+      const dx = ev.clientX - cfd.x, dy = ev.clientY - cfd.y;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) cfd.moved = true;
+    };
+    const cfDragEnd = (ev) => {
+      if (!cfd || (ev && ev.pointerId !== cfd.id)) return;
+      const d = cfd; cfd = null;
+      if (ev && ev.type === 'pointerup') {
+        const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+        if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy)) {
+          cfSuppressClick = true;
+          setTimeout(() => { cfSuppressClick = false; }, 80);
+          cfStep(dx < 0 ? 1 : -1);
+        } else if (d.moved) {
+          cfSuppressClick = true;
+          setTimeout(() => { cfSuppressClick = false; }, 80);
+        }
+      }
+    };
+    $('#shelf-view').addEventListener('pointerdown', (ev) => {
+      if (!ev.target.closest('#cf-stage')) return;
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      cfd = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, moved: false };
+    });
+    window.addEventListener('pointermove', cfDragMove, { passive: true });
+    window.addEventListener('pointerup', cfDragEnd);
+    window.addEventListener('pointercancel', cfDragEnd);
+    let cfResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(cfResizeTimer);
+      cfResizeTimer = setTimeout(() => {
+        if (VIEW === 'shelf' && SHELF_VIEW === 'coverflow' && $('#cf-track')) cfLayout();
+      }, 140);
     });
 
     // wish view
@@ -3455,6 +3876,14 @@ button.st-row:hover{background:var(--bg-4);}
         if ($('#search-modal').classList.contains('open')) { closeSearchModal(); return; }
         if (OPEN_ID) { closeDrawer(); return; }
         if (FILTER_OPEN) { setFilterPanel(false); return; }
+      }
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        const ae = document.activeElement;
+        if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '')) return;
+        if (VIEW !== 'shelf' || SHELF_VIEW !== 'coverflow') return;
+        if (OPEN_ID || $('#search-modal').classList.contains('open') || !$('#ym-back').hidden || !$('#backup-confirm').hidden) return;
+        ev.preventDefault();
+        cfStep(ev.key === 'ArrowLeft' ? -1 : 1);
       }
     });
   }
