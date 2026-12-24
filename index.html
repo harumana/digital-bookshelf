@@ -107,10 +107,12 @@ input, select, textarea{font:inherit; color:inherit;}
 .top-inner > .search-panel{order:3;}
 .top-inner > .filter-panel{order:4;}
 .brand-row, .brand-bar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px;}
-.brand-bar{padding:20px 0 16px; margin-bottom:0;}
+.brand-bar{padding:10px 0 8px; margin-bottom:0; gap:8px;}
+.brand-bar .row-tools-right{margin-left:auto; display:inline-flex; align-items:center; gap:2px; flex:none;}
+.count-row.row-tools{display:none!important;}
 .brand{
-  margin:0; font-family:'Unbounded', var(--sans); font-weight:700; font-size:18px; letter-spacing:.02em; line-height:1.1;
-  display:flex; align-items:center; white-space:nowrap; color:var(--ink);
+  margin:0; font-family:'Unbounded', var(--sans); font-weight:700; font-size:17px; letter-spacing:.02em; line-height:1.1;
+  display:flex; align-items:center; white-space:nowrap; color:var(--ink); flex:none;
 }
 .brand small{display:none;}
 .brand-actions{display:flex; align-items:center; gap:4px; flex:none;}
@@ -1189,27 +1191,6 @@ button.st-row:hover{background:var(--bg-4);}
   <div class="top-inner">
     <div class="brand-bar">
       <h1 class="brand">BOOK LOG</h1>
-    </div>
-    <div class="search-panel" id="search-panel" aria-hidden="true" inert>
-      <div class="search-panel-inner">
-        <label class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <input id="f-q" type="search" placeholder="제목 · 작가 검색" autocomplete="off" enterkeyhint="search">
-          <button type="button" class="search-clear" id="f-q-clear" aria-label="검색어 지우기" title="지우기" hidden>×</button>
-        </label>
-      </div>
-    </div>
-    <div class="filter-panel" id="filter-panel" aria-hidden="true" inert>
-      <div class="filter-panel-inner">
-        <div class="filter-card">
-          <div id="filter-groups"></div>
-          <button type="button" class="filter-reset" id="filter-reset" hidden>초기화</button>
-        </div>
-      </div>
-    </div>
-    <div class="count-row row-tools">
-      <span id="count-text"></span>
-      <span class="hint" id="count-hint">누르면 상세 · 꾹 누르면 순서 이동</span>
       <div class="row-tools-right">
         <button type="button" class="icon-btn view-toggle" id="view-toggle" aria-label="목록으로 보기" title="목록으로 보기">
           <svg id="vt-ico-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/><path d="M8 6.5h12M8 12h12M8 17.5h12"/></svg>
@@ -1241,6 +1222,25 @@ button.st-row:hover{background:var(--bg-4);}
         </div>
       </div>
     </div>
+    <div class="search-panel" id="search-panel" aria-hidden="true" inert>
+      <div class="search-panel-inner">
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input id="f-q" type="search" placeholder="제목 · 작가 검색" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="search-clear" id="f-q-clear" aria-label="검색어 지우기" title="지우기" hidden>×</button>
+        </label>
+      </div>
+    </div>
+    <div class="filter-panel" id="filter-panel" aria-hidden="true" inert>
+      <div class="filter-panel-inner">
+        <div class="filter-card">
+          <div id="filter-groups"></div>
+          <button type="button" class="filter-reset" id="filter-reset" hidden>초기화</button>
+        </div>
+      </div>
+    </div>
+    <span id="count-text" hidden></span>
+    <span id="count-hint" hidden></span>
   </div>
 </header>
 
@@ -2566,7 +2566,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.5.4</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.6</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
