@@ -180,6 +180,8 @@ input, select, textarea{font:inherit; color:inherit;}
 .mode-pill button{width:38px; height:32px; border:0; border-radius:999px; background:transparent; color:#A1A1AA; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background .16s, color .16s; -webkit-tap-highlight-color:transparent;}
 .mode-pill button svg{width:17px; height:17px; display:block;}
 .mode-pill button.on{background:#18181B; color:#FFFFFF;}
+.mode-pill button.mp-han{font-size:13px; font-weight:700; letter-spacing:0;}
+.cal-seg{display:none!important;}
 @media (prefers-color-scheme: dark){ .mode-pill{background:rgba(30,30,32,.92); border-color:rgba(255,255,255,.10);} .mode-pill button.on{background:#F4F4F5; color:#18181B;} }
 .view-toggle{display:none!important;}
 .view-toggle.active{color:var(--ink);}
@@ -1259,6 +1261,10 @@ button.st-row:hover{background:var(--bg-4);}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/><path d="M8 6.5h12M8 12h12M8 17.5h12"/></svg>
   </button>
 </div>
+<div class="mode-pill" id="cal-pill" role="group" aria-label="달력 범위" hidden>
+  <button type="button" id="cp-month" class="mp-han" data-cal-scope="month" aria-label="월 보기" title="월 보기">月</button>
+  <button type="button" id="cp-year" class="mp-han" data-cal-scope="year" aria-label="연 보기" title="연 보기">年</button>
+</div>
 <nav class="tabbar" id="tabbar" role="tablist" aria-label="보기 방식">
   <div class="tabbar-inner">
     <button type="button" id="tab-shelf" class="on" role="tab" aria-selected="true"><svg class="tab-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 20h18.8"/><rect x="4" y="8.6" width="3.4" height="11.4" rx="0.5"/><rect x="9.7" y="6.2" width="3.4" height="13.8" rx="0.5"/><rect x="15.9" y="7.2" width="3.4" height="12.8" rx="0.5" transform="rotate(13 15.9 20)"/></svg><span class="tab-label">책장</span></button>
@@ -1912,6 +1918,13 @@ button.st-row:hover{background:var(--bg-4);}
       if (ml) { const on = SHELF_MODE === 'list'; ml.classList.toggle('on', on); ml.setAttribute('aria-pressed', String(on)); }
     }
     const btn = $('#view-toggle');
+    const cp = $('#cal-pill');
+    if (cp) {
+      cp.hidden = VIEW !== 'calendar';
+      const cm = $('#cp-month'), cy = $('#cp-year');
+      if (cm) { const on = CAL.scope !== 'year'; cm.classList.toggle('on', on); cm.setAttribute('aria-pressed', String(on)); }
+      if (cy) { const on = CAL.scope === 'year'; cy.classList.toggle('on', on); cy.setAttribute('aria-pressed', String(on)); }
+    }
     if (!btn) return;
     btn.hidden = VIEW !== 'shelf';
     const toList = SHELF_MODE !== 'list';
@@ -2554,7 +2567,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.9</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.5</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -3938,6 +3951,15 @@ button.st-row:hover{background:var(--bg-4);}
       if (m === SHELF_MODE) return;
       SHELF_MODE = m;
       try { localStorage.setItem('bookshelf:shelfMode', SHELF_MODE); } catch (e) {}
+      render();
+    });
+    $('#cal-pill').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-cal-scope]');
+      if (!b) return;
+      const sc = b.dataset.calScope;
+      if (sc === CAL.scope) return;
+      CAL.scope = sc;
+      CAL.day = null;
       render();
     });
     $('#settings-view').addEventListener('click', onSettingsClick);
