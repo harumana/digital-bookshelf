@@ -371,16 +371,39 @@ main > #shelf-view, main > #wish-view{padding:0 16px;}
   transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s;
   text-align:center; cursor:pointer;
   user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  touch-action:manipulation; /* iOS Safari: no double-tap zoom, vertical scroll still works */
 }
 .book img{pointer-events:none; -webkit-user-drag:none; user-select:none;}
+.book *{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
 body.dragging{cursor:grabbing; user-select:none; -webkit-user-select:none;}
 body.dragging .book{cursor:grabbing;}
+body.drag-armed{user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;}
+.book.drag-arm{touch-action:none;}
 .book.drag-origin{opacity:.24; transform:none !important; box-shadow:none !important; transition:none;}
 .drag-ghost{
   position:fixed !important; z-index:95 !important; pointer-events:none !important;
-  margin:0 !important; opacity:.97; transition:none !important;
-  filter:drop-shadow(0 16px 18px rgba(0,0,0,.38));
-  will-change:left, top, transform;
+  margin:0 !important; opacity:.98;
+  filter:drop-shadow(0 10px 12px rgba(0,0,0,.26));
+  will-change:left, top, scale, rotate;
+  transform-origin:50% 100%;
+  scale:1; rotate:0deg;
+  transition:scale .18s cubic-bezier(.2,.8,.2,1), filter .18s ease !important;
+}
+.drag-ghost.lift{
+  scale:1.08;
+  filter:drop-shadow(0 20px 22px rgba(0,0,0,.42)) drop-shadow(0 4px 6px rgba(0,0,0,.20));
+}
+/* dnd-kit-style drop indicator — precise blue vertical line at the insertion point */
+.drop-indicator{
+  position:absolute; z-index:6; width:3px; border-radius:99px; pointer-events:none;
+  background:linear-gradient(180deg, #60A5FA 0%, #2563EB 55%, #1D4ED8 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.92), 0 2px 8px rgba(37,99,235,.5);
+  opacity:0; transition:opacity .12s ease;
+}
+.drop-indicator.show{opacity:1;}
+.drop-indicator::before{
+  content:""; position:absolute; top:-5px; left:50%; width:8px; height:8px; margin-left:-4px;
+  border-radius:50%; background:#2563EB; box-shadow:0 0 0 1.5px #fff;
 }
 /* real spine photo (YES24 /SIDE/XL): hairline edge + seated shadow so a white spine never melts into the white shelf */
 .book.has-img{
@@ -1226,6 +1249,12 @@ button.st-row:hover{background:var(--bg-4);}
 .spinner{width:16px; height:16px; border-radius:50%; border:2px solid var(--line-3); border-top-color:var(--ink); animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
 
+/* number-flow — odometer-style digit roll for counts & percentages */
+.nf{display:inline-flex; align-items:baseline; font-variant-numeric:tabular-nums;}
+.nf-d{display:inline-block; overflow:hidden; height:1em; line-height:1; vertical-align:bottom;}
+.nf-r{display:flex; flex-direction:column; transition:transform .52s cubic-bezier(.22,1,.36,1); will-change:transform;}
+.nf-r>span{display:block; height:1em; line-height:1;}
+
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important; animation:none !important;}
 }
@@ -1606,14 +1635,78 @@ button.st-row:hover{background:var(--bg-4);}
     toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
   }
 
+  // ------------------------------------------------------------------ number-flow (odometer digit roll)
+  // counts & percentages roll like a mechanical counter whenever their value changes (number-flow style).
+  // elements are emitted with nfHTML(key, value, suffix) and rolled by nfHydrate() after a render.
+  const NF_PREV = new Map();
+  const NF_REDUCED = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
+  function nfHTML(key, value, suffix) {
+    const v = Number.isFinite(Number(value)) ? Math.round(Number(value)) : 0;
+    const sfx = suffix || '';
+    return `<span class="nf" data-nf="${esc(key)}" data-nfv="${v}" data-nfs="${esc(sfx)}" aria-label="${esc(v + sfx)}">${esc(v + sfx)}</span>`;
+  }
+  function nfRoll(el, from, to, suffix) {
+    const a = String(from), b = String(to);
+    const len = Math.max(a.length, b.length);
+    const pa = a.padStart(len, ' '), pb = b.padStart(len, ' ');
+    const up = to > from;
+    const isDigit = (ch) => ch >= '0' && ch <= '9';
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < len; i++) {
+      const ca = pa[i], cb = pb[i];
+      if (cb === ' ') continue; // a vanished leading digit
+      if (isDigit(ca) && isDigit(cb) && ca !== cb) {
+        const d0 = Number(ca), d1 = Number(cb);
+        const dir = up ? 1 : -1;
+        const seq = [d0];
+        let d = d0, guard = 0;
+        while (d !== d1 && guard++ < 10) { d = (d + dir + 10) % 10; seq.push(d); }
+        const col = document.createElement('span');
+        col.className = 'nf-d';
+        const reel = document.createElement('span');
+        reel.className = 'nf-r';
+        reel.innerHTML = seq.map(n => `<span>${n}</span>`).join('');
+        col.appendChild(reel);
+        frag.appendChild(col);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          reel.style.transform = 'translateY(-' + (seq.length - 1) + 'em)';
+        }));
+        setTimeout(() => { if (col.isConnected) col.replaceWith(document.createTextNode(String(d1))); }, 680);
+      } else {
+        frag.appendChild(document.createTextNode(cb));
+      }
+    }
+    el.textContent = '';
+    el.appendChild(frag);
+    if (suffix) el.appendChild(document.createTextNode(suffix));
+  }
+  function nfHydrate(root) {
+    const scope = root || document;
+    if (!scope || !scope.querySelectorAll) return;
+    scope.querySelectorAll('[data-nf]').forEach(el => {
+      const key = el.getAttribute('data-nf');
+      const to = Number(el.getAttribute('data-nfv'));
+      const suffix = el.getAttribute('data-nfs') || '';
+      if (!key || !Number.isFinite(to)) return;
+      const had = NF_PREV.has(key);
+      const from = had ? NF_PREV.get(key) : to;
+      NF_PREV.set(key, to);
+      if (!had || from === to || NF_REDUCED()) return;
+      nfRoll(el, from, to, suffix);
+    });
+  }
+
   // ------------------------------------------------------------------ data model
-  const stRank = (s) => { const v = normStatus(s); return v === '완독' ? 0 : (v === '읽는 중' ? 1 : 2); };
+  // rank by the multi-flag state, not by the single legacy status string: a book that is
+  // 완독 + 읽는 중 (re-reading) still belongs to its year shelf, so it must rank with 완독 books.
+  // Ranking it as '읽는 중' pushed it to the end of the year on every render, which is why a drag
+  // reorder of 채식주의자 (완독+읽는 중) snapped straight back and looked undraggable.
+  const flagRank = (b) => { const fl = bookFlags(b); return fl.done ? 0 : (fl.reading ? 1 : 2); };
   function sortBooks(books) {
     return books.slice().sort((a, b) => {
-      const sa0 = normStatus(a.status), sb0 = normStatus(b.status);
-      const ra = stRank(sa0), rb = stRank(sb0);
+      const ra = flagRank(a), rb = flagRank(b);
       if (ra !== rb) return ra - rb;
-      if (sa0 === '완독') {
+      if (ra === 0) {
         const ya = Number(a.finishedYear) || 0, yb = Number(b.finishedYear) || 0;
         if (ya !== yb) return yb - ya;
       }
@@ -2164,7 +2257,9 @@ button.st-row:hover{background:var(--bg-4);}
       ? `<img src="${esc(imgURL(b.coverUrl))}" alt="" loading="lazy" onerror="this.style.display='none';var n=this.nextElementSibling;if(n)n.hidden=false;"><span class="noimg" hidden>${esc(String(b.title || '?').slice(0, 1))}</span>`
       : `<span class="noimg">${esc(String(b.title || '?').slice(0, 1))}</span>`;
     const pctW = pi.pct != null ? pi.pct : 0;
-    const readout = pi.used ? esc(progressReadout(pi)) : '<span class="rc-hint">진행률 기록</span>';
+    const readout = (pi.used && pi.pct != null)
+      ? `${esc(`${pi.cur} / ${pi.pages}쪽 · `)}${nfHTML('rc:' + b.id + ':pct', pi.pct, '%')}`
+      : (pi.used ? esc(progressReadout(pi)) : '<span class="rc-hint">진행률 기록</span>');
     const label = [b.title, b.author, '읽는 중', progressReadout(pi)].filter(Boolean).join(' · ');
     return `<button type="button" class="read-card" data-id="${esc(b.id)}" aria-label="${esc(label)}">
       <span class="rc-cover" style="--spine:${bg}">${cover}</span>
@@ -2183,7 +2278,7 @@ button.st-row:hover{background:var(--bg-4);}
     }
     const open = READING_OPEN;
     return `<section class="shelf-section reading-section" data-key="reading">
-      <div class="section-head reading-head"><button type="button" class="sec-toggle" id="reading-toggle" aria-expanded="${open}" aria-controls="reading-row"><span class="year">읽는 중</span><span class="sec-right"><span class="sec-count">${books.length}권</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
+      <div class="section-head reading-head"><button type="button" class="sec-toggle" id="reading-toggle" aria-expanded="${open}" aria-controls="reading-row"><span class="year">읽는 중</span><span class="sec-right"><span class="sec-count">${nfHTML('sec:reading', books.length, '권')}</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
       <div class="reading-row" id="reading-row"${open ? '' : ' hidden'}>${books.map(readingCardHTML).join('')}</div>
     </section>`;
   }
@@ -2205,7 +2300,7 @@ button.st-row:hover{background:var(--bg-4);}
         : esc(g.label);
       const open = !CLOSED_SECS.has(g.key);
       return `<section class="shelf-section" data-key="${g.key}">
-        <div class="section-head reading-head"><button type="button" class="sec-toggle" data-sec-toggle="${esc(g.key)}" aria-expanded="${open}"><span class="year">${title}</span><span class="sec-right"><span class="sec-count">${g.books.length}권</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
+        <div class="section-head reading-head"><button type="button" class="sec-toggle" data-sec-toggle="${esc(g.key)}" aria-expanded="${open}"><span class="year">${title}</span><span class="sec-right"><span class="sec-count">${nfHTML('sec:' + g.key, g.books.length, '권')}</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
         <div class="sec-body"${open ? '' : ' hidden'}>${rowsHtml}</div>
       </section>`;
     };
@@ -2235,7 +2330,7 @@ button.st-row:hover{background:var(--bg-4);}
   // 목록 toggle mode: flat underline filter tabs (전체 · 완독 · 읽는 중) + minimal rows (cover 38×54, icon-only status)
   const LIST_TABS = [['', '전체'], ['완독', '다 읽은 책'], ['읽는 중', '읽는 중']];
   function listTabsHTML(count) {
-    const cntHtml = (count != null) ? `<span class="list-tabs-count">${count}권</span>` : '';
+    const cntHtml = (count != null) ? `<span class="list-tabs-count">${nfHTML('tabs:count', count, '권')}</span>` : '';
     return `<div class="list-tabs" role="tablist" aria-label="상태별 보기">${LIST_TABS.map(([v, label]) => `<button type="button" class="list-tab${LIST_TAB === v ? ' on' : ''}" role="tab" aria-selected="${LIST_TAB === v}" data-list-tab="${v}">${label}</button>`).join('')}${cntHtml}</div>`;
   }
 
@@ -2244,7 +2339,7 @@ button.st-row:hover{background:var(--bg-4);}
     if (st === '완독') return `<span class="lrow-ind done" role="img" aria-label="완독 100%" title="완독 100%"><span class="lrow-pct full">100%</span></span>`;
     if (st === '읽는 중') {
       const pi = progressInfo(b);
-      if (pi.pct != null) return `<span class="lrow-ind read" role="img" aria-label="읽는 중 ${pi.pct}%" title="읽는 중"><span class="lrow-pct">${pi.pct}%</span></span>`;
+      if (pi.pct != null) return `<span class="lrow-ind read" role="img" aria-label="읽는 중 ${pi.pct}%" title="읽는 중"><span class="lrow-pct">${nfHTML('lrow:' + b.id + ':pct', pi.pct, '%')}</span></span>`;
       return `<span class="lrow-ind read" role="img" aria-label="읽는 중" title="읽는 중">${BOOKOPEN_SVG16}</span>`;
     }
     return `<span class="lrow-ind wish list-ico wish" role="img" aria-label="읽고 싶은 책" title="읽고 싶은 책">${BOOKMARK_SVG16}</span>`;
@@ -2339,7 +2434,7 @@ button.st-row:hover{background:var(--bg-4);}
       return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
     });
     if (!withNotes.length) return `<div class="empty"><div class="big" style="color:var(--ink-3)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></div><p>아직 남긴 메모가 없어요</p></div>`;
-    return `<div class="memo-head"><h2>남긴 메모</h2><span>${withNotes.length}권</span></div>\n      <div class="memo-list">${withNotes.map(memoCardHTML).join('')}</div>`;
+    return `<div class="memo-head"><h2>남긴 메모</h2><span>${nfHTML('memo:count', withNotes.length, '권')}</span></div>\n      <div class="memo-list">${withNotes.map(memoCardHTML).join('')}</div>`;
   }
 
   // ------------------------------------------------------------------ calendar
@@ -2488,7 +2583,7 @@ button.st-row:hover{background:var(--bg-4);}
         thumbs = `<span class="ym-none">기록 없음</span>`;
       }
       cards += `<button type="button" class="ym-card${n ? '' : ' ym-empty'}${isCur ? ' current' : ''}" data-month="${mo}" aria-label="${mo}월, 완독 ${n}권">
-        <span class="ym-head"><span class="ym-name">${mo}월</span><span class="ym-count${n ? ' has' : ''}">${n}권</span></span>
+        <span class="ym-head"><span class="ym-name">${mo}월</span><span class="ym-count${n ? ' has' : ''}">${nfHTML('cal:ym:' + y + '-' + mo, n, '권')}</span></span>
         <span class="ym-thumbs">${thumbs}</span>
       </button>`;
     }
@@ -2502,7 +2597,7 @@ button.st-row:hover{background:var(--bg-4);}
       const yr = calYearHTML(CAL.y, list);
       return `
         <div class="cal-top">
-          <span class="cal-summary" id="cal-summary">연간 완독 <b>${yr.total}권</b></span>
+          <span class="cal-summary" id="cal-summary">연간 완독 <b>${nfHTML('cal:year:' + CAL.y, yr.total, '권')}</b></span>
         </div>
         <div class="cal-sheet-head cal-year-head">
           <div class="cal-nav" style="gap:2px;">
@@ -2525,7 +2620,7 @@ button.st-row:hover{background:var(--bg-4);}
     return `
       <div class="cal-top">
         ${calSegHTML()}
-        <span class="cal-summary" id="cal-summary">완독 <b>${finCount}권</b>${startCount ? ` · 시작 <b>${startCount}권</b>` : ''}</span>
+        <span class="cal-summary" id="cal-summary">완독 <b>${nfHTML('cal:fin:' + y + '-' + mo, finCount, '권')}</b>${startCount ? ` · 시작 <b>${nfHTML('cal:start:' + y + '-' + mo, startCount, '권')}</b>` : ''}</span>
       </div>
       <div class="cal-stage">
         <div class="cal-sheet${flipCls}" id="cal-sheet">
@@ -2638,6 +2733,7 @@ button.st-row:hover{background:var(--bg-4);}
       setEl.innerHTML = settingsHTML();
     }
     renderFoot();
+    nfHydrate();
     if (VIEW === 'shelf' && SHELF_MODE === 'shelf') requestAnimationFrame(() => $$('#shelf-view .spine-img').forEach(fitSpinePhoto));
   }
 
@@ -2672,7 +2768,7 @@ button.st-row:hover{background:var(--bg-4);}
       <div class="st-card">
         <div class="st-row">
           <span class="st-row-main"><span class="st-row-label">저장된 책</span><span class="st-row-sub">${storageSub}</span></span>
-          <span class="st-row-val" aria-label="저장된 책 ${n}권">${n}권</span>
+          <span class="st-row-val" aria-label="저장된 책 ${n}권">${nfHTML('set:count', n, '권')}</span>
         </div>
         <div class="st-sep"></div>
         <button type="button" class="st-row" id="set-export">
@@ -2696,7 +2792,7 @@ button.st-row:hover{background:var(--bg-4);}
         </div>
       </div>
     </section>
-    <div class="st-ver">BOOK LOG · v7.0</div>
+    <div class="st-ver">BOOK LOG · v7.1</div>
   </div>`;
   }
 
@@ -2877,7 +2973,7 @@ button.st-row:hover{background:var(--bg-4);}
       ? `<input class="page-range" id="d-page-range" type="range" min="0" max="${pages}" step="1" value="${cur}" aria-label="현재 쪽수 슬라이더">`
       : '';
     const maxAttr = pages > 0 ? ` max="${pages}"` : '';
-    const badgeHtml = pages > 0 ? `<span class="page-badge" id="d-page-badge">${pctTxt}</span>` : '';
+    const badgeHtml = pages > 0 ? `<span class="page-badge" id="d-page-badge">${nfHTML('drawer:pct:' + b.id, (pi.used && pi.pct != null) ? pi.pct : 0, '%')}</span>` : '';
     const totalHtml = pages > 0
       ? `<span class="page-total">/ ${pages}쪽</span>`
       : `<span class="page-total">/</span><input class="d-inline-input page-num" id="d-pages-total" type="number" inputmode="numeric" min="1" step="1" placeholder="총" aria-label="총 쪽수"><span class="page-total">쪽</span>`;
@@ -3054,6 +3150,7 @@ button.st-row:hover{background:var(--bg-4);}
     DRAWER_MORE = false;
     const dr = $('#drawer');
     $('#drawer-scroll').innerHTML = drawerHTML(b);
+    nfHydrate($('#drawer-scroll'));
     dr.classList.add('open');
     $('#overlay').classList.add('open');
     syncScrollLock();
@@ -3078,6 +3175,7 @@ button.st-row:hover{background:var(--bg-4);}
     const top = scrollEl.scrollTop;
     scrollEl.innerHTML = drawerHTML(b);
     scrollEl.scrollTop = top;
+    nfHydrate(scrollEl);
     growDrawerNotes();
   }
 
@@ -3170,7 +3268,7 @@ button.st-row:hover{background:var(--bg-4);}
           const b2 = findBook(OPEN_ID);
           if (b2 && el.isConnected) {
             const box = el.closest('.d-head-progress, .prop-page');
-            if (box) box.innerHTML = progressControlsHTML(b2);
+            if (box) { box.innerHTML = progressControlsHTML(b2); nfHydrate(box); }
           }
         });
       }
@@ -3178,7 +3276,7 @@ button.st-row:hover{background:var(--bg-4);}
     }
     if (el.id === 'd-page') {
       if (el.value === '') {
-        if (badge) badge.textContent = pages > 0 ? '0%' : '—';
+        setPageBadge(badge, pages > 0 ? 0 : null);
         if (range) range.value = '0';
         schedulePageSave(null);
         return;
@@ -3189,7 +3287,7 @@ button.st-row:hover{background:var(--bg-4);}
       if (String(v) !== el.value) el.value = String(v);
       if (range) range.value = String(v);
       const pct = pages > 0 ? Math.round(clamp(v / pages, 0, 1) * 100) : null;
-      if (badge) badge.textContent = pct != null ? pct + '%' : '—';
+      setPageBadge(badge, pct);
       schedulePageSave(v);
       return;
     }
@@ -3198,8 +3296,20 @@ button.st-row:hover{background:var(--bg-4);}
     v = Math.round(Math.max(0, pages > 0 ? Math.min(v, pages) : v));
     if (num) num.value = String(v);
     const pct = pages > 0 ? Math.round(clamp(v / pages, 0, 1) * 100) : null;
-    if (badge) badge.textContent = pct != null ? pct + '%' : '—';
+    setPageBadge(badge, pct);
     schedulePageSave(v);
+  }
+
+  // drawer % badge — rolls with the same odometer digits as the shelf counters
+  function setPageBadge(badge, pct) {
+    if (!badge) return;
+    if (pct == null) { badge.textContent = '—'; return; }
+    const key = 'drawer:pct:' + OPEN_ID;
+    const had = NF_PREV.has(key);
+    const prev = had ? NF_PREV.get(key) : pct;
+    NF_PREV.set(key, pct);
+    if (had && prev !== pct && !NF_REDUCED()) nfRoll(badge, prev, pct, '%');
+    else badge.textContent = pct + '%';
   }
 
   function schedulePageSave(v) {
@@ -3394,23 +3504,27 @@ button.st-row:hover{background:var(--bg-4);}
     reader.readAsDataURL(file);
   }
 
-  // ------------------------------------------------------------------ long-press drag reorder (shelf)
+  // ------------------------------------------------------------------ long-press drag reorder (shelf · dnd-kit-style)
+  // pure pointer events (no external CDN, so nothing to fail) + a precise blue drop line; tuned for iOS Safari touch.
   const DRAG = {
     timer: null, pending: false, active: false, el: null, ghost: null, section: null, sectionKey: null,
     pointerId: null, startX: 0, startY: 0, offX: 0, offY: 0, curX: 0, curY: 0,
-    origOrder: [], suppressClickUntil: 0, raf: 0,
+    origOrder: [], suppressClickUntil: 0, raf: 0, line: null, row: null,
   };
   const LONG_PRESS_MS = 300;
   const MOVE_CANCEL_PX = 8;
+  const CAN_INDEP_TRANSFORM = (() => { try { return !!(window.CSS && CSS.supports && CSS.supports('scale', '1.06')); } catch (e) { return false; } })();
 
   function dragCleanup() {
     clearTimeout(DRAG.timer); DRAG.timer = null;
     if (DRAG.raf) { cancelAnimationFrame(DRAG.raf); DRAG.raf = 0; }
     if (DRAG.ghost && DRAG.ghost.parentNode) DRAG.ghost.parentNode.removeChild(DRAG.ghost);
-    if (DRAG.el) DRAG.el.classList.remove('drag-origin');
-    document.body.classList.remove('dragging');
+    if (DRAG.line && DRAG.line.parentNode) DRAG.line.parentNode.removeChild(DRAG.line);
+    if (DRAG.el) DRAG.el.classList.remove('drag-origin', 'drag-arm');
+    document.body.classList.remove('dragging', 'drag-armed');
     DRAG.pending = false; DRAG.active = false;
     DRAG.el = null; DRAG.ghost = null; DRAG.section = null; DRAG.sectionKey = null; DRAG.pointerId = null;
+    DRAG.line = null; DRAG.row = null;
   }
 
   function moveGhost() {
@@ -3418,8 +3532,9 @@ button.st-row:hover{background:var(--bg-4);}
     DRAG.ghost.style.left = (DRAG.curX - DRAG.offX) + 'px';
     DRAG.ghost.style.top = (DRAG.curY - DRAG.offY) + 'px';
     const dx = DRAG.curX - DRAG.startX;
-    const rot = clamp(dx / 70, -2.4, 2.4);
-    DRAG.ghost.style.transform = `scale(1.06) rotate(${rot.toFixed(2)}deg)`;
+    const rot = clamp(dx / 70, -2.4, 2.4).toFixed(2) + 'deg';
+    if (CAN_INDEP_TRANSFORM) DRAG.ghost.style.rotate = rot;
+    else DRAG.ghost.style.transform = `scale(1.08) rotate(${rot})`;
   }
 
   function startDrag() {
@@ -3444,11 +3559,14 @@ button.st-row:hover{background:var(--bg-4);}
     g.style.top = r.top + 'px';
     document.body.appendChild(g);
     DRAG.ghost = g;
+    // smooth lift (scale + deeper shadow) on the next frame so the transition is seen
+    requestAnimationFrame(() => { if (DRAG.ghost === g) g.classList.add('lift'); });
 
     el.classList.add('drag-origin');
     document.body.classList.add('dragging');
     try { navigator.vibrate?.(15); } catch (e) {}
     moveGhost();
+    updateDragTarget();
     DRAG.raf = requestAnimationFrame(dragLoop);
   }
 
@@ -3466,29 +3584,52 @@ button.st-row:hover{background:var(--bg-4);}
     DRAG.raf = requestAnimationFrame(dragLoop);
   }
 
+  // drop position: the nearest row (by pointer y), then the slot inside that row (pointer x vs. each
+  // spine's midpoint). The in-flow origin element is moved to that slot and the blue drop line is
+  // pinned exactly onto it, so the line marks where the spine will land.
   function updateDragTarget() {
     const section = DRAG.section, src = DRAG.el;
-    if (!section || !src) return;
-    const books = $$('.book', section).filter(x => x !== src);
-    if (!books.length) return;
+    if (!section || !src || !document.body.contains(src)) return;
     const x = DRAG.curX, y = DRAG.curY;
-    let best = null, bestScore = Infinity;
+    const rows = $$('.shelf-row', section);
+    if (!rows.length) return;
+    let bestRow = null, bestDy = Infinity;
+    for (const row of rows) {
+      const r = row.getBoundingClientRect();
+      const dy = y < r.top ? r.top - y : (y > r.bottom ? y - r.bottom : 0);
+      const score = dy - (row === DRAG.row ? 1 : 0); // stay on the current row while the finger is on it
+      if (score < bestDy) { bestDy = score; bestRow = row; }
+    }
+    const booksRow = bestRow && bestRow.querySelector('.books-row');
+    if (!booksRow) return;
+    DRAG.row = bestRow;
+
+    const books = $$('.book', booksRow).filter(b => b !== src);
+    let before = null;
     for (const b of books) {
       const r = b.getBoundingClientRect();
-      const dy = y < r.top ? r.top - y : (y > r.bottom ? y - r.bottom : 0);
-      const dx = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
-      const score = dy * 8 + dx;
-      if (score < bestScore) { bestScore = score; best = b; }
+      if (x < r.left + r.width / 2) { before = b; break; }
     }
-    if (!best || !best.parentNode) return;
-    const r = best.getBoundingClientRect();
-    const after = x > r.left + r.width / 2;
-    const parent = best.parentNode;
-    if (after) {
-      if (!(src.parentNode === parent && src.previousElementSibling === best)) parent.insertBefore(src, best.nextSibling);
-    } else {
-      if (!(src.parentNode === parent && src.nextElementSibling === best)) parent.insertBefore(src, best);
+    if (before) {
+      if (!(src.parentNode === booksRow && src.nextElementSibling === before)) booksRow.insertBefore(src, before);
+    } else if (!(src.parentNode === booksRow && !src.nextElementSibling)) {
+      booksRow.appendChild(src);
     }
+
+    let line = DRAG.line;
+    if (!line) {
+      line = document.createElement('span');
+      line.className = 'drop-indicator';
+      line.setAttribute('aria-hidden', 'true');
+      DRAG.line = line;
+    }
+    if (line.parentNode !== booksRow) booksRow.appendChild(line);
+    const gap = window.innerWidth >= 820 ? 3 : 2;
+    const rowW = booksRow.clientWidth;
+    const lx = clamp(src.offsetLeft - gap / 2 - 1.5, -1.5, Math.max(0, rowW - 1.5));
+    line.style.left = lx + 'px';
+    line.style.height = Math.max(24, booksRow.clientHeight + 10) + 'px';
+    line.classList.add('show');
   }
 
   function onBookPointerDown(ev) {
@@ -3504,17 +3645,27 @@ button.st-row:hover{background:var(--bg-4);}
     DRAG.el = el;
     DRAG.startX = ev.clientX; DRAG.startY = ev.clientY;
     DRAG.curX = ev.clientX; DRAG.curY = ev.clientY;
+    // keep the pointer stream even when the finger slides off the spine
     try { el.setPointerCapture?.(ev.pointerId); } catch (e) {}
+    // touch-action: none on the armed spine/body — iOS Safari must not take the gesture for a scroll
+    el.classList.add('drag-arm');
+    document.body.classList.add('drag-armed');
     clearTimeout(DRAG.timer);
     DRAG.timer = setTimeout(() => { if (DRAG.pending) startDrag(); }, LONG_PRESS_MS);
+  }
+
+  function disarmPress() {
+    clearTimeout(DRAG.timer); DRAG.timer = null;
+    if (DRAG.el) DRAG.el.classList.remove('drag-arm');
+    document.body.classList.remove('drag-armed');
+    DRAG.pending = false; DRAG.el = null; DRAG.pointerId = null;
   }
 
   function onPointerMoveGlobal(ev) {
     if (DRAG.pending && !DRAG.active && ev.pointerId === DRAG.pointerId) {
       if (Math.hypot(ev.clientX - DRAG.startX, ev.clientY - DRAG.startY) > MOVE_CANCEL_PX) {
         // the finger is scrolling, not pressing: let the tap/scroll happen
-        clearTimeout(DRAG.timer); DRAG.timer = null;
-        DRAG.pending = false; DRAG.el = null; DRAG.pointerId = null;
+        disarmPress();
       }
       return;
     }
@@ -3528,10 +3679,7 @@ button.st-row:hover{background:var(--bg-4);}
   function onPointerUpGlobal(ev) {
     if (ev.pointerId !== DRAG.pointerId) return;
     if (DRAG.active) { endDrag(true); return; }
-    if (DRAG.pending) {
-      clearTimeout(DRAG.timer); DRAG.timer = null;
-      DRAG.pending = false; DRAG.el = null; DRAG.pointerId = null;
-    }
+    if (DRAG.pending) disarmPress();
   }
 
   function onPointerCancelGlobal(ev) {
