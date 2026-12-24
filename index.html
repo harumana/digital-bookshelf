@@ -1286,7 +1286,7 @@ button.st-row:hover{background:var(--bg-4);}
 
   // ------------------------------------------------------------------ helpers
   const STATUS = ['완독', '읽는 중', '읽고 싶음'];
-  const STATUS_LABEL = { '완독': '완독', '읽는 중': '읽는 중', '읽고 싶음': '위시' };
+  const STATUS_LABEL = { '완독': '완독', '읽는 중': '읽는 중', '읽고 싶음': '읽고 싶은 책' };
   // stored value stays '읽고 싶음' (app.py / seeds / Notion); older 'wish' / '위시' / 'done' / 'reading' are accepted too
   function normStatus(s) {
     const v = String(s == null ? '' : s).trim();
@@ -1295,12 +1295,12 @@ button.st-row:hover{background:var(--bg-4);}
     if (v === '위시' || v === 'wish' || v === '읽고 싶음' || v === 'want') return '읽고 싶음';
     return '읽고 싶음';
   }
-  function statusLabel(s) { return STATUS_LABEL[normStatus(s)] || '위시'; }
+  function statusLabel(s) { return STATUS_LABEL[normStatus(s)] || '읽고 싶은 책'; }
   const statusCls = (s) => { const v = normStatus(s); return v === '완독' ? 'done' : (v === '읽는 중' ? 'read' : 'wish'); };
   // a book can carry several flags at once (완독 + 다시 읽는 중 + 읽고 싶음) on ONE entry.
   // b.flags is the source of truth; legacy books without it derive their flags from b.status.
   const FLAG_KEY = { '완독': 'done', '읽는 중': 'reading', '읽고 싶음': 'wish' };
-  const FLAG_LABEL = { done: '완독', reading: '읽는 중', wish: '위시' };
+  const FLAG_LABEL = { done: '완독', reading: '읽는 중', wish: '읽고 싶은 책' };
   function bookFlags(b) {
     const f = b && b.flags;
     if (f && typeof f === 'object' && !Array.isArray(f)) {
@@ -1548,7 +1548,7 @@ button.st-row:hover{background:var(--bg-4);}
     html += row('연도', 'year', yearItems.join(''));
 
     const statusItems = [chip('status', '', '전체', !FILTER.status)]
-      .concat(STATUS.map(s => chip('status', s, s === '읽고 싶음' ? '위시' : s, FILTER.status === s)));
+      .concat(STATUS.map(s => chip('status', s, s === '읽고 싶음' ? '읽고 싶은 책' : s, FILTER.status === s)));
     html += row('상태', 'status', statusItems.join(''));
 
     const genreItems = [chip('genre', '', '전체', !FILTER.genre)]
@@ -2434,7 +2434,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.9.4</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.9.5</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -3540,7 +3540,7 @@ button.st-row:hover{background:var(--bg-4);}
               <div class="pick-status" id="p-status-seg" role="group" aria-label="상태">
                 <button type="button" class="pst done" data-status="완독" aria-pressed="false">완독</button>
                 <button type="button" class="pst read" data-status="읽는 중" aria-pressed="false">읽는 중</button>
-                <button type="button" class="pst wish" data-status="읽고 싶음" aria-pressed="false">위시</button>
+                <button type="button" class="pst wish" data-status="읽고 싶음" aria-pressed="false">읽고 싶은 책</button>
               </div></div>
             <div id="p-start-wrap" hidden><label for="p-start">시작일</label>
               <input class="field-input" id="p-start" type="date" value="${esc(exStart)}" disabled></div>
