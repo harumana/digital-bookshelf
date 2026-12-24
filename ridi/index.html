@@ -352,7 +352,7 @@ main > #settings-view{padding:0 16px calc(24px + env(safe-area-inset-bottom));}
   margin-top:10px; background:var(--paper); border:1px solid var(--paper-line); border-radius:16px;
   padding:12px 8px 8px; box-shadow:0 1px 2px rgba(var(--paper-shadow),.04);
 }
-.cal-sheet-head{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 4px 8px;}
+.cal-sheet-head{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:12px 4px 14px;}
 .cal-month-nav{display:inline-flex; align-items:center; gap:0; min-width:0;}
 .cal-title-btn{display:inline-flex; align-items:baseline; gap:5px; padding:3px 6px; border-radius:7px; min-width:0; color:var(--ink);}
 .cal-title-btn:active{background:var(--bg-3);}
@@ -1750,8 +1750,12 @@ button.st-row:hover{background:var(--bg-4);}
       return `<div class="cal-top"><span class="cal-summary" id="cal-summary">연간 <b>${yr.total}권</b></span></div>
         <div class="cal-sheet">
           <div class="cal-sheet-head">
-            <button type="button" class="cal-title-btn" id="cal-title" aria-label="연도 선택"><b>${CAL.y}년</b>${CHEV_DOWN_SM}</button>
-            <div class="cal-head-right">${todayBtn}<button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 해">‹</button><button type="button" class="cal-arrow" id="cal-next" aria-label="다음 해">›</button></div>
+            <div class="cal-month-nav">
+              <button type="button" class="cal-arrow" id="cal-prev" aria-label="이전 해">‹</button>
+              <button type="button" class="cal-title-btn" id="cal-title" aria-label="연도 선택"><b>${CAL.y}년</b></button>
+              <button type="button" class="cal-arrow" id="cal-next" aria-label="다음 해">›</button>
+            </div>
+            <div class="cal-head-right">${todayBtn}</div>
           </div>
           ${yr.html}
         </div>`;
