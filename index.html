@@ -518,6 +518,7 @@ body.dragging .book{cursor:grabbing;}
 /* ---------------------------------------------------------------- list view */
 .list{display:flex; flex-direction:column; margin-top:4px;}
 .list-tabs{display:flex; align-items:center; gap:18px; margin-top:6px; padding:2px 2px 0;}
+.list-tabs-count{margin-left:auto; font-size:12px; font-weight:600; color:#A1A1AA; white-space:nowrap; font-variant-numeric:tabular-nums;}
 .list-tab{
   position:relative; height:32px; padding:0 1px; display:inline-flex; align-items:center;
   font-size:13.5px; font-weight:500; letter-spacing:-.005em; color:#A1A1AA; white-space:nowrap;
@@ -2110,8 +2111,9 @@ button.st-row:hover{background:var(--bg-4);}
 
   // 목록 toggle mode: flat underline filter tabs (전체 · 완독 · 읽는 중) + minimal rows (cover 38×54, icon-only status)
   const LIST_TABS = [['', '전체'], ['완독', '다 읽은 책'], ['읽는 중', '읽는 중']];
-  function listTabsHTML() {
-    return `<div class="list-tabs" role="tablist" aria-label="상태별 보기">${LIST_TABS.map(([v, label]) => `<button type="button" class="list-tab${LIST_TAB === v ? ' on' : ''}" role="tab" aria-selected="${LIST_TAB === v}" data-list-tab="${v}">${label}</button>`).join('')}</div>`;
+  function listTabsHTML(count) {
+    const cntHtml = (count != null) ? `<span class="list-tabs-count">${count}권</span>` : '';
+    return `<div class="list-tabs" role="tablist" aria-label="상태별 보기">${LIST_TABS.map(([v, label]) => `<button type="button" class="list-tab${LIST_TAB === v ? ' on' : ''}" role="tab" aria-selected="${LIST_TAB === v}" data-list-tab="${v}">${label}</button>`).join('')}${cntHtml}</div>`;
   }
 
   function listIndicatorHTML(b, force) {
@@ -2471,10 +2473,10 @@ button.st-row:hover{background:var(--bg-4);}
         const rowsHtml = shelfListShown.length
           ? `<div class="list">${shelfListShown.map(b => listRowHTML(b)).join('')}</div>`
           : `<div class="empty"><div class="big">📚</div><p>조건에 맞는 책이 없어요</p><button type="button" class="btn-soft" id="empty-reset">필터 초기화</button></div>`;
-        shelfEl.innerHTML = listTabsHTML() + rowsHtml;
+        shelfEl.innerHTML = listTabsHTML(shelfListShown.length) + rowsHtml;
       } else {
         const bodyHtml = shelfListShown.length ? shelfHTML(shelfListShown) : (filtering ? emptyHTML() : shelfEmptyHTML());
-        shelfEl.innerHTML = listTabsHTML() + bodyHtml;
+        shelfEl.innerHTML = listTabsHTML(shelfListShown.length) + bodyHtml;
       }
     } else if (VIEW === 'wish') {
       shelfEl.hidden = true; wishEl.hidden = false; calEl.hidden = true; memoEl.hidden = true; setEl.hidden = true;
@@ -2545,7 +2547,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.3</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.4</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
