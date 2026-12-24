@@ -193,7 +193,7 @@ input, select, textarea{font:inherit; color:inherit;}
 }
 /* favourite toggle — pure monochrome star button in the tool row (#A1A1AA off / #E8C547 on) */
 .fav-btn{color:#A1A1AA;}
-.fav-btn svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8;}
+.fav-btn svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8;}
 .fav-btn:hover{color:#A1A1AA;}
 .fav-btn.on{color:#E8C547;}
 .fav-btn.on svg{fill:#E8C547; stroke:#E8C547;}
@@ -728,10 +728,11 @@ body.dragging .book{cursor:grabbing;}
 .d-chip[disabled]{opacity:.4; cursor:default;}
 .prop-page{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:center; min-width:0; flex-wrap:nowrap;}
 .page-badge{display:inline-flex; align-items:center; justify-content:center; min-width:40px; height:24px; padding:0 7px; border-radius:999px; background:var(--btn-bg); color:var(--btn-ink); font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em;}
-.page-range{appearance:none; -webkit-appearance:none; width:100%; min-width:0; height:3px; border-radius:2px; background:#F0F0EE; outline:0; padding:0; margin:0;}
-.page-range::-webkit-slider-thumb{appearance:none; -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--ink); border:2px solid var(--bg); box-shadow:0 1px 3px rgba(0,0,0,.25); cursor:pointer;}
-.page-range::-moz-range-thumb{width:14px; height:14px; border-radius:50%; background:var(--ink); border:2px solid var(--bg); box-shadow:0 1px 3px rgba(0,0,0,.25); cursor:pointer;}
-@media (prefers-color-scheme: dark){ .page-range{background:#2E2E34;} }
+.page-range{appearance:none; -webkit-appearance:none; box-sizing:content-box; width:100%; min-width:0; height:6px; padding:12px 0; background:var(--line-2); background-clip:content-box; border-radius:999px; outline:0; margin:0; touch-action:pan-x; cursor:pointer;}
+.page-range::-webkit-slider-thumb{appearance:none; -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--ink); border:2px solid var(--bg); box-shadow:0 2px 6px rgba(0,0,0,.28); cursor:grab;}
+.page-range::-webkit-slider-thumb:active{cursor:grabbing;}
+.page-range::-moz-range-thumb{width:22px; height:22px; border-radius:50%; background:var(--ink); border:2px solid var(--bg); box-shadow:0 2px 6px rgba(0,0,0,.28); cursor:grab;}
+.page-range::-moz-range-track{height:6px; border-radius:999px; background:var(--line-2);}
 .page-num-wrap{display:inline-flex; align-items:baseline; gap:3px; flex:none;}
 .d-inline-input.page-num{flex:none; width:46px; margin:0; padding:0 4px; height:28px; background:var(--bg-3); border-radius:7px; text-align:right; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums;}
 .d-inline-input.page-num:hover{background:var(--bg-3);}
@@ -890,9 +891,12 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator{opacity:.55; c
   .modal-card{border-radius:18px; max-height:86dvh; transform:translateY(24px) scale(.98); opacity:0; transition:transform .25s, opacity .25s;}
   .modal.open .modal-card{transform:none; opacity:1;}
 }
-.modal-head{flex:none; display:flex; align-items:center; justify-content:space-between; padding:16px 20px 10px;}
-.modal-head h3{margin:0; font-size:18px; font-weight:800; letter-spacing:-.02em;}
-.x-btn{width:36px; height:36px; border-radius:8px; background:var(--bg-3); font-size:15px; color:var(--ink-2); display:flex; align-items:center; justify-content:center;}
+.modal-head{flex:none; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; padding:14px 20px 10px;}
+.modal-head h3{grid-column:2; margin:0; font-size:16px; font-weight:800; letter-spacing:-.02em; text-align:center;}
+.mh-back{grid-column:1; justify-self:start; display:inline-flex; align-items:center; gap:1px; height:30px; padding:0 8px 0 2px; margin-left:-4px; border-radius:8px; font-size:13px; font-weight:500; color:var(--ink-2); white-space:nowrap;}
+.mh-back:hover{color:var(--ink);}
+.mh-back .chev{font-size:18px; line-height:1; transform:translateY(-1px);}
+.x-btn{grid-column:3; justify-self:end; width:30px; height:30px; border-radius:8px; background:var(--bg-3); font-size:14px; color:var(--ink-2); display:flex; align-items:center; justify-content:center;}
 .x-btn:hover{background:var(--field-hover); color:var(--ink);}
 .modal-body{overflow-y:auto; overflow-x:hidden; padding:4px 20px 22px; overscroll-behavior:contain;}
 
@@ -940,41 +944,52 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator{opacity:.55; c
 }
 .cand-swatch{flex:none; width:8px; height:44px; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);}
 
-.pick{margin-top:16px; padding:14px; border-radius:14px; background:var(--bg-3); border:0; display:flex; gap:16px;}
-.pick-stage{flex:none; width:88px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;}
-.pick-stage .books-row{padding-top:20px; justify-content:center; width:100%; gap:2px;}
-.pick-stage .books-row::after{display:none;}
-.pick-stage .ledge{width:100%; height:7px; margin:0; border-radius:0 0 4px 4px;}
-.pick-info{flex:1; min-width:0;}
-.pick-info .cand-title{white-space:normal; font-size:15.5px;}
-.pick-fields{display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; margin-top:8px;}
-.pick-fields .full{grid-column:1/-1;}
-.pick-fields label{display:block; font-size:11px; color:var(--ink-3); margin-bottom:3px;}
-.pick-label-row{display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px;}
-.pick-label-row label{margin-bottom:0;}
-.pick-clear-btn{height:18px; padding:0 6px; border-radius:4px; background:var(--bg-3); color:var(--ink-2); font-size:10px; font-weight:600; letter-spacing:-.01em;}
-.pick-clear-btn:hover{color:var(--ink);}
-.pick-fields .field-input, .pick-fields .field-area{padding:6px 9px; font-size:12.5px; border-radius:7px; background:var(--bg-2); border:0;}
-.pick-fields .field-input:focus, .pick-fields .field-area:focus{box-shadow:inset 0 0 0 1px var(--ink);}
-.pick-fields input[type="date"].field-input{height:32px; min-height:32px; padding:0 8px; font-size:12.5px; line-height:1.2;}
-.pick-status{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px;}
+/* add-preview — compact horizontal card (v7.0) */
+.pick{display:flex; flex-direction:column; gap:16px; margin-top:10px;}
+.pk-book{display:flex; gap:14px; align-items:center; padding:12px; border-radius:14px; background:var(--bg-3); border:1px solid var(--line-2);}
+.pk-cover{flex:none; width:58px; height:84px; border-radius:6px; overflow:hidden; position:relative; background:linear-gradient(150deg, color-mix(in srgb, var(--spine,#8F6E65) 82%, #FFFFFF), color-mix(in srgb, var(--spine,#8F6E65) 78%, #000000)); box-shadow:0 6px 16px rgba(0,0,0,.30);}
+.pk-cover img{width:100%; height:100%; object-fit:cover; display:block; position:relative; z-index:1;}
+.pk-info{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
+.pk-title{font-size:16px; font-weight:700; color:var(--ink); line-height:1.28; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+.pk-by{font-size:12.5px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pk-by b{font-weight:600; color:var(--ink-2);}
+.pk-meta{font-size:11.5px; color:var(--ink-3); margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pk-field{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.pk-lrow{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:18px;}
+.pk-label{font-size:12px; font-weight:500; color:var(--ink-2); line-height:1.3;}
+.pk-hint{font-size:11.5px; font-weight:400; color:var(--ink-3); line-height:1.3;}
+button.pk-hint{height:18px; padding:0 2px; border-radius:4px;}
+button.pk-hint:hover{color:var(--ink);}
+.pick-status{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;}
 .pst{
-  display:inline-flex; align-items:center; justify-content:center; gap:5px; height:24px; padding:0 10px;
-  border-radius:999px; border:0; background:var(--bg-2); color:var(--ink-2);
-  font-size:11.5px; font-weight:700; letter-spacing:-.01em; white-space:nowrap;
-  transition:background-color .15s, color .15s, transform .1s;
+  display:inline-flex; align-items:center; justify-content:center; height:36px; padding:0 6px;
+  border-radius:10px; border:1px solid var(--line-2); background:var(--bg-3); color:var(--ink-2);
+  font-size:12.5px; font-weight:600; letter-spacing:-.01em; white-space:nowrap;
+  transition:background-color .15s, color .15s, border-color .15s, transform .1s;
 }
-.pst .stamp{width:16px; height:16px; flex:0 0 16px; font-size:9.5px; border-radius:5px;}
-.pst .stamp svg{width:10px; height:10px;}
-.pst.on{background:var(--btn-bg); color:var(--btn-ink);}
-.pst.on .stamp{background:color-mix(in srgb, var(--btn-ink) 18%, transparent); color:var(--btn-ink);}
+.pst.on{background:var(--btn-bg); color:var(--btn-ink); border-color:var(--btn-bg);}
 .pst:active{transform:scale(.97);}
-.pick-hint{font-size:10.5px; font-weight:500; color:var(--ink-3); margin-left:4px; letter-spacing:0;}
-.pick-actions{display:flex; gap:6px; margin-top:10px; align-items:center;}
-.pick-actions .btn-primary, .pick-actions .btn-plain{height:34px; padding:0 14px; border-radius:8px; font-size:12.5px;}
-@media (max-width:430px){
-  .pick{flex-direction:column; align-items:center; gap:12px;}
-  .pick-info{width:100%;}
+.pk-stars{display:inline-flex; align-items:center; gap:2px; margin-left:-7px; align-self:flex-start;}
+.pstar{width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; color:var(--line-3); transition:transform .12s, color .12s;}
+.pstar svg{width:24px; height:24px; display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+.pstar.on{color:#E8C547;}
+.pstar.on svg{fill:#E8C547; stroke:#E8C547;}
+.pstar:active{transform:scale(1.12);}
+.pk-input.field-input{height:42px; min-height:42px; padding:0 12px; font-size:14px; border-radius:10px; background:var(--field); border:1px solid var(--field-border);}
+.pk-input.field-input:focus{border-color:var(--ink); box-shadow:0 0 0 3px var(--focus);}
+input[type="date"].pk-input.field-input{height:42px; min-height:42px; padding:0 10px 0 12px; font-size:14px; line-height:1.2; border-radius:10px;}
+.pk-input::placeholder{color:var(--ink-3); opacity:.8;}
+.pk-cta{width:100%; height:46px; margin-top:2px; border-radius:12px; background:var(--btn-bg); color:var(--btn-ink); font-size:14.5px; font-weight:700; letter-spacing:-.01em; transition:opacity .15s, transform .1s;}
+.pk-cta:hover{opacity:.9;}
+.pk-cta:active{transform:scale(.99);}
+.pk-cta[disabled]{opacity:.55; cursor:default;}
+@media (prefers-color-scheme: dark){
+  #add-modal .modal-card{background:#1C1C1F; border-color:rgba(255,255,255,.10);}
+  .pk-book{background:rgba(255,255,255,.035); border-color:rgba(255,255,255,.07);}
+  .pst{background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.10); color:#A1A1AA;}
+  .pst.on{background:#F4F4F5; color:#141416; border-color:#F4F4F5;}
+  .pk-input.field-input{background:#141416; border-color:rgba(255,255,255,.10);}
+  .pk-hint, .pk-meta{color:#71717A;}
 }
 .manual-toggle{margin:14px 0 0; font-size:13px; color:var(--ink-2); text-decoration:underline; text-underline-offset:3px;}
 .manual-form{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
@@ -1354,6 +1369,7 @@ button.st-row:hover{background:var(--bg-4);}
 <div class="modal" id="add-modal" role="dialog" aria-modal="true" aria-label="책 추가">
   <div class="modal-card">
     <div class="modal-head">
+      <button type="button" class="mh-back" id="pick-back" hidden><span class="chev" aria-hidden="true">‹</span> 검색</button>
       <h3>책 추가</h3>
       <button type="button" class="x-btn" id="add-close" aria-label="닫기">✕</button>
     </div>
@@ -2676,7 +2692,7 @@ button.st-row:hover{background:var(--bg-4);}
         </div>
       </div>
     </section>
-    <div class="st-ver">BOOK LOG · v6.9</div>
+    <div class="st-ver">BOOK LOG · v7.0</div>
   </div>`;
   }
 
@@ -3682,7 +3698,8 @@ button.st-row:hover{background:var(--bg-4);}
   // ------------------------------------------------------------------ add modal
   let CANDIDATES = [];
   let PICKED = null;
-  let PICK_FLAGS = { done: false, reading: false, wish: true };
+  let PICK_FLAGS = { done: false, reading: false, wish: false };
+  let PICK_RATING = null;
   let SEARCH_CTRL = null;
   let SEARCH_SEQ = 0;
 
@@ -3706,7 +3723,8 @@ button.st-row:hover{background:var(--bg-4);}
     $('#add-modal').classList.remove('open');
     if (!$('#drawer').classList.contains('open')) $('#overlay').classList.remove('open');
     syncScrollLock();
-    CANDIDATES = []; PICKED = null;
+    CANDIDATES = []; PICKED = null; PICK_RATING = null;
+    const bb = $('#pick-back'); if (bb) bb.hidden = true;
   }
 
   function manualFormHTML(hidden) {
@@ -3727,17 +3745,23 @@ button.st-row:hover{background:var(--bg-4);}
       ? '제목이나 예스24 링크를 붙여넣으면 표지·저자·출판사·쪽수·책 크기(mm)를 실시간으로 찾아드려요.'
       : '제목이나 예스24 링크를 붙여넣으면 표지·책등·쪽수·책 크기(mm)를 찾아드려요. 꽂은 책은 이 브라우저에만 저장돼요.';
     body.innerHTML = `
-      <div class="search-row">
-        <label class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <input id="add-q" type="search" placeholder="제목 · 작가 · 예스24 링크 붙여넣기" autocomplete="off" enterkeyhint="search">
-        </label>
-        <button type="button" class="search-btn" id="add-search">검색</button>
+      <div id="add-search-view">
+        <div class="search-row">
+          <label class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+            <input id="add-q" type="search" placeholder="제목 · 작가 · 예스24 링크 붙여넣기" autocomplete="off" enterkeyhint="search">
+          </label>
+          <button type="button" class="search-btn" id="add-search">검색</button>
+        </div>
+        <p class="search-note">${note}</p>
+        <div id="add-results"></div>
+        ${manualFormHTML(true)}
+        <button type="button" class="manual-toggle" id="manual-toggle">찾는 책이 없나요? 직접 입력으로 추가</button>
       </div>
-      <p class="search-note">${note}</p>
-      <div id="add-results"></div>
-      ${manualFormHTML(true)}
-      <button type="button" class="manual-toggle" id="manual-toggle">찾는 책이 없나요? 직접 입력으로 추가</button>`;
+      <div id="pick-slot"></div>`;
+    const bb = $('#pick-back'); if (bb) bb.hidden = true;
+    PICKED = null; PICK_RATING = null;
+    PICK_FLAGS = { done: false, reading: false, wish: false };
 
     const input = $('#add-q');
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
@@ -3807,8 +3831,7 @@ button.st-row:hover{background:var(--bg-4);}
         out.innerHTML = `<p class="search-status">검색 결과가 없어요. 제목을 조금 바꿔 보거나 직접 입력으로 추가해 보세요.</p>`;
       } else {
         out.innerHTML = `<p class="search-status" id="search-status">${CANDIDATES.length}권을 찾았어요 · 꽂을 책을 눌러 주세요</p>
-          <div class="cands" id="cands">${CANDIDATES.map((c, i) => candHTML(c, i)).join('')}</div>
-          <div id="pick-slot"></div>`;
+          <div class="cands" id="cands">${CANDIDATES.map((c, i) => candHTML(c, i)).join('')}</div>`;
       }
     }).catch(() => {
       if (seq !== SEARCH_SEQ) return;
@@ -3899,58 +3922,92 @@ button.st-row:hover{background:var(--bg-4);}
   // (single ＋ per search row opens the preview card — independent flag toggles live there)
 
 
+  function backToSearch() {
+    const sv = $('#add-search-view'); if (sv) sv.hidden = false;
+    const slot = $('#pick-slot'); if (slot) slot.innerHTML = '';
+    PICKED = null; PICK_RATING = null;
+    const bb = $('#pick-back'); if (bb) bb.hidden = true;
+    $$('.cand').forEach(el => el.classList.remove('on'));
+    const st = $('#search-status'); if (st) st.textContent = `${CANDIDATES.length}권을 찾았어요 · 꽂을 책을 눌러 주세요`;
+    $('#add-body').scrollTop = 0;
+  }
+
   function pickCandidate(i) {
     PICKED = CANDIDATES[i];
     if (!PICKED) return;
     hideManualForm();
     $$('.cand').forEach(el => el.classList.toggle('on', Number(el.dataset.idx) === i));
-    const candsEl = $('#cands'); if (candsEl) candsEl.hidden = true;
-    const stEl = $('#search-status'); if (stEl) stEl.textContent = '고른 책을 확인하고 꽂아 주세요';
-    const slot = $('#pick-slot');
-    const preview = { id: 'preview', title: PICKED.title, author: PICKED.author, status: '읽고 싶음', spineColor: PICKED.spineColor, textColor: PICKED.textColor, heightMm: PICKED.heightMm, thicknessMm: PICKED.thicknessMm, coverUrl: PICKED.coverUrl, spineUrl: PICKED.spineUrl || '', displayMode: 'spine' };
-    const sp = spineInner(preview, 0.68);
+    const sv = $('#add-search-view'); if (sv) sv.hidden = true;
+    const bb = $('#pick-back'); if (bb) bb.hidden = false;
+    const slot = $('#pick-slot'); if (!slot) return;
     const today = ymdLocal(new Date());
     const existing = findExistingBook(PICKED);
     const isExisting = !!existing;
-    const fl0 = existing ? bookFlags(existing) : { done: false, reading: false, wish: true };
+    const fl0 = existing ? bookFlags(existing) : { done: false, reading: false, wish: false };
     PICK_FLAGS = { done: fl0.done, reading: fl0.reading, wish: fl0.wish };
+    PICK_RATING = existing ? ratingValueOf(existing) : null;
     const exStart = existing ? String(existing.startDate || '') : '';
     const exFinish = existing ? String(existing.finishedDate || '') : '';
     const exMemo = existing ? String(existing.memo || '') : '';
+    const coverColor = safeHex(PICKED.spineColor, '#8F6E65');
+    const coverImg = PICKED.coverUrl ? `<img src="${esc(imgURL(PICKED.coverUrl))}" alt="" loading="lazy" onerror="this.style.display='none'">` : '';
+    const ym = String(PICKED.pubDate || '').match(/(\d{4})/);
+    const pagesN = Number(PICKED.pages);
+    const metaParts = [];
+    if (ym) metaParts.push(ym[1]);
+    if (Number.isFinite(pagesN) && pagesN > 0) metaParts.push(Math.round(pagesN) + '쪽');
+    if (!metaParts.length) metaParts.push(`${Math.round(Number(PICKED.heightMm) || 210)}×${Math.round(Number(PICKED.thicknessMm) || 18)}mm`);
+    const starsHTML = [1,2,3,4,5].map(n => `<button type="button" class="pstar" data-rating="${n}" aria-label="별점 ${n}점" aria-pressed="false">${favStarSVG(24, false, '')}</button>`).join('');
     slot.innerHTML = `
       <div class="pick">
-        <div class="pick-stage">
-          <div class="books-row"><button type="button" class="book spine${sp.hasSpine ? ' has-img' : ''}" tabindex="-1" style="${sp.style}" aria-hidden="true">${sp.html}</button></div>
-          <div class="ledge"></div>
-        </div>
-        <div class="pick-info">
-          <span class="cand-title" style="display:block">${esc(PICKED.title)}</span>
-          <span class="cand-by" style="display:block">${esc(PICKED.author || '저자 미상')}${PICKED.publisher ? ' · ' + esc(PICKED.publisher) : ''}${isExisting ? ' · <b>책장에 있음</b>' : ''}</span>
-          <div class="pick-fields">
-            <div class="full"><label>상태 <span class="pick-hint">여러 개 선택할 수 있어요</span></label>
-              <div class="pick-status" id="p-status-seg" role="group" aria-label="상태">
-                <button type="button" class="pst done" data-status="완독" aria-pressed="false">다 읽은 책</button>
-                <button type="button" class="pst read" data-status="읽는 중" aria-pressed="false">읽는 중</button>
-                <button type="button" class="pst wish" data-status="읽고 싶음" aria-pressed="false">읽고 싶은 책</button>
-              </div></div>
-            <div id="p-start-wrap" hidden><label for="p-start">시작일</label>
-              <input class="field-input" id="p-start" type="date" value="${esc(exStart)}" disabled></div>
-            <div id="p-finish-wrap" hidden><div class="pick-label-row"><label for="p-finish">완독일</label><button type="button" class="pick-clear-btn" id="p-finish-clear" hidden title="완독일을 비워 미분류로 두기">지우기</button></div>
-              <input class="field-input" id="p-finish" type="date" value="${esc(exFinish || today)}" disabled></div>
-            <div class="full"><label for="p-memo">한 줄 메모 (선택)</label>
-              <input class="field-input" id="p-memo" placeholder="짧은 메모" value="${esc(exMemo)}"></div>
-          </div>
-          <div class="pick-actions">
-            <button type="button" class="btn-primary" id="pin-btn">${isExisting ? '변경 저장' : '이 책 꽂기'}</button>
-            <button type="button" class="btn-plain" id="pick-back">← 다른 후보 보기</button>
+        <div class="pk-book">
+          <div class="pk-cover" style="--spine:${esc(coverColor)}">${coverImg}</div>
+          <div class="pk-info">
+            <div class="pk-title">${esc(PICKED.title)}</div>
+            <div class="pk-by">${esc(PICKED.author || '저자 미상')}${PICKED.publisher ? ' · ' + esc(PICKED.publisher) : ''}${isExisting ? ' · <b>책장에 있음</b>' : ''}</div>
+            <div class="pk-meta">${esc(metaParts.join(' · '))}</div>
           </div>
         </div>
+        <div class="pk-field">
+          <div class="pk-lrow"><span class="pk-label">상태</span><span class="pk-hint">복수 선택 가능</span></div>
+          <div class="pick-status" id="p-status-seg" role="group" aria-label="상태">
+            <button type="button" class="pst done" data-status="완독" aria-pressed="false">다 읽은 책</button>
+            <button type="button" class="pst read" data-status="읽는 중" aria-pressed="false">읽는 중</button>
+            <button type="button" class="pst wish" data-status="읽고 싶음" aria-pressed="false">읽고 싶은 책</button>
+          </div>
+        </div>
+        <div class="pk-field">
+          <div class="pk-lrow"><span class="pk-label">별점</span><span class="pk-hint" id="p-rating-hint">선택</span></div>
+          <div class="pk-stars" id="p-rating" role="group" aria-label="별점">${starsHTML}</div>
+        </div>
+        <div class="pk-field" id="p-finish-wrap" hidden>
+          <div class="pk-lrow"><label class="pk-label" for="p-finish">완독일</label><button type="button" class="pk-hint" id="p-finish-clear" hidden title="완독일을 비워 미분류로 두기">지우기</button></div>
+          <input class="field-input pk-input" id="p-finish" type="date" value="${esc(exFinish || today)}" disabled>
+        </div>
+        <div class="pk-field" id="p-start-wrap" hidden>
+          <div class="pk-lrow"><label class="pk-label" for="p-start">시작일</label></div>
+          <input class="field-input pk-input" id="p-start" type="date" value="${esc(exStart)}" disabled>
+        </div>
+        <div class="pk-field">
+          <div class="pk-lrow"><label class="pk-label" for="p-memo">한 줄 메모</label><span class="pk-hint">선택</span></div>
+          <input class="field-input pk-input" id="p-memo" placeholder="짧게 남겨 두기" value="${esc(exMemo)}">
+        </div>
+        <button type="button" class="pk-cta" id="pin-btn">${isExisting ? '변경 저장' : '책장에 담기'}</button>
       </div>`;
     const pstart = $('#p-start'), pfinish = $('#p-finish'), swrap = $('#p-start-wrap'), fwrap = $('#p-finish-wrap');
     const pfinishClear = $('#p-finish-clear');
     let finishCleared = false;
     const syncFinishClear = () => {
       if (pfinishClear) pfinishClear.hidden = !(pfinish && !pfinish.disabled && pfinish.value);
+    };
+    const syncRating = () => {
+      $$('#p-rating .pstar').forEach(btn => {
+        const n = Number(btn.dataset.rating);
+        const on = PICK_RATING != null && n <= PICK_RATING;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', String(PICK_RATING === n));
+      });
+      const h = $('#p-rating-hint'); if (h) h.textContent = PICK_RATING ? PICK_RATING + '점' : '선택';
     };
     const syncFlags = () => {
       $$('#p-status-seg .pst').forEach(btn => {
@@ -3984,27 +4041,28 @@ button.st-row:hover{background:var(--bg-4);}
       if (!key) return;
       const next = { done: PICK_FLAGS.done, reading: PICK_FLAGS.reading, wish: PICK_FLAGS.wish };
       next[key] = !next[key];
-      if (!next.done && !next.reading && !next.wish) { toast('최소 하나는 표시해 둬요'); return; }
       PICK_FLAGS = next;
       syncFlags();
     });
-    syncFlags();
-    $('#pin-btn').addEventListener('click', pinPicked);
-    $('#pick-back').addEventListener('click', () => {
-      const c = $('#cands'); if (c) c.hidden = false;
-      $('#pick-slot').innerHTML = '';
-      $$('.cand').forEach(el => el.classList.remove('on'));
-      const st = $('#search-status'); if (st) st.textContent = `${CANDIDATES.length}권을 찾았어요 · 꽂을 책을 눌러 주세요`;
-      $('#add-body').scrollTop = 0;
+    $('#p-rating').addEventListener('click', (ev) => {
+      const b = ev.target.closest('.pstar');
+      if (!b) return;
+      const n = Number(b.dataset.rating);
+      if (!n) return;
+      PICK_RATING = (PICK_RATING === n) ? null : n;
+      syncRating();
     });
+    syncFlags();
+    syncRating();
+    $('#pin-btn').addEventListener('click', pinPicked);
     $('#add-body').scrollTop = 0;
-    requestAnimationFrame(() => $$('#pick-slot .spine-img').forEach(fitSpinePhoto));
   }
 
   function pinPicked() {
     if (!PICKED) return;
     const flags = { done: !!PICK_FLAGS.done, reading: !!PICK_FLAGS.reading, wish: !!PICK_FLAGS.wish };
-    if (!flags.done && !flags.reading && !flags.wish) { toast('최소 하나는 표시해 둬요'); return; }
+    if (!flags.done && !flags.reading && !flags.wish) { toast('상태를 선택해 주세요'); return; }
+    const rating = (PICK_RATING != null && PICK_RATING >= 1 && PICK_RATING <= 5) ? PICK_RATING : null;
     const status = primaryStatusOf(flags);
     const pstartEl = $('#p-start'), pfinishEl = $('#p-finish');
     const startVal = (pstartEl && !pstartEl.disabled) ? (pstartEl.value || '') : '';
@@ -4016,6 +4074,7 @@ button.st-row:hover{background:var(--bg-4);}
     if (existing) {
       // already on the shelf → save the toggled flags on that same entry (never a duplicate)
       const patch = flagsPatch(flags);
+      patch.rating = rating;
       if (flags.done) { patch.finishedDate = finishVal || null; patch.finishedYear = year || new Date().getFullYear(); }
       else { patch.finishedDate = null; patch.finishedYear = null; }
       if (flags.reading) patch.startDate = startVal || existing.startDate || ymdLocal(new Date());
@@ -4025,7 +4084,7 @@ button.st-row:hover{background:var(--bg-4);}
       toast('변경 저장했어요!');
       return;
     }
-    const btn = $('#pin-btn'); btn.disabled = true; btn.textContent = '꽂는 중…';
+    const btn = $('#pin-btn'); const pinLabel = btn.textContent; btn.disabled = true; btn.textContent = '담는 중…';
     const flObj = flagsPatch(flags).flags;
     if (MODE !== 'api') {
       const book = {
@@ -4038,14 +4097,14 @@ button.st-row:hover{background:var(--bg-4);}
         genre: picked.genre || '', spineColor: picked.spineColor || '', textColor: picked.textColor || '',
         source: picked.source || '', sourceUrl: picked.sourceUrl || '',
         seriesId: picked.seriesId || '', seriesName: picked.seriesName || '',
-        status, memo, flags: flObj,
+        status, memo, rating, flags: flObj,
         startDate: flags.reading ? (startVal || null) : null,
         finishedYear: flags.done ? (year || null) : null,
         finishedDate: flags.done ? (finishVal || null) : null,
         displayMode: 'spine'
       };
       const newId = addLocalBook(book);
-      if (!newId) { btn.disabled = false; btn.textContent = '이 책 꽂기'; return; }
+      if (!newId) { btn.disabled = false; btn.textContent = pinLabel; return; }
       closeAdd();
       toast(`『${shortVal(picked.title, 14)}』 꽂았어요`);
       setTimeout(() => {
@@ -4055,7 +4114,7 @@ button.st-row:hover{background:var(--bg-4);}
       return;
     }
     const body = Object.assign({}, PICKED, {
-      status, memo, flags: flObj,
+      status, memo, rating, flags: flObj,
       startDate: flags.reading ? (startVal || null) : null,
       finishedYear: flags.done ? (year || null) : null,
       finishedDate: flags.done ? (finishVal || null) : null
@@ -4066,14 +4125,14 @@ button.st-row:hover{background:var(--bg-4);}
         if (d.load && Array.isArray(d.load.books)) setBooks(d.load.books, true);
         const newId = d.book && d.book.id;
         closeAdd();
-        toast(`『${shortVal(PICKED.title, 14)}』 꽂았어요`);
+        toast(`『${shortVal(picked.title, 14)}』 꽂았어요`);
         if (newId) {
           setTimeout(() => {
             const el = document.querySelector(`.book[data-id="${newId}"]`) || document.querySelector(`.card[data-id="${newId}"]`);
             if (el) el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
           }, 120);
         }
-      }).catch(() => { btn.disabled = false; btn.textContent = '이 책 꽂기'; toast('꽂지 못했어요. 다시 시도해 주세요'); });
+      }).catch(() => { btn.disabled = false; btn.textContent = pinLabel; toast('꽂지 못했어요. 다시 시도해 주세요'); });
   }
 
   function staticSpineColor(title) {
@@ -4285,6 +4344,7 @@ button.st-row:hover{background:var(--bg-4);}
       wishQuickPick(Number(c.dataset.wq));
     });
     $('#add-close').addEventListener('click', closeAdd);
+    $('#pick-back').addEventListener('click', backToSearch);
 
     $('#overlay').addEventListener('click', () => { closeDrawer(); closeAdd(); });
 
