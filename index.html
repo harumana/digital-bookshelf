@@ -2137,7 +2137,7 @@ button.st-row:hover{background:var(--bg-4);}
         <span class="card-meta">
           ${listIndicatorHTML(b)}
           ${b.rating ? starsHTML(b.rating) : ''}
-          ${hasNotes ? `<span class="tag memo-tag" aria-label="독후감 있음" title="독후감 있음">📝 독후감</span>` : ''}
+          ${hasNotes ? `<span class="note-ico" aria-label="독후감 있음" title="독후감 있음" style="display:inline-flex;align-items:center;color:var(--ink-3)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>` : ''}
           ${extraTag || ''}
           ${b.pages ? `<span>${b.pages}쪽</span>` : ''}
         </span>
@@ -2179,7 +2179,7 @@ button.st-row:hover{background:var(--bg-4);}
       if (da !== db) return da < db ? 1 : -1;
       return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
     });
-    if (!withNotes.length) return `<div class="empty"><div class="big">📝</div><p>아직 남긴 메모가 없어요</p></div>`;
+    if (!withNotes.length) return `<div class="empty"><div class="big" style="color:var(--ink-3)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></div><p>아직 남긴 메모가 없어요</p></div>`;
     return `<div class="memo-head"><h2>남긴 메모</h2><span>${withNotes.length}권</span></div>\n      <div class="memo-list">${withNotes.map(memoCardHTML).join('')}</div>`;
   }
 
@@ -2509,7 +2509,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.0.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.0.2</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
