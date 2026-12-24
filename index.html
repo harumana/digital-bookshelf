@@ -97,7 +97,7 @@ input, select, textarea{font:inherit; color:inherit;}
 
 /* ---------------------------------------------------------------- header */
 .top{
-  position:relative; z-index:40;
+  position:sticky; top:0; z-index:40;
   background:var(--bg);
   border-bottom:1px solid var(--line);
 }
@@ -563,9 +563,9 @@ body.dragging .book{cursor:grabbing;}
 .lrow-fav:active{transform:scale(.86);}
 .lrow-fav svg{display:block;}
 .lrow-fav.on{color:#E8C547;}
-.lrow-start{flex:none; height:26px; padding:0 11px; border:0; border-radius:999px; background:var(--bg-3,#F4F4F5); color:var(--ink,#18181B); font-size:11.5px; font-weight:700; font-family:inherit; cursor:pointer; white-space:nowrap; transition:background .15s, transform .12s; -webkit-tap-highlight-color:transparent;}
-.lrow-start:active{background:var(--ink,#18181B); color:#FFFFFF; transform:scale(.95);}
-@media (prefers-color-scheme: dark){ .lrow-start{background:#27272A; color:#F4F4F5;} }
+.lrow-start{flex:none; height:24px; padding:0 8px; border:0; border-radius:6px; background:var(--bg-3,#F4F4F5); color:#52525B; font-size:11px; font-weight:600; letter-spacing:-.01em; line-height:24px; font-family:inherit; cursor:pointer; white-space:nowrap; transition:background .14s, color .14s; -webkit-tap-highlight-color:transparent;}
+.lrow-start:active{background:var(--ink,#18181B); color:#FFFFFF;}
+@media (prefers-color-scheme: dark){ .lrow-start{background:#27272A; color:#D4D4D8;} }
 .card{
   display:flex; gap:14px; align-items:center; text-align:left; width:100%;
   padding:12px 14px; background:var(--bg-2); border:1px solid var(--line); border-radius:12px;
@@ -2554,7 +2554,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.7</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.8</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
