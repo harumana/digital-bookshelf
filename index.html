@@ -101,7 +101,7 @@ input, select, textarea{font:inherit; color:inherit;}
   background:var(--bg);
   border-bottom:1px solid var(--line);
 }
-.top-inner{max-width:1180px; margin:0 auto; padding:4px 16px 8px; display:flex; flex-direction:column;}
+.top-inner{max-width:1180px; margin:0 auto; padding:calc(4px + env(safe-area-inset-top, 0px)) 16px 8px; display:flex; flex-direction:column;}
 .top-inner > .brand-bar{order:1;}
 .top-inner > .count-row{order:2;}
 .top-inner > .search-panel{order:3;}
@@ -2058,6 +2058,11 @@ button.st-row:hover{background:var(--bg-4);}
 
   function readingZoneHTML(books) {
     if (!books.length) return '';
+    if (LIST_TAB === '읽는 중') {
+      return `<section class="shelf-section reading-section reading-solo" data-key="reading">
+      <div class="reading-row" id="reading-row">${books.map(readingCardHTML).join('')}</div>
+    </section>`;
+    }
     const open = READING_OPEN;
     return `<section class="shelf-section reading-section" data-key="reading">
       <div class="section-head reading-head"><button type="button" class="sec-toggle" id="reading-toggle" aria-expanded="${open}" aria-controls="reading-row"><span class="year">읽는 중</span><span class="sec-right"><span class="sec-count">${books.length}권</span><span class="sec-chev" aria-hidden="true">${CHEV_SVG}</span></span></button></div>
@@ -2547,7 +2552,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.4</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.5</span><span class="st-row-sub">캐시 비우고 최신 버전 불러오기 (내 책은 유지돼요)</span></span><button type="button" class="st-btn" id="set-refresh">새로고침</button></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
