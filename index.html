@@ -2070,8 +2070,8 @@ button.st-row:hover{background:var(--bg-4);}
     const contentW = shelfEl.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     const framePad = window.innerWidth >= 820 ? 14 : 12;
     const avail = Math.max(120, contentW - framePad * 2 - 2);
-    const reading = list.filter(b => bookFlags(b).reading);
-    const done = list.filter(b => bookFlags(b).done);
+    const reading = (LIST_TAB === '완독') ? [] : list.filter(b => bookFlags(b).reading);
+    const done = (LIST_TAB === '읽는 중') ? [] : list.filter(b => bookFlags(b).done);
     const groups = groupBooks(done);
     const groupHTML = (g) => {
       const rows = packRows(g.books, avail);
@@ -2545,7 +2545,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v6.4.1</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
