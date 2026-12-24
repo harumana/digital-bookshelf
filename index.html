@@ -61,7 +61,7 @@
   }
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-html, body{margin:0; padding:0;}
+html, body{margin:0; padding:0; max-width:100%; overflow-x:hidden; overflow-x:clip;}
 html{background:var(--bg);}
 body{
   background:var(--bg);
@@ -71,7 +71,7 @@ body{
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
   min-height:100vh;
-  overflow-x:hidden;
+  overflow-x:hidden; overflow-x:clip; max-width:100%;
 }
 button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer;}
 input, select, textarea{font:inherit; color:inherit;}
@@ -115,7 +115,7 @@ input, select, textarea{font:inherit; color:inherit;}
 
 .filter-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
 .search-box{
-  order:1; flex:1 1 180px; display:flex; align-items:center; gap:8px; height:40px; padding:0 12px;
+  order:1; flex:1 1 0; display:flex; align-items:center; gap:8px; height:40px; padding:0 12px;
   background:var(--field); border:1px solid var(--field-border); border-radius:9px;
   transition:border-color .16s, box-shadow .16s; min-width:0;
 }
@@ -123,15 +123,49 @@ input, select, textarea{font:inherit; color:inherit;}
 .search-box svg{flex:none; color:var(--ink-3);}
 .search-box input{flex:1; min-width:0; border:0; background:transparent; outline:0; font-size:14px; height:100%; color:var(--ink);}
 .search-box input::placeholder{color:var(--ink-3);}
+.filter-btn{
+  order:2; flex:none; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  height:40px; padding:0 11px; border-radius:9px;
+  background:var(--field); border:1px solid var(--field-border); color:var(--ink-2);
+  font-size:13.5px; font-weight:600; letter-spacing:-.01em; white-space:nowrap;
+  transition:border-color .15s, color .15s, background-color .15s, transform .1s;
+}
+.filter-btn svg{flex:none; width:15px; height:15px; display:block;}
+.filter-btn:hover{background:var(--field-hover); color:var(--ink);}
+.filter-btn:active{transform:scale(.97);}
+.filter-btn.active{border-color:var(--ink); color:var(--ink);}
+.filter-count{
+  display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 4px;
+  border-radius:999px; background:#18181B; color:#E8C547; font-size:10.5px; font-weight:800; font-style:normal; line-height:1; letter-spacing:0;
+}
+@media (prefers-color-scheme:dark){
+  .filter-count{background:#E8C547; color:#18181B;}
+}
 .add-btn{
-  order:2; flex:none; height:40px; padding:0 14px; border-radius:9px; font-size:13.5px; font-weight:600;
+  order:3; flex:none; height:40px; padding:0 14px; border-radius:9px; font-size:13.5px; font-weight:600;
   background:var(--btn-bg); color:var(--btn-ink); display:inline-flex; align-items:center; gap:5px;
   white-space:nowrap; transition:opacity .15s, transform .1s;
 }
 .add-btn:hover{opacity:.86;}
 .add-btn:active{transform:scale(.97);}
+.filter-panel{
+  display:grid; grid-template-rows:0fr; margin-top:0;
+  transition:grid-template-rows .22s cubic-bezier(.2,.8,.2,1), margin-top .22s ease;
+}
+.filter-panel > .filter-panel-inner{overflow:hidden; min-height:0;}
+.filter-panel.open{grid-template-rows:1fr; margin-top:8px;}
+.filter-card{
+  display:flex; flex-direction:column; gap:8px; padding:10px;
+  background:var(--bg-4); border:1px solid var(--line); border-radius:12px;
+}
+.filter-panel:not(.open) .filter-card{visibility:hidden;}
+.filter-reset{
+  align-self:flex-end; padding:2px 4px; border-radius:6px;
+  font-size:12px; font-weight:600; color:var(--ink-3); text-decoration:underline; text-underline-offset:2px;
+}
+.filter-reset:hover{color:var(--ink);}
 .selects{
-  order:3; flex:1 0 100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; min-width:0;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; min-width:0;
 }
 .sel{
   appearance:none; -webkit-appearance:none; width:100%; min-width:0;
@@ -149,7 +183,7 @@ input, select, textarea{font:inherit; color:inherit;}
 .count-row{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--ink-3); min-height:28px;}
 .count-row b{color:var(--ink-2); font-weight:600;}
 #count-text{flex:none; white-space:nowrap;}
-.hint{display:block; flex:1 1 auto; min-width:0; margin-left:2px; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.hint{display:none; flex:1 1 auto; min-width:0; margin-left:2px; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .group-sel{
   margin-left:auto; flex:none; appearance:none; -webkit-appearance:none;
   height:30px; padding:0 19px 0 7px; border:0; border-radius:7px;
@@ -163,7 +197,7 @@ input, select, textarea{font:inherit; color:inherit;}
 .group-sel:focus-visible{outline:2px solid var(--ink); outline-offset:1px;}
 
 @media (min-width:600px){
-  .hint{font-size:12.5px;}
+  .hint{display:block; font-size:12.5px;}
 }
 @media (min-width:900px){
   .top{position:sticky; top:0; background:color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2);}
@@ -171,9 +205,11 @@ input, select, textarea{font:inherit; color:inherit;}
   .brand{font-size:24px;}
   .brand-row{margin-bottom:12px;}
   .filter-bar{flex-wrap:nowrap; gap:8px;}
-  .search-box{order:1; flex:0 1 300px;}
-  .selects{order:2; flex:1 1 auto; display:flex; gap:8px;}
+  .search-box{order:1; flex:1 1 300px;}
+  .filter-card{flex-direction:row; align-items:center; gap:10px;}
+  .selects{flex:1 1 auto; display:flex; gap:8px;}
   .sel{flex:1 1 0; max-width:160px;}
+  .filter-reset{align-self:center; margin-left:auto;}
   .add-btn{order:3;}
   .count-row{margin-top:10px;}
 }
@@ -418,12 +454,13 @@ body.dragging .book{cursor:grabbing;}
 .btn-soft:hover{background:var(--field-hover);}
 
 /* ---------------------------------------------------------------- overlay / drawer */
-.overlay{position:fixed; inset:0; z-index:50; background:var(--backdrop); opacity:0; pointer-events:none; transition:opacity .25s;}
+.overlay{position:fixed; left:0; right:0; top:0; bottom:0; z-index:50; box-sizing:border-box; width:100%; max-width:100%; overflow-x:hidden; background:var(--backdrop); opacity:0; pointer-events:none; transition:opacity .25s;}
 .overlay.open{opacity:1; pointer-events:auto;}
 
 .drawer{
   position:fixed; left:0; right:0; bottom:0; z-index:60; margin:0 auto;
-  width:min(100%, 600px); max-height:90dvh; display:flex; flex-direction:column;
+  box-sizing:border-box; width:100%; max-width:600px; max-height:90dvh; display:flex; flex-direction:column;
+  overflow-x:hidden;
   background:var(--sheet); border-radius:20px 20px 0 0; border:1px solid var(--line);
   box-shadow:0 -14px 44px rgba(0,0,0,.22);
   transform:translateY(106%); visibility:hidden;
@@ -592,10 +629,10 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator{opacity:.55; c
 .confirm-row b{color:var(--ink);}
 
 /* ---------------------------------------------------------------- add modal */
-.modal{position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; pointer-events:none; visibility:hidden;}
+.modal{position:fixed; left:0; right:0; top:0; bottom:0; z-index:60; box-sizing:border-box; width:100%; max-width:100%; overflow-x:hidden; display:flex; align-items:flex-end; justify-content:center; pointer-events:none; visibility:hidden;}
 .modal.open{pointer-events:auto; visibility:visible;}
 .modal-card{
-  width:min(100%, 680px); max-height:92dvh; display:flex; flex-direction:column;
+  box-sizing:border-box; width:min(100%, 680px); max-width:100%; overflow-x:hidden; max-height:92dvh; display:flex; flex-direction:column;
   background:var(--sheet); border:1px solid var(--line); border-radius:20px 20px 0 0;
   box-shadow:0 -14px 44px rgba(0,0,0,.24);
   transform:translateY(106%); transition:transform .3s cubic-bezier(.2,.85,.25,1);
@@ -611,7 +648,7 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator{opacity:.55; c
 .modal-head h3{margin:0; font-size:18px; font-weight:800; letter-spacing:-.02em;}
 .x-btn{width:36px; height:36px; border-radius:8px; background:var(--bg-3); font-size:15px; color:var(--ink-2); display:flex; align-items:center; justify-content:center;}
 .x-btn:hover{background:var(--field-hover); color:var(--ink);}
-.modal-body{overflow-y:auto; padding:4px 20px 22px; overscroll-behavior:contain;}
+.modal-body{overflow-y:auto; overflow-x:hidden; padding:4px 20px 22px; overscroll-behavior:contain;}
 
 .search-row{display:flex; gap:8px;}
 .search-row .search-box{flex:1; height:44px;}
@@ -747,7 +784,7 @@ main > #calendar-view{padding:0 16px;}
 /* ---------------------------------------------------------------- settings view */
 main > #settings-view{padding:0 16px calc(80px + env(safe-area-inset-bottom));}
 @media (min-width:820px){ main > #settings-view{padding:0 24px calc(80px + env(safe-area-inset-bottom));} }
-body.view-settings .filter-bar, body.view-settings .count-row, body.view-settings .foot{display:none;}
+body.view-settings .filter-bar, body.view-settings .filter-panel, body.view-settings .count-row, body.view-settings .foot{display:none;}
 .settings{max-width:640px; margin:16px auto 0;}
 .st-group{margin-top:22px;}
 .st-group:first-child{margin-top:8px;}
@@ -838,6 +875,19 @@ button.st-row:hover{background:var(--bg-4);}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important; animation:none !important;}
 }
+
+/* iOS Safari never auto-zooms on focus: every text field stays at 16px on mobile */
+@media (max-width:768px){
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea,
+  .field-input, .field-area, .search-box input, .d-inline-input, .d-write-area,
+  .prop-dates input[type="date"], input[type="date"].field-input{
+    font-size:16px !important;
+  }
+  .search-box{padding:0 8px; gap:5px;}
+  .search-box svg{width:15px; height:15px;}
+  .filter-btn{padding:0 9px;}
+  .add-btn{padding:0 11px;}
+}
 </style>
 </head>
 <body>
@@ -852,11 +902,23 @@ button.st-row:hover{background:var(--bg-4);}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <input id="f-q" type="search" placeholder="제목 · 저자 · 출판사 검색" autocomplete="off" enterkeyhint="search">
       </label>
+      <button type="button" class="filter-btn" id="filter-btn" aria-expanded="false" aria-controls="filter-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="var(--field)"/><circle cx="15" cy="17" r="2.2" fill="var(--field)"/></svg>
+        <span>필터</span>
+        <i class="filter-count" id="filter-count" hidden>0</i>
+      </button>
       <button type="button" class="add-btn" id="add-btn">＋ 책 추가</button>
-      <div class="selects">
-        <select class="sel" id="f-year" aria-label="연도"></select>
-        <select class="sel" id="f-status" aria-label="상태"></select>
-        <select class="sel" id="f-genre" aria-label="장르"></select>
+    </div>
+    <div class="filter-panel" id="filter-panel" aria-hidden="true" inert>
+      <div class="filter-panel-inner">
+        <div class="filter-card">
+          <div class="selects">
+            <select class="sel" id="f-year" aria-label="연도"></select>
+            <select class="sel" id="f-status" aria-label="상태"></select>
+            <select class="sel" id="f-genre" aria-label="장르"></select>
+          </div>
+          <button type="button" class="filter-reset" id="filter-reset" hidden>필터 초기화</button>
+        </div>
       </div>
     </div>
     <div class="count-row">
@@ -947,6 +1009,7 @@ button.st-row:hover{background:var(--bg-4);}
   let WISH_OPEN = false;
   let CLEAR_CONFIRM = false;
   let GROUP_BY = 'year'; // 'year' | 'genre' | 'series'
+  let FILTER_OPEN = false; // collapsible filter panel under the search row
   try { WISH_OPEN = localStorage.getItem('bookshelf:wishOpen') === '1'; } catch (e) {}
   try { const g = localStorage.getItem('bookshelf:groupBy'); if (g === 'year' || g === 'genre' || g === 'series') GROUP_BY = g; } catch (e) {}
 
@@ -1145,6 +1208,34 @@ button.st-row:hover{background:var(--bg-4);}
     if (FILTER.genre && !STATE.genres.includes(FILTER.genre)) FILTER.genre = '';
     y.value = FILTER.year; s.value = FILTER.status; g.value = FILTER.genre;
     [y, s, g].forEach(el => el.classList.toggle('active', !!el.value));
+    syncFilterUI();
+  }
+
+  function activeFilterCount() {
+    return (FILTER.year ? 1 : 0) + (FILTER.status ? 1 : 0) + (FILTER.genre ? 1 : 0);
+  }
+
+  function syncFilterUI() {
+    const n = activeFilterCount();
+    const btn = $('#filter-btn'), badge = $('#filter-count'), reset = $('#filter-reset'), panel = $('#filter-panel');
+    if (btn) { btn.classList.toggle('active', n > 0); btn.setAttribute('aria-expanded', String(FILTER_OPEN)); }
+    if (badge) { badge.textContent = String(n); badge.hidden = n === 0; }
+    if (reset) reset.hidden = n === 0;
+    if (panel) {
+      panel.classList.toggle('open', FILTER_OPEN);
+      panel.setAttribute('aria-hidden', String(!FILTER_OPEN));
+      if ('inert' in panel) panel.inert = !FILTER_OPEN;
+    }
+  }
+
+  function setFilterPanel(open) {
+    FILTER_OPEN = !!open;
+    syncFilterUI();
+  }
+
+  function resetDropdownFilters() {
+    FILTER.year = ''; FILTER.status = ''; FILTER.genre = '';
+    rebuildSelects(); render();
   }
 
   function filteredBooks() {
@@ -1633,6 +1724,7 @@ button.st-row:hover{background:var(--bg-4);}
   function render() {
     const list = filteredBooks();
     $('#count-text').innerHTML = `<b>${list.length}권</b> / 전체 ${STATE.total}권`;
+    syncFilterUI();
     const gsel = $('#f-group');
     if (gsel) { gsel.hidden = VIEW !== 'shelf'; if (gsel.value !== GROUP_BY) gsel.value = GROUP_BY; }
     const hintEl = $('#count-hint');
@@ -1710,7 +1802,7 @@ button.st-row:hover{background:var(--bg-4);}
     <section class="st-group">
       <h2 class="st-group-title">앱 정보</h2>
       <div class="st-card">
-        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.3</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
+        <div class="st-row"><span class="st-row-main"><span class="st-row-label">BOOK LOG v5.4</span><span class="st-row-sub">디지털 책장 웹앱</span></span></div>
         <div class="st-sep"></div>
         <div class="st-tip">
           <b>홈 화면에 추가</b>
@@ -2696,6 +2788,8 @@ button.st-row:hover{background:var(--bg-4);}
 
   function bindGlobal() {
     $('#f-q').addEventListener('input', (e) => { FILTER.q = e.target.value; render(); });
+    $('#filter-btn').addEventListener('click', () => setFilterPanel(!FILTER_OPEN));
+    $('#filter-reset').addEventListener('click', resetDropdownFilters);
     $('#f-year').addEventListener('change', (e) => { FILTER.year = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
     $('#f-status').addEventListener('change', (e) => { FILTER.status = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
     $('#f-genre').addEventListener('change', (e) => { FILTER.genre = e.target.value; e.target.classList.toggle('active', !!e.target.value); render(); });
@@ -2767,6 +2861,7 @@ button.st-row:hover{background:var(--bg-4);}
         if (!$('#backup-confirm').hidden) closeBackupConfirm();
         else if ($('#add-modal').classList.contains('open')) closeAdd();
         else if (OPEN_ID) closeDrawer();
+        else if (FILTER_OPEN) setFilterPanel(false);
       }
     });
 
@@ -2780,6 +2875,7 @@ button.st-row:hover{background:var(--bg-4);}
   function setView(v) {
     VIEW = v;
     CLEAR_CONFIRM = false;
+    if (v === 'settings') setFilterPanel(false);
     document.body.classList.toggle('view-settings', v === 'settings');
     const tabs = { shelf: 'tab-shelf', list: 'tab-list', calendar: 'tab-cal', settings: 'tab-settings' };
     Object.keys(tabs).forEach((k) => {
