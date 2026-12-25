@@ -297,17 +297,38 @@ html[data-theme="dark"] .ts-knob{transform:translateX(24px); background:linear-g
   .chip{flex:1 1 calc(50% - 5px)}
 }
 
-/* Showcase stage */
-.showcase{position:relative; height:600px; perspective:1400px; --mx:0; --my:0}
+/* Showcase — forward concave 3D coverflow fan */
+.showcase{position:relative; height:600px; container-type:inline-size}
+.hero-cf{
+  position:absolute; inset:0; perspective:1500px; perspective-origin:50% 42%;
+  touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab;
+}
+.hero-cf:active{cursor:grabbing}
+.hero-cf-track{position:absolute; inset:0; transform-style:preserve-3d}
 .hero-phone{
-  position:absolute; margin:0; padding:0; border:0; background:none; cursor:pointer;
-  transform:translate3d(calc(var(--mx) * var(--depth) * 14px), calc(var(--my) * var(--depth) * 10px), 0) rotate(var(--rot));
-  transform-origin:50% 60%; will-change:transform;
+  position:absolute; left:50%; top:47%; width:43cqw; margin:0; padding:0; border:0; background:none; cursor:pointer;
+  transform:translate3d(calc(-50% + var(--dx,0cqw)), -50%, var(--dz,0px)) rotateY(var(--ry,0deg));
+  transform-origin:50% 50%; opacity:var(--op,1); z-index:var(--zi,1);
+  transition:transform .72s cubic-bezier(.22,1,.36,1), opacity .45s ease, filter .4s ease;
+  will-change:transform;
 }
 .hero-phone .phone{transition:box-shadow .3s}
-.hero-phone.l{left:1%; top:74px; width:41%; z-index:1; --rot:-7deg; --depth:.55}
-.hero-phone.c{left:50%; top:0; width:47%; margin-left:-23.5%; z-index:3; --rot:0deg; --depth:1}
-.hero-phone.r{right:1%; top:74px; width:41%; z-index:2; --rot:7deg; --depth:.55}
+.hero-phone[data-pos="side"]{filter:saturate(.92) brightness(.97)}
+.hero-phone[data-pos="side"]:hover{filter:saturate(1) brightness(1.02)}
+.hero-phone[data-pos="center"] .phone{
+  box-shadow:0 56px 100px -44px rgba(0,0,0,.58), 0 22px 40px -24px rgba(0,0,0,.46),
+    inset 0 0 0 1px rgba(255,255,255,.18), inset 0 0 0 3px rgba(0,0,0,.6);
+}
+.hero-refl{
+  position:absolute; left:0; right:0; top:calc(100% + 1.2cqw); height:17cqw; overflow:hidden; pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.34) 0%, rgba(0,0,0,.13) 40%, rgba(0,0,0,0) 96%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.34) 0%, rgba(0,0,0,.13) 40%, rgba(0,0,0,0) 96%);
+}
+.hero-refl-in{display:block; width:100%; transform:scaleY(-1); transform-origin:50% 50%}
+.hero-refl-in .phone{box-shadow:none}
+.hero-cf-dots{position:absolute; left:50%; top:0; transform:translateX(-50%); display:flex; align-items:center; gap:6px; z-index:6}
+.hero-cf-dot{width:8px; height:8px; padding:0; border:0; border-radius:999px; background:var(--line-2); transition:width .4s var(--spring), background .3s}
+.hero-cf-dot[aria-current="true"]{width:24px; background:var(--accent)}
 
 .hs-tag{
   position:absolute; z-index:5; display:inline-flex; align-items:center; gap:7px;
@@ -318,21 +339,18 @@ html[data-theme="dark"] .ts-knob{transform:translateX(24px); background:linear-g
   pointer-events:none; animation:floaty 7s ease-in-out infinite alternate;
 }
 .hs-tag i{width:6px; height:6px; border-radius:50%; background:var(--accent)}
-.hs-tag-a{top:6px; right:5%; --accent:var(--a-archive)}
+.hs-tag-a{top:22px; right:5%; --accent:var(--a-archive)}
 .hs-tag-b{left:-2%; top:47%; --accent:var(--a-voice); animation-delay:-2.4s}
 .hs-tag-c{bottom:12%; right:0; --accent:var(--a-book); animation-delay:-4.2s}
 @keyframes floaty{from{transform:translateY(4px)} to{transform:translateY(-8px)}}
 @media (max-width:1040px){
   .showcase{height:540px; max-width:560px; margin:8px auto 0; width:100%}
-  .hero-phone.l,.hero-phone.r{top:66px; width:40%}
-  .hero-phone.c{width:47%}
 }
 @media (max-width:980px){ .hs-tag{display:none} }
 @media (max-width:600px){
   .showcase{height:432px; margin-top:6px}
-  .hero-phone.c{width:55%; margin-left:-27.5%}
-  .hero-phone.l{top:56px; width:43%; left:-4%}
-  .hero-phone.r{top:56px; width:43%; right:-4%}
+  .hero-cf{perspective:980px; perspective-origin:50% 40%}
+  .hero-phone{top:46%}
 }
 
 /* =========================================================
@@ -544,235 +562,365 @@ html[data-theme="dark"] .tab-thumb{box-shadow:0 1px 0 rgba(255,255,255,.16) inse
 }
 
 /* =========================================================
-   Micro-demos — feature cards that “act out” the real feature
+   Live phone demos — real iPhone frame, tappable app UI
    ========================================================= */
 .demo{
-  position:relative; margin-top:clamp(22px,3vw,36px); padding:clamp(16px,2.2vw,24px);
-  border-radius:26px; border:1px solid var(--line); background:var(--soft); overflow:hidden;
+  position:relative; margin-top:clamp(24px,3vw,40px); padding:clamp(18px,2.6vw,34px);
+  border-radius:30px; border:1px solid var(--line); background:var(--soft); overflow:hidden;
 }
 .demo::after{
   content:""; position:absolute; left:-10%; right:-10%; bottom:-70%; height:130%; pointer-events:none;
   background:radial-gradient(50% 55% at 50% 100%, var(--accent-soft), transparent 72%);
 }
-.demo-head{position:relative; z-index:1; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.demo-grid{position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:clamp(22px,3.4vw,48px); align-items:center}
+.demo-guide{min-width:0}
 .demo-badge{display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:10.5px; font-weight:600; letter-spacing:.13em; text-transform:uppercase; color:var(--accent)}
 .demo-badge i{width:7px; height:7px; border-radius:50%; background:var(--accent); animation:livePulse 1.6s ease-in-out infinite}
-.demo-title{font-size:14.5px; font-weight:600; letter-spacing:-.01em}
-.demo-hint{margin-left:auto; font-size:12px; color:var(--muted)}
-@media (max-width:640px){ .demo-hint{margin-left:0; width:100%} }
+.demo-guide .demo-title{display:block; margin-top:10px; font-size:clamp(20px,2.1vw,26px); font-weight:700; letter-spacing:-.03em; line-height:1.28; word-break:keep-all}
+.demo-guide .demo-sub{margin-top:10px; font-size:14px; line-height:1.7; color:var(--text-2); word-break:keep-all}
+.demo-hints{list-style:none; margin:18px 0 0; padding:0; display:flex; flex-direction:column; gap:8px}
+.demo-hints li{display:flex; align-items:flex-start; gap:10px; padding:9px 13px; border-radius:14px; background:var(--glass-2); border:1px solid var(--line); font-size:12.5px; line-height:1.5; color:var(--text-2); word-break:keep-all; text-align:left}
+.demo-hints .hn{flex:none; font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:.08em; color:var(--accent); padding-top:2px}
+.demo-hints b{color:var(--text); font-weight:600}
+.demo-live{display:inline-flex; align-items:center; gap:7px; margin-top:14px; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase}
+.demo-live i{width:6px; height:6px; border-radius:50%; background:var(--accent); animation:livePulse 1.6s ease-in-out infinite}
+.demo-note{margin-top:12px; font-size:12px; line-height:1.6; color:var(--muted); word-break:keep-all}
+.demo-stage{display:flex; justify-content:center; align-items:center; min-width:0}
+@media (max-width:900px){
+  .demo-grid{grid-template-columns:1fr; gap:20px}
+  .demo-guide{text-align:center}
+  .demo-hints{max-width:420px; margin-left:auto; margin-right:auto}
+  .demo-live{margin-left:auto; margin-right:auto}
+  .demo-note{max-width:420px; margin-left:auto; margin-right:auto}
+}
+@media (max-width:600px){
+  .demo{padding:16px 12px; border-radius:26px}
+  .demo-grid{gap:16px}
+  .demo-hints li{padding:8px 11px}
+}
 @keyframes livePulse{0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(1.55); opacity:.45}}
-
-/* ---- 01 ARCHIVE demo: calendar day pick + setlist progress ---- */
-.da-body{position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); gap:14px; margin-top:16px}
-@media (max-width:820px){ .da-body{grid-template-columns:1fr} }
-.da-cal{border-radius:20px; background:var(--glass-2); border:1px solid var(--line); padding:14px}
-.da-days{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px}
-.da-day{
-  position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
-  padding:8px 2px 7px; border-radius:14px; border:1px solid transparent; background:transparent;
-  color:var(--muted); transition:background .25s, color .25s, transform .45s var(--spring), box-shadow .3s;
-}
-.da-day em{font-style:normal; font-size:10px; opacity:.8}
-.da-day b{font-family:var(--mono); font-size:15px; font-weight:600; letter-spacing:-.02em; line-height:1.2}
-.da-day i{width:5px; height:5px; border-radius:50%; background:var(--accent); opacity:.28}
-.da-day.has i{opacity:.95}
-.da-day:hover{background:var(--fill); color:var(--text)}
-.da-day.is-on{background:var(--accent); color:#fff; transform:translateY(-3px) scale(1.05); box-shadow:0 12px 20px -12px var(--accent)}
-.da-day.is-on i{background:#fff; opacity:.95}
-.da-feed{
-  margin-top:12px; min-height:92px; border-radius:16px; background:var(--glass-3); border:1px solid var(--line);
-  padding:12px 14px; display:flex; flex-direction:column; justify-content:center; gap:6px;
-}
-.da-feed.pop{animation:popIn .5s var(--ease)}
 @keyframes popIn{from{opacity:0; transform:translateY(9px) scale(.985)} to{opacity:1; transform:none}}
-.da-feed-top{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
-.da-kind{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:var(--fill); color:var(--text-2); font-weight:600}
-.da-kind i{width:6px; height:6px; border-radius:50%; background:currentColor}
-.da-kind.live{background:rgba(255,59,48,.13); color:#e0352b}
-html[data-theme="dark"] .da-kind.live{background:rgba(255,99,92,.18); color:#ff8f88}
-.da-kind.live i{animation:livePulse 1.3s ease-in-out infinite}
-.da-feed-title{font-size:14.5px; font-weight:600; letter-spacing:-.015em; line-height:1.45; word-break:keep-all}
-.da-feed-meta{font-size:12px; color:var(--muted)}
+@keyframes starPop{0%{transform:scale(1)} 45%{transform:scale(1.42) rotate(-10deg)} 100%{transform:scale(1)}}
 
-.da-player{border-radius:20px; background:var(--glass-2); border:1px solid var(--line); padding:14px; display:flex; align-items:center; gap:12px}
-.da-play{
-  flex:none; width:46px; height:46px; border-radius:50%; border:0; color:#fff; display:grid; place-items:center;
-  background:var(--accent); box-shadow:0 12px 22px -12px var(--accent);
-  transition:transform .3s var(--spring);
+/* ---------- iPhone frame (live) ---------- */
+.dphone{position:relative; width:min(100%, 328px); max-width:328px}
+@media (max-width:900px){ .dphone{width:min(100%, 312px)} }
+.dphone .phone{
+  padding:2.15%; border-radius:15.6% / 7.05%;
+  box-shadow:
+    0 46px 80px -36px rgba(15,15,40,.55),
+    0 16px 30px -20px rgba(15,15,40,.34),
+    inset 0 0 0 1px rgba(255,255,255,.16),
+    inset 0 0 0 3px rgba(0,0,0,.6);
 }
-.da-play:hover{transform:scale(1.08)}
+.dscreen{
+  position:relative; display:flex; flex-direction:column; aspect-ratio:600 / 1312;
+  border-radius:13.2% / 6.03%; overflow:hidden; isolation:isolate;
+  background:#f4f4f7; color:#1b1b1e; container-type:inline-size;
+  --ink:#1b1b1e; --ink2:#5c5c68; --ink3:#8e8e99; --hair:rgba(15,15,30,.08);
+  --fill2:rgba(120,120,128,.13); --card:#fff;
+  font-family:var(--sans); letter-spacing:-.01em; line-height:1.35;
+  -webkit-font-smoothing:antialiased;
+}
+.dgloss{
+  position:absolute; inset:0; z-index:40; pointer-events:none;
+  background:linear-gradient(116deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.10) 15%, rgba(255,255,255,0) 29%, rgba(255,255,255,0) 84%, rgba(255,255,255,.09) 100%);
+}
+.dhome{position:absolute; left:50%; bottom:1.5cqw; transform:translateX(-50%); width:34%; height:1.2cqw; border-radius:999px; background:rgba(20,20,28,.32); z-index:45; pointer-events:none}
+.dsb{position:relative; flex:none; height:9.4cqw; z-index:10; display:flex; align-items:center; justify-content:space-between; padding:0 7.4cqw 0 8.8cqw; color:#111}
+.dsb .island{width:28%; height:54%; top:18%}
+.dsb-t{font-size:3.5cqw; font-weight:650; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1}
+.dsb-ic{display:flex; align-items:center}
+.dsb-ic svg{width:12.4cqw; height:auto; display:block}
+
+/* app header */
+.dhead{flex:none; display:flex; align-items:center; gap:2.4cqw; padding:1.4cqw 5.2cqw 3cqw; position:relative; z-index:6}
+.dhead-title{font-size:5.3cqw; font-weight:800; letter-spacing:-.03em; line-height:1; white-space:nowrap}
+.davatar{flex:none; width:8.6cqw; height:8.6cqw; border-radius:50%; display:grid; place-items:center; background:linear-gradient(140deg,#6aa5ff,#2f6dff); color:#fff; font-size:3.6cqw; font-weight:800; box-shadow:0 0 0 .6cqw rgba(47,109,255,.16)}
+.dhead-ic{flex:none; width:8.4cqw; height:8.4cqw; border-radius:50%; display:grid; place-items:center; color:var(--ink2); background:none; border:0; padding:0}
+.dhead-ic svg{width:5.2cqw; height:5.2cqw}
+.dhead-sp{margin-left:auto}
+.dhead-sort{flex:none; display:inline-flex; align-items:center; gap:.8cqw; font-size:2.9cqw; font-weight:600; color:var(--ink2); margin-left:.6cqw}
+.dhead-sort svg{width:2.8cqw; height:2.8cqw}
+
+/* body + panels */
+.dbody{flex:1; min-height:0; position:relative; z-index:5}
+.dpanel{position:absolute; inset:0; display:flex; flex-direction:column; gap:3.2cqw; padding:0 4.8cqw 3cqw; overflow:hidden}
+.dpanel[hidden]{display:none !important}
+
+/* bottom tab bar */
+.dtabbar{
+  flex:none; position:relative; z-index:20; display:grid; grid-template-columns:repeat(5,1fr); align-items:end;
+  padding:2.2cqw 1.6cqw 5.6cqw; background:rgba(255,255,255,.96);
+  border-top:1px solid var(--hair);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.dtab{display:flex; flex-direction:column; align-items:center; gap:.9cqw; padding:1.2cqw 0 .4cqw; border:0; background:none; color:#9696a3; font-size:2.65cqw; font-weight:600; letter-spacing:-.02em; transition:color .2s ease, transform .3s var(--spring)}
+.dtab svg{width:5.7cqw; height:5.7cqw; transition:transform .4s var(--spring)}
+.dtab:active svg{transform:scale(.82)}
+.dtab.is-on svg{animation:tabNudge .5s var(--spring)}
+.dtab:active{transform:scale(.93)}
+.dtab.is-on{color:var(--accent)}
+
+/* shared mini UI helpers inside the phone */
+.dp-head{display:flex; align-items:center; justify-content:space-between; gap:2cqw; padding:0 .4cqw}
+.dp-head h5{font-size:4cqw; font-weight:800; letter-spacing:-.025em; margin:0}
+.dp-head span{font-family:var(--mono); font-size:2.5cqw; color:var(--ink3)}
+.dp-search{display:flex; align-items:center; gap:2cqw; height:8.8cqw; padding:0 3.2cqw; border-radius:999px; background:#fff; border:1px solid var(--hair); color:var(--ink3); font-size:2.9cqw}
+.dp-search svg{width:3.8cqw; height:3.8cqw; flex:none}
+.dp-rows{display:flex; flex-direction:column; gap:1.6cqw}
+.dp-row{display:flex; align-items:center; gap:2.4cqw; padding:2.1cqw 2.6cqw; border-radius:3.2cqw; background:#fff; border:1px solid var(--hair)}
+.dp-n{flex:none; width:5.4cqw; font-family:var(--mono); font-size:2.5cqw; color:var(--ink3)}
+.dp-t{flex:1; min-width:0; font-size:3.2cqw; font-weight:600; letter-spacing:-.015em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dp-t small{display:block; margin-top:.2cqw; font-size:2.45cqw; font-weight:500; color:var(--ink3)}
+.dp-badge{flex:none; font-family:var(--mono); font-size:2.3cqw; padding:.6cqw 1.6cqw; border-radius:999px; background:var(--fill2); color:var(--ink2)}
+.dp-badge.acc{background:var(--accent-soft); color:var(--accent)}
+.dp-cards{display:grid; grid-template-columns:1fr 1fr; gap:2.2cqw}
+.dp-card{display:flex; flex-direction:column; gap:.7cqw; padding:2.8cqw 3cqw; border-radius:3.6cqw; background:#fff; border:1px solid var(--hair)}
+.dp-card b{font-size:3.3cqw; font-weight:700}
+.dp-card span{font-family:var(--mono); font-size:2.5cqw; color:var(--accent)}
+.dp-card small{font-size:2.45cqw; color:var(--ink3); line-height:1.4}
+.dp-card.wide{grid-column:1 / -1; flex-direction:row; align-items:center; gap:2.4cqw; flex-wrap:wrap}
+.dp-card.wide b{flex:none} .dp-card.wide small{flex:1; min-width:0}
+.dp-quote{display:flex; flex-direction:column; gap:1.4cqw; padding:2.8cqw 3.2cqw; border-radius:3.6cqw; background:#fff; border:1px solid var(--hair)}
+.dp-quote p{font-size:3cqw; line-height:1.5; color:var(--ink2); word-break:keep-all}
+.dp-quote small{font-family:var(--mono); font-size:2.35cqw; color:var(--ink3)}
+.dp-x{flex:none; width:5.4cqw; height:5.4cqw; border-radius:50%; display:grid; place-items:center; background:#16161b; color:#fff; font-family:var(--mono); font-size:2.7cqw; font-weight:700}
+.dp-quote-h{display:flex; align-items:center; gap:2cqw}
+.dp-quote-h .dp-n{width:auto}
+.dp-total{display:flex; flex-direction:column; gap:.6cqw; padding:3cqw 3.4cqw; border-radius:3.8cqw; background:linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 62%, #1b1b1e)); color:#fff}
+.dp-total small{font-size:2.6cqw; opacity:.82}
+.dp-total b{font-family:var(--mono); font-size:4.5cqw; font-weight:700; letter-spacing:-.02em}
+.dp-total em{font-style:normal; font-size:2.9cqw; font-weight:500; opacity:.85}
+.dp-dot{flex:none; width:2.2cqw; height:2.2cqw; border-radius:50%; background:var(--accent)}
+.dp-amt{flex:none; font-family:var(--mono); font-size:2.8cqw; color:var(--ink2); font-variant-numeric:tabular-nums}
+
+/* ---------- 01 ARCHIVE phone demo ---------- */
+.da-dates{display:grid; grid-template-columns:repeat(5,1fr); gap:1.6cqw}
+.da-date{display:flex; flex-direction:column; align-items:center; gap:.3cqw; padding:1.7cqw 0 1.4cqw; border-radius:3.6cqw; border:1px solid transparent; background:rgba(120,120,128,.09); color:#6c6c78; transition:background .25s, color .25s, transform .35s var(--spring), box-shadow .3s}
+.da-date em{font-style:normal; font-size:2.45cqw; opacity:.8}
+.da-date b{font-family:var(--mono); font-size:4.1cqw; font-weight:600; line-height:1.15; letter-spacing:-.03em}
+.da-date i{width:1.35cqw; height:1.35cqw; border-radius:50%; background:var(--accent); opacity:0; transition:opacity .2s}
+.da-date.has i{opacity:.8}
+.da-date.is-on{background:var(--accent); color:#fff; box-shadow:0 3cqw 5cqw -2.6cqw var(--accent); transform:translateY(-.6cqw)}
+.da-date.is-on i{background:#fff; opacity:.95}
+.da-feed{position:relative; border-radius:4.4cqw; background:#fff; border:1px solid var(--hair); padding:3.2cqw 3.6cqw 3.4cqw; box-shadow:0 2.2cqw 5cqw -3.4cqw rgba(20,20,60,.22); display:flex; flex-direction:column; gap:1.5cqw; min-height:30cqw; justify-content:center}
+.da-feed.pop{animation:popIn .5s var(--ease)}
+.da-feed-top{display:flex; align-items:center; gap:2cqw; font-family:var(--mono); font-size:2.5cqw; letter-spacing:.06em; text-transform:uppercase; color:var(--ink3)}
+.da-kind{display:inline-flex; align-items:center; gap:1.2cqw; padding:.7cqw 2.2cqw; border-radius:999px; background:var(--fill2); color:var(--ink2); font-weight:700}
+.da-kind i{width:1.5cqw; height:1.5cqw; border-radius:50%; background:currentColor}
+.da-kind.live{background:rgba(255,59,48,.13); color:#e0352b}
+.da-kind.live i{animation:livePulse 1.3s ease-in-out infinite}
+.da-feed-title{font-size:4.4cqw; font-weight:700; letter-spacing:-.02em; line-height:1.32; word-break:keep-all}
+.da-feed-meta{font-size:2.95cqw; color:var(--ink3)}
+.da-sec{display:flex; align-items:center; justify-content:space-between; margin-top:.4cqw; padding:0 .4cqw}
+.da-sec b{font-size:3.1cqw; font-weight:700; color:var(--ink2)}
+.da-sec span{font-family:var(--mono); font-size:2.5cqw; color:var(--ink3)}
+.da-list{display:flex; flex-direction:column; gap:.9cqw}
+.da-song{display:flex; align-items:center; gap:2.2cqw; width:100%; text-align:left; padding:1.8cqw 2.4cqw; border:0; border-radius:3.2cqw; background:transparent; color:var(--ink2); transition:background .25s, color .25s}
+.da-song .da-n{flex:none; width:3.4cqw; font-family:var(--mono); font-size:2.4cqw; color:var(--ink3)}
+.da-song .da-t{min-width:0; flex:1; font-size:3.4cqw; font-weight:600; letter-spacing:-.015em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.da-song .da-t small{display:block; font-size:2.45cqw; font-weight:500; color:var(--ink3); margin-top:.2cqw}
+.da-song.is-on{background:var(--accent-soft)}
+.da-song.is-on .da-t{color:var(--accent)}
+.da-eq{flex:none; display:flex; align-items:flex-end; gap:.5cqw; height:3.4cqw; opacity:0}
+.da-song.is-on .da-eq{opacity:1}
+.da-eq i{display:block; width:.7cqw; height:100%; border-radius:999px; background:var(--accent); transform-origin:bottom; transform:scaleY(.4)}
+.demo-archive.is-playing .da-song.is-on .da-eq i{animation:daEq .8s ease-in-out infinite alternate}
+.da-eq i:nth-child(2){animation-delay:.15s}
+.da-eq i:nth-child(3){animation-delay:.3s}
+@keyframes daEq{from{transform:scaleY(.35)} to{transform:scaleY(1)}}
+.da-player{display:flex; align-items:center; gap:2.8cqw; margin-top:.2cqw; padding:2.4cqw 3cqw; border-radius:4.2cqw; background:#fff; border:1px solid var(--hair); box-shadow:0 2.2cqw 5cqw -3.6cqw rgba(20,20,60,.22)}
+.da-play{flex:none; width:9.6cqw; height:9.6cqw; border-radius:50%; border:0; background:var(--accent); color:#fff; display:grid; place-items:center; box-shadow:0 2.4cqw 4.4cqw -2.2cqw var(--accent); transition:transform .3s var(--spring)}
 .da-play:active{transform:scale(.92)}
-.da-play svg{width:16px; height:16px}
+.da-play svg{width:3.6cqw; height:3.6cqw}
 .da-play .dai-pause{display:none}
 .demo-archive.is-playing .da-play .dai-play{display:none}
 .demo-archive.is-playing .da-play .dai-pause{display:block}
-.da-list{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
-.da-song{
-  display:flex; align-items:baseline; gap:8px; width:100%; text-align:left; padding:6px 10px;
-  border:0; border-radius:10px; background:none; font-size:13px; font-weight:600; color:var(--muted);
-  white-space:nowrap; overflow:hidden; transition:background .25s, color .25s, transform .4s var(--ease);
-}
-.da-song span{font-weight:500; font-size:11.5px; opacity:.85; overflow:hidden; text-overflow:ellipsis}
-.da-song:hover{color:var(--text)}
-.da-song.is-on{background:var(--accent-soft); color:var(--text); transform:translateX(3px)}
-.da-song.is-on span{color:var(--accent); opacity:1}
-.da-bar{height:5px; border-radius:999px; background:var(--fill); overflow:hidden; margin:7px 10px 0}
+.da-pbody{flex:1; min-width:0}
+.da-prow{display:flex; align-items:baseline; justify-content:space-between; gap:2cqw}
+.da-pnow{font-size:2.9cqw; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.da-times{display:flex; gap:1.2cqw; font-family:var(--mono); font-size:2.45cqw; color:var(--ink3); font-variant-numeric:tabular-nums; flex:none}
+.da-bar{height:1.35cqw; border-radius:999px; background:var(--fill2); overflow:hidden; margin-top:1.6cqw}
 .da-bar i{display:block; height:100%; border-radius:inherit; background:var(--accent); transform-origin:left center; transform:scaleX(0); will-change:transform}
-.da-times{display:flex; justify-content:space-between; padding:4px 10px 0; font-family:var(--mono); font-size:10.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.da-foot{margin-top:auto; display:flex; flex-direction:column; gap:2.4cqw; padding-bottom:1.2cqw}
+.da-strip{display:flex; align-items:center; gap:1.8cqw; padding:2.2cqw 2.8cqw; border-radius:3.2cqw; background:rgba(120,120,128,.09); font-size:2.7cqw; color:var(--ink2)}
+.da-strip b{color:var(--ink); font-weight:700}
+.da-strip em{margin-left:auto; font-style:normal; font-family:var(--mono); font-size:2.6cqw; font-weight:600; color:var(--ink)}
+.da-strip-dot{flex:none; width:2cqw; height:2cqw; border-radius:50%; background:var(--accent)}
 
-/* ---- 02 VOICE demo: mini player, wave, timed lyrics, star ---- */
-.dv{position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr); gap:10px 20px; align-items:center; margin-top:14px}
-.dv-pill{grid-column:1 / -1}
-@media (max-width:820px){ .dv{grid-template-columns:1fr} }
-.dv-card{display:flex; align-items:center; gap:12px; min-width:0}
+/* ---------- 02 VOICE phone demo ---------- */
+.dv-coverwrap{display:flex; justify-content:center; margin-top:.2cqw}
 .dv-cover{
-  width:62px; height:62px; border-radius:18px; flex:none; position:relative; overflow:hidden;
-  box-shadow:0 10px 20px -12px rgba(0,0,0,.4), 0 0 0 1px var(--line);
+  width:42cqw; height:42cqw; border-radius:6.4cqw; position:relative; overflow:hidden;
+  box-shadow:0 5cqw 9cqw -4.4cqw rgba(40,20,80,.42), 0 0 0 1px var(--hair);
   background:
-    radial-gradient(circle at 28% 30%, #b9c6ff 0 26%, transparent 27%),
-    radial-gradient(circle at 72% 34%, #ffc6e8 0 22%, transparent 23%),
-    radial-gradient(circle at 42% 76%, #ffd8b8 0 26%, transparent 27%),
-    radial-gradient(circle at 82% 78%, #c8b5ff 0 22%, transparent 23%),
-    linear-gradient(140deg, #e9dcff, #cfe4ff 55%, #ffe1ef);
+    radial-gradient(circle at 24% 32%, rgba(255,214,190,.95) 0 13%, transparent 14%),
+    radial-gradient(circle at 70% 22%, rgba(203,180,255,.95) 0 16%, transparent 17%),
+    radial-gradient(circle at 46% 57%, rgba(164,196,255,.95) 0 17%, transparent 18%),
+    radial-gradient(circle at 78% 68%, rgba(255,192,232,.95) 0 13%, transparent 14%),
+    radial-gradient(circle at 22% 80%, rgba(176,238,226,.95) 0 12%, transparent 13%),
+    linear-gradient(140deg, #f4d9ff, #d7e3ff 48%, #ffe0ee);
 }
-.dv-body.is-playing .dv-cover{animation:coverBreathe 3.6s ease-in-out infinite alternate}
-@keyframes coverBreathe{from{transform:scale(1)} to{transform:scale(1.05)}}
-.dv-meta{min-width:0; flex:1}
-.dv-meta h4{font-size:15.5px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.dv-meta p{margin-top:2px; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.dv-tag{display:inline-block; margin-left:4px; padding:1px 6px; border-radius:6px; background:var(--accent-soft); color:var(--accent); font-family:var(--mono); font-size:10px}
-.dv-star{
-  position:relative; flex:none; width:40px; height:40px; border-radius:999px; display:grid; place-items:center;
-  border:1px solid var(--line); background:var(--glass-2); color:var(--muted);
-  transition:transform .35s var(--spring), color .25s, background .25s;
-}
-.dv-star svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round}
-.dv-star:hover{transform:scale(1.1)}
-.dv-star[aria-pressed="true"]{color:var(--gold); background:var(--glass-3)}
+.demo-voice.is-playing .dv-cover{animation:coverBreathe 3.6s ease-in-out infinite alternate}
+@keyframes coverBreathe{from{transform:scale(1)} to{transform:scale(1.035)}}
+.dv-title-row{display:flex; align-items:center; gap:2cqw; margin-top:.6cqw}
+.dv-no{flex:none; font-family:var(--mono); font-size:2.4cqw; padding:.6cqw 1.6cqw; border-radius:1.6cqw; background:var(--fill2); color:var(--ink2)}
+.dv-name{flex:1; min-width:0; font-size:4.2cqw; font-weight:700; letter-spacing:-.025em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dv-star{flex:none; width:8.6cqw; height:8.6cqw; border-radius:50%; border:0; background:transparent; display:grid; place-items:center; color:#c9c9d4; transition:transform .35s var(--spring), color .25s}
+.dv-star svg{width:4.8cqw; height:4.8cqw; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round}
+.dv-star[aria-pressed="true"]{color:#f5b301}
 .dv-star[aria-pressed="true"] svg{fill:currentColor}
 .dv-star.pop{animation:starPop .55s var(--spring)}
-.dv-star.pop::after{
-  content:""; position:absolute; inset:-4px; border-radius:999px; border:2px solid var(--gold);
-  animation:burst .55s ease-out forwards; pointer-events:none;
-}
-@keyframes burst{from{opacity:.9; transform:scale(.75)} to{opacity:0; transform:scale(1.55)}}
-@keyframes starPop{0%{transform:scale(1)} 45%{transform:scale(1.42) rotate(-10deg)} 100%{transform:scale(1)}}
-
-.dv-lyrics{position:relative; height:118px; overflow:hidden; border-radius:18px;
-  -webkit-mask-image:linear-gradient(transparent, #000 20%, #000 80%, transparent);
-  mask-image:linear-gradient(transparent, #000 20%, #000 80%, transparent);
-}
-.dv-track{position:absolute; left:0; right:0; top:0; padding:44px 0; transition:transform .6s var(--ease); will-change:transform}
-.dv-line{
-  display:block; width:100%; text-align:left; padding:8px 14px; border:0; border-radius:14px; background:none;
-  opacity:.36; transform:scale(.98); transform-origin:left center;
-  transition:opacity .45s ease, transform .45s var(--ease), background .4s ease;
-}
-.dv-line:hover{opacity:.7}
-.dv-line b{display:block; font-size:15px; font-weight:650; letter-spacing:-.015em; line-height:1.45; color:var(--text); word-break:keep-all}
-.dv-line span{display:block; margin-top:1px; font-size:12.5px; color:var(--muted); word-break:keep-all}
-.dv-line.is-on{opacity:1; transform:none; background:var(--glass-3); box-shadow:0 10px 24px -20px rgba(20,20,60,.5)}
-.dv-line.is-on b{color:var(--text)}
-
-.dv-pill{
-  display:flex; align-items:center; gap:12px; padding:7px 16px 7px 7px; border-radius:999px;
-  background:var(--glass-3); border:1px solid var(--glass-edge);
-  box-shadow:var(--glass-shadow), 0 0 0 1px var(--glass-ring);
-  -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
-}
-.dv-pp{
-  flex:none; width:42px; height:42px; border-radius:50%; border:0; color:#fff; display:grid; place-items:center;
-  background:var(--accent); box-shadow:0 12px 20px -12px var(--accent); transition:transform .3s var(--spring);
-}
-.dv-pp:hover{transform:scale(1.07)}
-.dv-pp:active{transform:scale(.92)}
-.dv-pp svg{width:15px; height:15px}
+.dv-tags{display:flex; flex-wrap:wrap; gap:1.4cqw; margin-top:.6cqw}
+.dv-tag{font-size:2.5cqw; font-weight:600; padding:.8cqw 2cqw; border-radius:999px; background:var(--fill2); color:var(--ink2)}
+.dv-tag.p{background:var(--accent-soft); color:var(--accent)}
+.dv-progrow{display:flex; align-items:center; gap:2.4cqw; margin-top:2.4cqw}
+.dv-prog{flex:1; height:1.4cqw; border-radius:999px; background:rgba(20,20,30,.12); overflow:hidden}
+.dv-prog i{display:block; height:100%; border-radius:inherit; background:#1b1b1e; transform-origin:left center; transform:scaleX(0); will-change:transform}
+.dv-time{font-family:var(--mono); font-size:2.5cqw; color:var(--ink3); font-variant-numeric:tabular-nums; flex:none}
+.dv-ctrls{display:flex; align-items:center; justify-content:center; gap:5cqw; margin-top:1.6cqw}
+.dv-cbtn{width:7.4cqw; height:7.4cqw; border:0; background:none; color:var(--ink2); display:grid; place-items:center; padding:0}
+.dv-cbtn svg{width:4.2cqw; height:4.2cqw}
+.dv-pp{width:12.2cqw; height:12.2cqw; border-radius:50%; border:0; background:#16161b; color:#fff; display:grid; place-items:center; box-shadow:0 3cqw 6cqw -3cqw rgba(0,0,0,.55); transition:transform .3s var(--spring)}
+.dv-pp:active{transform:scale(.93)}
+.dv-pp svg{width:4.6cqw; height:4.6cqw}
 .dv-pp .ic-pause{display:none}
-.dv-body.is-playing .dv-pp .ic-play{display:none}
-.dv-body.is-playing .dv-pp .ic-pause{display:block}
-.dv-wave{display:flex; align-items:center; gap:3px; height:22px; flex:none}
-.dv-wave i{display:block; width:3px; height:100%; border-radius:2px; background:var(--accent); transform-origin:center; transform:scaleY(.3); opacity:.85}
-.dv-wave i:nth-child(1){height:60%} .dv-wave i:nth-child(2){height:100%} .dv-wave i:nth-child(3){height:78%}
-.dv-wave i:nth-child(4){height:100%} .dv-wave i:nth-child(5){height:66%} .dv-wave i:nth-child(6){height:88%}
-.dv-body.is-playing .dv-wave i{animation:wave .9s ease-in-out infinite alternate}
-.dv-body.is-playing .dv-wave i:nth-child(2){animation-delay:.12s}
-.dv-body.is-playing .dv-wave i:nth-child(3){animation-delay:.24s}
-.dv-body.is-playing .dv-wave i:nth-child(4){animation-delay:.36s}
-.dv-body.is-playing .dv-wave i:nth-child(5){animation-delay:.48s}
-.dv-body.is-playing .dv-wave i:nth-child(6){animation-delay:.6s}
-@keyframes wave{from{transform:scaleY(.26)} to{transform:scaleY(1)}}
-.dv-prog{flex:1; min-width:40px; height:5px; border-radius:999px; background:var(--fill); overflow:hidden}
-.dv-prog i{display:block; height:100%; border-radius:inherit; background:var(--accent); transform-origin:left center; transform:scaleX(0); will-change:transform}
-.dv-time{font-family:var(--mono); font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; flex:none}
-.dv-chip{flex:none; font-family:var(--mono); font-size:10.5px; padding:4px 8px; border-radius:999px; background:var(--fill); color:var(--text-2)}
-@media (max-width:560px){
-  .dv-chip{display:none}
-  .dv-lyrics{height:112px}
+.demo-voice.is-playing .dv-pp .ic-play{display:none}
+.demo-voice.is-playing .dv-pp .ic-pause{display:block}
+.dv-lyrics{position:relative; flex:1; min-height:0; overflow:hidden; margin-top:.8cqw;
+  -webkit-mask-image:linear-gradient(transparent, #000 15%, #000 82%, transparent);
+  mask-image:linear-gradient(transparent, #000 15%, #000 82%, transparent);
 }
+.dv-track{position:absolute; left:0; right:0; top:0; padding:22cqw 0; transition:transform .55s var(--ease); will-change:transform}
+.dv-line{display:block; width:100%; text-align:left; padding:2cqw 2.6cqw; border:0; border-radius:3.4cqw; background:none; opacity:.38; transition:opacity .4s, background .35s, box-shadow .35s}
+.dv-line b{display:block; font-size:3.75cqw; font-weight:700; line-height:1.4; color:var(--ink); word-break:keep-all}
+.dv-line span{display:block; margin-top:.4cqw; font-size:3cqw; color:var(--ink2); word-break:keep-all}
+.dv-line.is-on{opacity:1; background:#fff; box-shadow:0 2.4cqw 5cqw -3.2cqw rgba(20,20,60,.28)}
+.dv-line:hover{opacity:.75}
+.dv-line.is-on:hover{opacity:1}
 
-/* ---- 03 BOOK LOG demo: shelf, rating stars, progress slider + number flow ---- */
-.db{position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); gap:22px; align-items:center; margin-top:12px}
-@media (max-width:820px){ .db{grid-template-columns:1fr; gap:10px} }
-.db-shelf{position:relative; display:flex; align-items:flex-end; justify-content:center; gap:5px; height:212px; padding:0 14px 15px}
-.db-board{
-  position:absolute; left:0; right:0; bottom:0; height:10px; border-radius:6px;
-  background:linear-gradient(180deg,#f0d7b4,#c99b64);
-  box-shadow:0 12px 20px -12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6);
-}
-.db-books{display:flex; align-items:flex-end; gap:5px; position:relative; z-index:1}
-.db-book{
-  position:relative; width:var(--w,26px); height:var(--h,150px); padding:0; border:0; border-radius:4px 4px 2px 2px;
-  background:linear-gradient(90deg, var(--c2, #223), var(--c, #446) 38%, var(--c, #446) 62%, var(--c2, #223));
-  color:var(--ink, #fff); box-shadow:inset -2px 0 3px rgba(0,0,0,.22), 3px 6px 10px -5px rgba(0,0,0,.4);
-  display:flex; align-items:flex-start; justify-content:center; overflow:hidden;
-  transform-origin:50% 100%; z-index:1;
-  transition:transform .55s var(--spring), box-shadow .35s ease;
-}
-.db-book span{writing-mode:vertical-rl; text-orientation:mixed; font-size:10px; font-weight:700; letter-spacing:.02em; line-height:1.25; margin-top:12px; white-space:nowrap; pointer-events:none}
-.db-book:hover{transform:translateY(-8px) rotate(-1.5deg)}
-.db-book.tilt-l{transform:rotate(-7deg); transform-origin:100% 100%}
-.db-book.tilt-r{transform:rotate(7deg); transform-origin:0% 100%}
-.db-book.is-on{
-  transform:translateY(-22px) scale(1.06); z-index:5;
-  box-shadow:inset -2px 0 3px rgba(0,0,0,.22), 0 24px 30px -16px rgba(0,0,0,.55), 0 0 0 2px var(--accent);
-}
-.db-book.is-on:hover{transform:translateY(-24px) scale(1.06)}
-
-.db-panel{min-width:0}
-.db-title{font-size:17px; font-weight:700; letter-spacing:-.02em; line-height:1.3}
-.db-title span{font-size:12.5px; font-weight:500; color:var(--muted); margin-left:6px}
-.db-stars{display:flex; gap:2px; margin:8px 0 0 -4px}
-.db-star{width:34px; height:34px; padding:0; border:0; border-radius:12px; background:none; display:grid; place-items:center; color:var(--line-2); transition:transform .3s var(--spring), color .2s}
-.db-star svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round}
-.db-star.on{color:var(--gold)}
+/* ---------- 03 BOOK LOG phone demo ---------- */
+.bl-logo{display:inline-flex; align-items:center; gap:.24em; padding:0; border:0; background:none; color:#1b1b1d; font-size:5.5cqw; font-weight:800; letter-spacing:-.02em; line-height:1; white-space:nowrap; transition:gap .55s var(--ease)}
+.bl-logo .blw{display:inline-flex; align-items:baseline}
+.bl-dim{display:inline-block; max-width:3.1em; overflow:hidden; opacity:.55; transition:max-width .55s var(--ease), opacity .3s ease}
+.bl-logo.is-bl{gap:.04em}
+.bl-logo.is-bl .bl-dim{max-width:0; opacity:0}
+.bl-dot{display:inline-block; max-width:0; overflow:hidden; opacity:0; margin:0 -.24em; transition:max-width .5s var(--ease), opacity .3s ease, margin .5s var(--ease)}
+.bl-logo.is-bl .bl-dot{max-width:.42em; opacity:.8; margin:0}
+.db-top{display:flex; align-items:center; justify-content:space-between; gap:2cqw; padding:0 .4cqw}
+.db-tabs{display:flex; align-items:center; gap:3.2cqw; font-size:3.05cqw; font-weight:600; color:var(--ink3)}
+.db-tabs b{position:relative; color:var(--ink); font-weight:700}
+.db-tabs b::after{content:""; position:absolute; left:0; right:0; bottom:-1.1cqw; height:.55cqw; border-radius:999px; background:var(--ink)}
+.db-count{font-family:var(--mono); font-size:2.6cqw; color:var(--ink3)}
+.db-shelf{position:relative; display:flex; align-items:flex-end; justify-content:center; gap:1.5cqw; height:52cqw; padding:0 4cqw 4.4cqw; margin-top:1.4cqw; flex:none}
+.db-board{position:absolute; left:0; right:0; bottom:0; height:2.5cqw; border-radius:1.5cqw; background:linear-gradient(180deg,#f0d7b4,#c99b64); box-shadow:0 3cqw 5cqw -3.4cqw rgba(0,0,0,.45), inset 0 .3cqw 0 rgba(255,255,255,.6)}
+.db-books{display:flex; align-items:flex-end; gap:1.7cqw; position:relative; z-index:1}
+.db-book{position:relative; width:var(--w,8cqw); height:var(--h,42cqw); padding:0; border:0; border-radius:1.2cqw 1.2cqw .6cqw .6cqw; background:linear-gradient(90deg, var(--c2,#223), var(--c,#446) 38%, var(--c,#446) 62%, var(--c2,#223)); color:var(--ink-b,#fff); box-shadow:inset -.6cqw 0 .9cqw rgba(0,0,0,.22), .9cqw 1.8cqw 3cqw -1.5cqw rgba(0,0,0,.4); display:flex; align-items:flex-start; justify-content:center; overflow:hidden; transform-origin:50% 100%; z-index:1; transition:transform .55s var(--spring), box-shadow .35s ease}
+.db-book span{writing-mode:vertical-rl; text-orientation:mixed; font-size:2.5cqw; font-weight:700; letter-spacing:.02em; line-height:1.25; margin-top:3cqw; white-space:nowrap; pointer-events:none}
+.db-book:hover{transform:translateY(-1.4cqw) rotate(-1.5deg)}
+.db-book.tilt-l{transform:rotate(-8deg); transform-origin:100% 100%}
+.db-book.tilt-r{transform:rotate(8deg); transform-origin:0% 100%}
+.db-book.is-on{transform:translateY(-4.2cqw) scale(1.05); z-index:5; box-shadow:inset -.6cqw 0 .9cqw rgba(0,0,0,.22), 0 6cqw 8cqw -4cqw rgba(0,0,0,.55), 0 0 0 .55cqw var(--accent)}
+.db-book.is-on:hover{transform:translateY(-4.6cqw) scale(1.05)}
+.db-card{display:flex; flex-direction:column; gap:1.4cqw; padding:3cqw 3.6cqw 3.2cqw; border-radius:4.4cqw; background:#fff; border:1px solid var(--hair); box-shadow:0 2.2cqw 5.4cqw -3.4cqw rgba(20,20,60,.22); flex:none}
+.db-title{font-size:4.2cqw; font-weight:700; letter-spacing:-.025em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.db-title span{font-size:2.85cqw; font-weight:500; color:var(--ink3); margin-left:1.6cqw}
+.db-stars{display:flex; gap:.4cqw; margin-left:-1.4cqw}
+.db-star{width:8cqw; height:8cqw; padding:0; border:0; border-radius:50%; background:none; display:grid; place-items:center; color:rgba(15,15,30,.2); transition:transform .3s var(--spring), color .2s}
+.db-star svg{width:5cqw; height:5cqw; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round}
+.db-star.on{color:#f5b301}
 .db-star.on svg{fill:currentColor}
-.db-star:hover{transform:scale(1.16)}
+.db-star:hover{transform:scale(1.12)}
 .db-star.pop{animation:starPop .5s var(--spring)}
-.db-progrow{display:flex; align-items:center; gap:14px; margin-top:8px}
-.db-range{
-  -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:30px; background:transparent; cursor:pointer; margin:0;
-  --p:64%;
-}
-.db-range::-webkit-slider-runnable-track{height:8px; border-radius:999px; background:linear-gradient(90deg, var(--accent) var(--p), var(--fill) var(--p))}
-.db-range::-webkit-slider-thumb{
-  -webkit-appearance:none; width:24px; height:24px; margin-top:-8px; border-radius:50%; border:0;
-  background:linear-gradient(180deg,#fff,#eeeef3); box-shadow:0 3px 8px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.06);
-  transition:transform .25s var(--spring);
-}
+.db-progrow{display:flex; align-items:center; gap:2.6cqw}
+.db-range{-webkit-appearance:none; appearance:none; flex:1; min-width:0; height:6.4cqw; background:transparent; margin:0; --p:64%}
+.db-range::-webkit-slider-runnable-track{height:1.8cqw; border-radius:999px; background:linear-gradient(90deg, var(--accent) var(--p), rgba(120,120,128,.16) var(--p))}
+.db-range::-webkit-slider-thumb{-webkit-appearance:none; width:5.4cqw; height:5.4cqw; margin-top:-1.8cqw; border-radius:50%; border:0; background:linear-gradient(180deg,#fff,#eeeef3); box-shadow:0 .7cqw 1.7cqw rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.06); transition:transform .25s var(--spring)}
 .db-range:active::-webkit-slider-thumb{transform:scale(1.16)}
-.db-range::-moz-range-track{height:8px; border-radius:999px; background:var(--fill)}
-.db-range::-moz-range-progress{height:8px; border-radius:999px; background:var(--accent)}
-.db-range::-moz-range-thumb{width:24px; height:24px; border-radius:50%; border:0; background:#fff; box-shadow:0 3px 8px rgba(0,0,0,.28)}
-.db-pct{flex:none; display:inline-flex; align-items:baseline; font-family:var(--mono); font-weight:600; font-size:24px; letter-spacing:-.03em; font-variant-numeric:tabular-nums; line-height:1}
-.db-pct em{font-style:normal; font-size:12px; color:var(--muted); margin-left:2px}
+.db-range::-moz-range-track{height:1.8cqw; border-radius:999px; background:rgba(120,120,128,.16)}
+.db-range::-moz-range-progress{height:1.8cqw; border-radius:999px; background:var(--accent)}
+.db-range::-moz-range-thumb{width:5.4cqw; height:5.4cqw; border-radius:50%; border:0; background:#fff; box-shadow:0 .7cqw 1.7cqw rgba(0,0,0,.28)}
+.db-pct{flex:none; display:inline-flex; align-items:baseline; font-family:var(--mono); font-weight:700; font-size:5.4cqw; letter-spacing:-.03em; font-variant-numeric:tabular-nums; line-height:1}
+.db-pct em{font-style:normal; font-size:3cqw; color:var(--ink3); margin-left:.5cqw}
 .nf{display:inline-flex; height:1em; overflow:hidden; line-height:1}
-.nf-col{display:block; width:.62em; height:1em; overflow:hidden; text-align:center}
+.nf-col{display:block; width:.64em; height:1em; overflow:hidden; text-align:center}
 .nf-col.zero{opacity:0; width:0}
 .nf-strip{display:flex; flex-direction:column; transition:transform .55s var(--ease); will-change:transform}
 .nf-strip span{display:block; height:1em; line-height:1}
-.db-note{margin-top:6px; font-size:11.5px; color:var(--muted)}
+.db-hintline{font-size:2.55cqw; color:var(--ink3); margin-top:-.2cqw}
+.db-more{margin-top:auto; display:flex; flex-direction:column; gap:1.8cqw; padding-bottom:1cqw}
+.db-more-books{display:flex; align-items:flex-end; gap:2cqw; height:23cqw; padding:0 3cqw 2.2cqw; border-radius:3.2cqw; background:rgba(120,120,128,.07); border-bottom:1.1cqw solid #d9b98a}
+.db-mini{display:block; width:var(--w,4.6cqw); height:var(--h,18cqw); border-radius:.7cqw .7cqw .2cqw .2cqw; background:linear-gradient(90deg, var(--c2,#223), var(--c,#446) 38%, var(--c,#446) 62%, var(--c2,#223)); box-shadow:inset -.4cqw 0 .6cqw rgba(0,0,0,.22), .6cqw 1cqw 1.8cqw -1cqw rgba(0,0,0,.4)}
+.db-statline{display:flex; gap:2.2cqw; padding-bottom:1.4cqw; flex:none}
+.db-statline span{flex:1; padding:2.2cqw 2.8cqw; border-radius:3.2cqw; background:rgba(120,120,128,.09); font-size:2.7cqw; color:var(--ink2)}
+.db-statline b{color:var(--ink); font-weight:700}
 
-/* ---- 03 BOOK LOG easter egg chip: BOOK LOG → B·L ---- */
+/* BL mini coverflow inside the BOOK LOG phone */
+.db-bl{display:flex; flex-direction:column; align-items:stretch}
+.db-bl-chip{align-self:center; flex:none; display:inline-flex; align-items:center; gap:1.4cqw; padding:.9cqw 2.6cqw; border-radius:999px; background:#17171c; color:#fff; font-family:var(--mono); font-size:2.35cqw; letter-spacing:.06em}
+.dcf-stage{position:relative; flex:none; height:72cqw; margin-top:1.8cqw; perspective:620px; perspective-origin:50% 40%; overflow:hidden; touch-action:pan-y; user-select:none; -webkit-user-select:none}
+.dcf-track{position:absolute; inset:0; transform-style:preserve-3d}
+.dcf-item{position:absolute; left:50%; top:38%; width:37cqw; height:49cqw; margin:-24.5cqw 0 0 -18.5cqw; padding:0; border:0; background:none; cursor:pointer; transform-origin:50% 50%;
+  transform:translate3d(var(--dx,0cqw), 0, var(--dz,0px)) rotateY(var(--ry,0deg));
+  opacity:var(--op,1); z-index:var(--zi,1);
+  transition:transform .5s cubic-bezier(.22,.8,.25,1), opacity .35s ease, z-index 0s;
+  will-change:transform}
+.dcf-cover{position:absolute; inset:0; border-radius:1.5cqw; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2cqw; text-align:center;
+  background:linear-gradient(160deg, var(--g1,#8a7a4a), var(--g2,#4a3f1f)); color:var(--gi,#fff);
+  box-shadow:0 2.6cqw 6cqw -2.2cqw rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.16);
+  font-weight:800; font-size:6.6cqw; line-height:1.1; letter-spacing:.02em}
+.dcf-cover small{display:block; margin-top:1.4cqw; font-size:2.2cqw; font-weight:600; letter-spacing:0; opacity:.82; word-break:keep-all}
+.dcf-item.is-active .dcf-cover{box-shadow:0 4cqw 8cqw -2.8cqw rgba(0,0,0,.58), inset 0 0 0 1px rgba(255,255,255,.2)}
+.dcf-refl{position:absolute; left:0; right:0; top:calc(100% + .6cqw); height:19cqw; overflow:hidden; pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.42) 0%, rgba(0,0,0,.16) 40%, rgba(0,0,0,0) 96%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.42) 0%, rgba(0,0,0,.16) 40%, rgba(0,0,0,0) 96%);
+}
+.dcf-refl .dcf-cover{position:relative; inset:auto; width:100%; height:49cqw; transform:scaleY(-1)}
+.dcf-meta{display:flex; flex-direction:column; align-items:center; gap:.6cqw; margin-top:1.8cqw; text-align:center; flex:none}
+.dcf-title{font-size:4.3cqw; font-weight:800; letter-spacing:-.025em}
+.dcf-author{font-size:2.85cqw; color:var(--ink2)}
+.dcf-status{display:flex; align-items:center; gap:1.4cqw; font-size:2.6cqw; color:var(--ink2)}
+.dcf-dot{width:1.4cqw; height:1.4cqw; border-radius:50%; background:#e59a1a}
+.dcf-scrub{display:flex; align-items:center; gap:1.8cqw; margin-top:2cqw; padding:1.4cqw 2.4cqw; border-radius:999px; background:#fff; border:1px solid var(--hair); flex:none}
+.dcf-scrub button{flex:none; width:6cqw; height:6cqw; border:0; background:none; display:grid; place-items:center; color:var(--ink2); padding:0}
+.dcf-scrub button svg{width:3cqw; height:3cqw}
+.dcf-scrub button:disabled{opacity:.25}
+.dcf-range{-webkit-appearance:none; appearance:none; flex:1; min-width:0; height:4cqw; background:transparent; margin:0; --p:0%}
+.dcf-range::-webkit-slider-runnable-track{height:1.4cqw; border-radius:999px; background:linear-gradient(90deg, var(--ink) var(--p), rgba(120,120,128,.2) var(--p))}
+.dcf-range::-webkit-slider-thumb{-webkit-appearance:none; width:3.6cqw; height:3.6cqw; margin-top:-1.1cqw; border-radius:50%; background:#fff; border:0; box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.3)}
+.dcf-range::-moz-range-track{height:1.4cqw; border-radius:999px; background:rgba(120,120,128,.2)}
+.dcf-range::-moz-range-thumb{width:3.6cqw; height:3.6cqw; border-radius:50%; background:#fff; border:0}
+.dcf-count{flex:none; font-family:var(--mono); font-size:2.45cqw; color:var(--ink3); font-variant-numeric:tabular-nums}
+
+/* BOOK LOG other tabs */
+.dcal-head{display:flex; align-items:center; justify-content:space-between; padding:0 .4cqw}
+.dcal-head b{font-size:4.2cqw; font-weight:800; letter-spacing:-.02em}
+.dcal-head button{width:7.4cqw; height:7.4cqw; border:0; border-radius:50%; background:#fff; border:1px solid var(--hair); display:grid; place-items:center; color:var(--ink2); padding:0}
+.dcal-head button svg{width:3.2cqw; height:3.2cqw}
+.dcal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:1.2cqw; padding:2.2cqw 2.2cqw 2.6cqw; border-radius:3.8cqw; background:#fff; border:1px solid var(--hair)}
+.dcal-dow{text-align:center; font-size:2.35cqw; font-weight:600; color:var(--ink3); padding-bottom:.6cqw}
+.dcal-cell{position:relative; aspect-ratio:1 / 1.1; border-radius:1.8cqw; background:rgba(120,120,128,.06); display:flex; flex-direction:column; align-items:center; padding-top:.7cqw; font-family:var(--mono); font-size:2.3cqw; color:var(--ink2)}
+.dcal-cell i{display:block; width:70%; height:2.4cqw; border-radius:.7cqw; margin-top:.6cqw; background:var(--gc,transparent)}
+.dcal-cell.today{box-shadow:0 0 0 .5cqw var(--accent)}
+.dcal-day{display:flex; gap:2.8cqw; align-items:center; padding:2.6cqw 3cqw; border-radius:3.6cqw; background:#fff; border:1px solid var(--hair)}
+.dcal-cover{flex:none; width:8.4cqw; height:12cqw; border-radius:.9cqw; background:linear-gradient(160deg,#2f5a7c,#16324a); box-shadow:0 1.4cqw 2.6cqw -1.2cqw rgba(0,0,0,.4)}
+.dcal-day b{display:block; font-size:3.3cqw; font-weight:700}
+.dcal-day small{font-size:2.55cqw; color:var(--ink3)}
+.dmemo-card{display:flex; flex-direction:column; gap:1.2cqw; padding:2.8cqw 3.2cqw; border-radius:3.6cqw; background:#fff; border:1px solid var(--hair)}
+.dmemo-top{display:flex; align-items:center; gap:1.8cqw; font-size:2.6cqw; font-weight:700; color:var(--ink2)}
+.dmemo-top span{font-family:var(--mono); font-size:2.35cqw; color:var(--ink3); margin-left:auto}
+.dmemo-card p{font-size:3cqw; line-height:1.55; color:var(--ink2); word-break:keep-all}
+.db-wish{display:flex; align-items:center; gap:2.6cqw; padding:2.4cqw 2.8cqw; border-radius:3.4cqw; background:#fff; border:1px solid var(--hair)}
+.db-wish i{flex:none; width:5.4cqw; height:8.4cqw; border-radius:.8cqw; background:linear-gradient(160deg, var(--g1,#8a7a4a), var(--g2,#4a3f1f))}
+.db-wish b{display:block; font-size:3.2cqw; font-weight:700}
+.db-wish small{font-size:2.5cqw; color:var(--ink3)}
+.db-wish span{margin-left:auto; font-family:var(--mono); font-size:2.5cqw; color:var(--accent)}
+.db-setrow{display:flex; align-items:center; gap:2.4cqw; padding:2.6cqw 3cqw; border-radius:3.4cqw; background:#fff; border:1px solid var(--hair); font-size:3.1cqw; font-weight:600; color:var(--ink)}
+.db-setrow small{margin-left:auto; font-weight:500; font-size:2.5cqw; color:var(--ink3)}
+.db-setrow svg{width:4cqw; height:4cqw; color:var(--ink2); flex:none}
+
+/* ---------- 03 BOOK LOG easter egg chip: BOOK LOG → B·L ---------- */
 .egg{
   position:relative; display:flex; align-items:center; gap:12px; width:100%; margin-top:14px;
   padding:13px 18px; border-radius:20px; border:1px solid var(--line); background:var(--glass-2);
@@ -1053,6 +1201,94 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
   .js .reveal{opacity:1 !important; transform:none !important}
   body::before{animation:none}
 }
+/* =========================================================
+   Sunny-side polish — soft paper & glass, pastel index chips,
+   pure-CSS micro interactions (shimmer, spring taps, icon motion)
+   ========================================================= */
+:root{
+  --bg:#f6f5f1;
+  --bg-2:#fbfaf7;
+  --line:rgba(40,32,18,.075);
+  --line-2:rgba(40,32,18,.14);
+  --glass:rgba(255,253,248,.6);
+  --glass-2:rgba(255,253,248,.76);
+  --glass-3:rgba(255,254,250,.92);
+  --glass-edge:rgba(255,255,255,.96);
+}
+html[data-theme="dark"]{
+  --line:rgba(255,255,255,.1);
+  --line-2:rgba(255,255,255,.18);
+}
+/* faint paper grain over the ambient field */
+body::after{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+  background-image:radial-gradient(rgba(60,45,20,.05) .7px, transparent .8px);
+  background-size:6px 6px;
+}
+html[data-theme="dark"] body::after{opacity:.22; background-image:radial-gradient(rgba(255,255,255,.06) .7px, transparent .8px)}
+
+/* pastel index chips */
+.ic-num{padding:4px 10px; border-radius:999px; background:var(--accent-soft); letter-spacing:.08em}
+.acc-num{padding:2px 8px; border-radius:999px; background:var(--accent-soft); letter-spacing:.08em}
+.p-num{border-radius:999px}
+.ic-tag{background:var(--glass-3); border:1px solid var(--line)}
+
+/* Magic UI-ish shimmer sweep + glow on primary buttons */
+.btn-primary{position:relative; overflow:hidden; isolation:isolate}
+.btn-primary::after{
+  content:""; position:absolute; top:-60%; bottom:-60%; left:-70%; width:45%; z-index:-1;
+  background:linear-gradient(105deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0));
+  transform:skewX(-18deg); transition:left .75s var(--ease); pointer-events:none;
+}
+.btn-primary:hover::after{left:130%}
+.btn-glass:hover, .btn-ghost:hover{box-shadow:0 14px 30px -18px rgba(40,60,140,.35), 0 0 0 1px var(--glass-ring)}
+.cmd-btn:hover, .to-top:hover{box-shadow:0 12px 26px -18px rgba(40,60,140,.42)}
+.index-card:hover{box-shadow:var(--glass-shadow), 0 0 0 1px var(--glass-ring), 0 22px 46px -28px var(--accent, var(--a-archive))}
+
+/* icon hover motion + springy taps */
+.ic-ico svg{transition:transform .45s var(--spring)}
+.index-card:hover .ic-ico svg{transform:scale(1.12) rotate(-6deg)}
+.index-card:active{transform:translateY(-1px) scale(.985)}
+.tab svg{transition:transform .35s var(--spring)}
+.tab:hover svg{transform:translateY(-1.5px) scale(1.08)}
+.tab:active svg{transform:scale(.86)}
+.b-ico svg{transition:transform .45s var(--spring)}
+.b-card:hover .b-ico svg{transform:scale(1.12) rotate(-5deg)}
+.car-btn svg{transition:transform .3s var(--spring)}
+.car-btn:hover svg{transform:scale(1.1)}
+.car-btn:active svg{transform:scale(.86)}
+.to-top:hover svg{animation:iconHop .5s var(--spring)}
+@keyframes iconHop{0%{transform:translateY(0)} 45%{transform:translateY(-3px)} 100%{transform:translateY(0)}}
+.acc-btn:active .acc-chev{transform:scale(.88)}
+.acc-item.open .acc-btn:active .acc-chev{transform:rotate(180deg) scale(.88)}
+
+/* phone demo micro interactions */
+.dtab, .da-date, .da-song, .db-book, .dv-line, .db-star, .dv-star, .dhead-ic, .dcf-scrub button, .dhead-b{
+  -webkit-tap-highlight-color:transparent;
+}
+.dhead-ic{transition:transform .35s var(--spring)}
+.dhead-ic:active{transform:scale(.86)}
+.da-date:active{transform:translateY(0) scale(.95)}
+.da-song:active{transform:scale(.985)}
+.db-book:active{transform:translateY(-2.6cqw) scale(1.02)}
+.dv-line:active{transform:scale(.985)}
+.dv-cbtn{transition:transform .3s var(--spring)}
+.dv-cbtn:active{transform:scale(.86)}
+.db-star:active{transform:scale(.85)}
+.dv-star:active{transform:scale(.85)}
+.dcf-scrub button{transition:transform .3s var(--spring), opacity .2s}
+.dcf-scrub button:active{transform:scale(.85)}
+.dp-row{transition:transform .35s var(--spring), box-shadow .3s}
+.dp-row:hover{transform:translateY(-1px); box-shadow:0 3cqw 6cqw -4cqw rgba(20,20,60,.25)}
+.dp-card{transition:transform .35s var(--spring), box-shadow .3s}
+.dp-card:hover{transform:translateY(-2px); box-shadow:0 3cqw 6cqw -4.4cqw rgba(20,20,60,.28)}
+.db-mini{transition:transform .45s var(--spring)}
+.db-more-books:hover .db-mini{transform:translateY(-1.2cqw)}
+.db-more-books:hover .db-mini:nth-child(2n){transform:translateY(-2cqw) rotate(-1.5deg)}
+.demo-hints li{transition:transform .35s var(--spring), border-color .3s}
+.demo-hints li:hover{transform:translateX(3px); border-color:var(--line-2)}
+@media (max-width:900px){ .demo-hints li:hover{transform:translateY(-2px)} }
+
 </style>
 </head>
 <body>
@@ -1106,35 +1342,48 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
         </div>
       </div>
 
-      <div class="showcase" id="showcase" aria-label="세 앱의 실제 화면 미리보기">
+      <div class="showcase" id="showcase" aria-label="세 앱의 실제 화면 미리보기 — 좌우로 넘겨 보세요">
         <span class="hs-tag hs-tag-a" aria-hidden="true"><i></i>LIVE 편성 · 23,221건</span>
         <span class="hs-tag hs-tag-b" aria-hidden="true"><i></i>타임싱크 가사</span>
         <span class="hs-tag hs-tag-c" aria-hidden="true"><i></i>실측 책등 선반</span>
 
-        <button class="hero-phone l" type="button" data-goto="voice" aria-label="NIJI VOICE 쇼케이스 열기">
-          <span class="phone">
-            <span class="screen">
-              <span class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="island"></span><span class="sb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
-              <img src="img/voice_player.jpg" width="600" height="1298" alt="NIJI VOICE 재생 화면 — 타임싱크 가사와 줄별 메모">
-            </span>
-          </span>
-        </button>
-        <button class="hero-phone r" type="button" data-goto="booklog" aria-label="BOOK LOG 쇼케이스 열기">
-          <span class="phone">
-            <span class="screen">
-              <span class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="island"></span><span class="sb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
-              <img src="img/booklog_shelf.jpg" width="600" height="1298" alt="BOOK LOG 책장 — 실측 두께로 꽂힌 나무 선반">
-            </span>
-          </span>
-        </button>
-        <button class="hero-phone c" type="button" data-goto="archive" aria-label="NIJI ARCHIVE 쇼케이스 열기">
-          <span class="phone">
-            <span class="screen">
-              <span class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="island"></span><span class="sb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
-              <img src="img/archive_calendar.jpg" width="600" height="1298" alt="NIJI ARCHIVE 방송 달력 — LIVE·예정 편성">
-            </span>
-          </span>
-        </button>
+        <div class="hero-cf" data-hero-cf>
+          <div class="hero-cf-track">
+            <button class="hero-phone" type="button" data-hero-item data-hero-app="voice" aria-label="NIJI VOICE 미리보기">
+              <span class="phone">
+                <span class="screen">
+                  <span class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="island"></span><span class="sb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
+                  <img src="img/voice_player.jpg" width="600" height="1298" alt="NIJI VOICE 재생 화면 — 타임싱크 가사와 줄별 메모">
+                </span>
+              </span>
+              <span class="hero-refl" aria-hidden="true"></span>
+            </button>
+            <button class="hero-phone" type="button" data-hero-item data-hero-app="archive" aria-label="NIJI ARCHIVE 미리보기">
+              <span class="phone">
+                <span class="screen">
+                  <span class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="island"></span><span class="sb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
+                  <img src="img/archive_calendar.jpg" width="600" height="1298" alt="NIJI ARCHIVE 방송 달력 — LIVE·예정 편성">
+                </span>
+              </span>
+              <span class="hero-refl" aria-hidden="true"></span>
+            </button>
+            <button class="hero-phone" type="button" data-hero-item data-hero-app="booklog" aria-label="BOOK LOG 미리보기">
+              <span class="phone">
+                <span class="screen">
+                  <span class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="island"></span><span class="sb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
+                  <img src="img/booklog_shelf.jpg" width="600" height="1298" alt="BOOK LOG 책장 — 실측 두께로 꽂힌 나무 선반">
+                </span>
+              </span>
+              <span class="hero-refl" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-cf-dots" data-hero-dots role="group" aria-label="미리보기 앱 선택">
+          <button class="hero-cf-dot" type="button" data-hero-dot="0" aria-label="NIJI VOICE 앞으로" style="--accent:var(--a-voice)"></button>
+          <button class="hero-cf-dot" type="button" data-hero-dot="1" aria-label="NIJI ARCHIVE 앞으로" style="--accent:var(--a-archive)"></button>
+          <button class="hero-cf-dot" type="button" data-hero-dot="2" aria-label="BOOK LOG 앞으로" style="--accent:var(--a-book)"></button>
+        </div>
       </div>
     </div>
   </div>
@@ -1254,38 +1503,133 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
       </div>
 
       <div class="demo demo-archive is-playing" data-demo="archive">
-        <div class="demo-head">
-          <span class="demo-badge"><i></i>미니 데모</span>
-          <span class="demo-title">편성 달력 → 세트리스트 재생</span>
-          <span class="demo-hint">날짜를 누르거나 재생 버튼을 눌러 보세요</span>
-        </div>
-        <div class="da-body">
-          <div class="da-cal">
-            <div class="da-days" role="group" aria-label="날짜 선택">
-              <button class="da-day has" type="button" data-day="0" aria-pressed="false"><em>수</em><b>23</b><i></i></button>
-              <button class="da-day has is-on" type="button" data-day="1" aria-pressed="true"><em>목</em><b>24</b><i></i></button>
-              <button class="da-day has" type="button" data-day="2" aria-pressed="false"><em>금</em><b>25</b><i></i></button>
-              <button class="da-day" type="button" data-day="3" aria-pressed="false"><em>토</em><b>26</b><i></i></button>
-              <button class="da-day" type="button" data-day="4" aria-pressed="false"><em>일</em><b>27</b><i></i></button>
-            </div>
-            <div class="da-feed" data-feed aria-live="polite">
-              <div class="da-feed-top"><span class="da-kind live" data-kind><i></i><span data-kind-t>LIVE</span></span><span data-who>마나</span></div>
-              <div class="da-feed-title" data-title>사에키 잇테츠 컬래버 대담</div>
-              <div class="da-feed-meta" data-meta>PM 8:30</div>
-            </div>
+        <div class="demo-grid">
+          <div class="demo-guide">
+            <span class="demo-badge"><i></i>미니 데모 · 아이폰 실구동</span>
+            <h4 class="demo-title">편성 달력 → 세트리스트 재생</h4>
+            <p class="demo-sub">오른쪽 아이폰 화면은 실제 NIJI ARCHIVE UI를 그대로 옮긴 미니 앱입니다. 손가락으로 직접 눌러 보세요.</p>
+            <ul class="demo-hints">
+              <li><span class="hn">01</span><span><b>날짜 칩 23~27</b>을 누르면 LIVE · 예정 카드가 바뀝니다</span></li>
+              <li><span class="hn">02</span><span><b>세트리스트 곡</b>을 누르면 곡이 바뀌고 재생 · 일시정지 · 진행 바가 움직입니다</span></li>
+              <li><span class="hn">03</span><span><b>하단 5탭</b> 방송 · 리스트 · 보관함 · 스크랩 · 가계부가 실제로 전환됩니다</span></li>
+            </ul>
+            <span class="demo-live"><i></i>10분 주기 편성 수집 · 35개 채널</span>
           </div>
-          <div class="da-player">
-            <button class="da-play" type="button" data-play aria-label="일시정지" aria-pressed="true">
-              <svg class="dai-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
-              <svg class="dai-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 5h3.2v14H7.5zM13.3 5h3.2v14h-3.2z"/></svg>
-            </button>
-            <div class="da-list">
-              <button class="da-song is-on" type="button" data-song="0">オリオンをなぞる <span>UNISON SQUARE GARDEN</span></button>
-              <button class="da-song" type="button" data-song="1">ヒーローズギア <span>伊波ライ 외</span></button>
-              <button class="da-song" type="button" data-song="2">花が落ちたので、 <span>一二三 · 緋八マナ</span></button>
-              <button class="da-song" type="button" data-song="3">fus <span>R Sound Design · 緋八マナ</span></button>
-              <div class="da-bar"><i data-bar></i></div>
-              <div class="da-times"><span data-cur>0:00</span><span data-tot>3:52</span></div>
+          <div class="demo-stage">
+            <div class="dphone">
+              <div class="phone">
+                <div class="dscreen demo-archive-screen">
+                  <span class="dsb" aria-hidden="true"><span class="dsb-t">9:41</span><span class="island"></span><span class="dsb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
+
+                  <header class="dhead">
+                    <span class="davatar" aria-hidden="true">N</span>
+                    <b class="dhead-title">NIJI ARCHIVE</b>
+                    <span class="dhead-ic dhead-sp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 11a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/></svg></span>
+                    <span class="dhead-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></span>
+                  </header>
+
+                  <div class="dbody">
+                    <div class="dpanel is-on" data-dpanel="feed">
+                      <div class="da-dates" role="group" aria-label="날짜 선택">
+                        <button class="da-date has" type="button" data-day="0" aria-pressed="false"><em>수</em><b>23</b><i></i></button>
+                        <button class="da-date has is-on" type="button" data-day="1" aria-pressed="true"><em>목</em><b>24</b><i></i></button>
+                        <button class="da-date has" type="button" data-day="2" aria-pressed="false"><em>금</em><b>25</b><i></i></button>
+                        <button class="da-date" type="button" data-day="3" aria-pressed="false"><em>토</em><b>26</b><i></i></button>
+                        <button class="da-date" type="button" data-day="4" aria-pressed="false"><em>일</em><b>27</b><i></i></button>
+                      </div>
+                      <div class="da-feed" data-feed aria-live="polite">
+                        <div class="da-feed-top"><span class="da-kind live" data-kind><i></i><span data-kind-t>LIVE</span></span><span data-who>마나</span></div>
+                        <div class="da-feed-title" data-title>사에키 잇테츠 컬래버 대담</div>
+                        <div class="da-feed-meta" data-meta>PM 8:30 · LIVE</div>
+                      </div>
+                      <div class="da-sec"><b>오늘의 세트리스트</b><span>4곡</span></div>
+                      <div class="da-list">
+                        <button class="da-song is-on" type="button" data-song="0"><span class="da-n">01</span><span class="da-t">オリオンをなぞる<small>UNISON SQUARE GARDEN</small></span><span class="da-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+                        <button class="da-song" type="button" data-song="1"><span class="da-n">02</span><span class="da-t">ヒーローズギア<small>伊波ライ 외</small></span><span class="da-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+                        <button class="da-song" type="button" data-song="2"><span class="da-n">03</span><span class="da-t">花が落ちたので、<small>一二三 · 緋八マナ</small></span><span class="da-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+                        <button class="da-song" type="button" data-song="3"><span class="da-n">04</span><span class="da-t">fus<small>R Sound Design · 緋八マナ</small></span><span class="da-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+                      </div>
+                      <div class="da-player">
+                        <button class="da-play" type="button" data-play aria-label="일시정지" aria-pressed="true">
+                          <svg class="dai-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+                          <svg class="dai-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 5h3.2v14H7.5zM13.3 5h3.2v14h-3.2z"/></svg>
+                        </button>
+                        <div class="da-pbody">
+                          <div class="da-prow">
+                            <span class="da-pnow" data-now>オリオンをなぞる</span>
+                            <span class="da-times"><span data-cur>0:00</span><span>/</span><span data-tot>3:52</span></span>
+                          </div>
+                          <div class="da-bar"><i data-bar></i></div>
+                        </div>
+                      </div>
+                      <div class="da-foot">
+                        <div class="da-strip"><span class="da-strip-dot" aria-hidden="true"></span><b>히바치 마나 데뷔</b><span>(2023.03.30)</span><em>D+1,366</em></div>
+                        <div class="da-sec"><b>12월 목록</b><span>30건</span></div>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="list" hidden>
+                      <div class="dp-head"><h5>세트리스트</h5><span>8,584곡</span></div>
+                      <div class="dp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>곡 · 라이버 · 방송 검색</span></div>
+                      <div class="da-sec"><b>최근 추가</b><span>업데이트</span></div>
+                      <div class="dp-rows">
+                        <div class="dp-row"><span class="dp-n">01</span><span class="dp-t">フォニイ<small>ツミキ · 緋八マナ</small></span><span class="dp-badge acc">4회</span></div>
+                        <div class="dp-row"><span class="dp-n">02</span><span class="dp-t">花が落ちたので、<small>一二三 · 緋八マナ</small></span><span class="dp-badge">2회</span></div>
+                        <div class="dp-row"><span class="dp-n">03</span><span class="dp-t">オリオンをなぞる<small>UNISON SQUARE GARDEN</small></span><span class="dp-badge">3회</span></div>
+                        <div class="dp-row"><span class="dp-n">04</span><span class="dp-t">ヒーローズギア<small>伊波ライ 외</small></span><span class="dp-badge">1회</span></div>
+                        <div class="dp-row"><span class="dp-n">05</span><span class="dp-t">fus<small>R Sound Design · 緋八マナ</small></span><span class="dp-badge">1회</span></div>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="library" hidden>
+                      <div class="dp-head"><h5>보관함</h5><span>Google Drive 백업</span></div>
+                      <div class="dp-cards">
+                        <div class="dp-card"><b>시리즈</b><span>12개 묶음</span><small>시리즈별로 이어 보기</small></div>
+                        <div class="dp-card"><b>태그</b><span>24개</span><small>#컬래버 #노래 #생일</small></div>
+                        <div class="dp-card wide"><b>공용 요약 문서</b><span>2,724건</span><small>내 요약은 내 드라이브에</small></div>
+                      </div>
+                      <div class="da-sec"><b>최근 스크랩한 시리즈</b><span>보기</span></div>
+                      <div class="dp-rows">
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">사에키 잇테츠 컬래버 대담<small>2026.12.24 · 마나</small></span><span class="dp-badge">2화</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">미정 크리스마스 방송<small>2026.12.25 예정</small></span><span class="dp-badge">예정</span></div>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="scrap" hidden>
+                      <div class="dp-head"><h5>스크랩</h5><span>X · 24건</span></div>
+                      <div class="dp-quote">
+                        <div class="dp-quote-h"><span class="dp-x" aria-hidden="true">X</span><small>@fan_archive · 12.24</small></div>
+                        <p>「今日の歌枠、オリオンをなぞる最高だった」 — 세트리스트 0:42 구간으로 저장됨</p>
+                      </div>
+                      <div class="dp-quote">
+                        <div class="dp-quote-h"><span class="dp-x" aria-hidden="true">X</span><small>@memo_kr · 12.23</small></div>
+                        <p>「花が落ちたので、の歌詞が良すぎる」 — 花が落ちたので、 카드에 연결</p>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="ledger" hidden>
+                      <div class="dp-head"><h5>굿즈 가계부</h5><span>2026.12</span></div>
+                      <div class="dp-total"><small>이번 달 지출</small><b>¥12,480 <em>· ₩118,000</em></b></div>
+                      <div class="dp-rows">
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">스토어 굿즈<small>12.24 · 마나</small></span><span class="dp-amt">¥7,980</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">보이스 CD<small>12.18 · 유닛 분할</small></span><span class="dp-amt">¥3,300</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">캔뱃지 2개<small>12.09 · 메루카리</small></span><span class="dp-amt">¥1,200</span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <nav class="dtabbar" aria-label="NIJI ARCHIVE 하단 탭">
+                    <button class="dtab is-on" type="button" data-dtab="feed" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>방송</span></button>
+                    <button class="dtab" type="button" data-dtab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 9 5-9 5-9-5 9-5Z"/><path d="m3.5 13.5 8.5 4.7 8.5-4.7"/></svg><span>리스트</span></button>
+                    <button class="dtab" type="button" data-dtab="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v4H4zM5.5 8v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8M10 12h4"/></svg><span>보관함</span></button>
+                    <button class="dtab" type="button" data-dtab="scrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.4l-5.4 2.9 1.1-6.1L3.2 9.9l6.1-.8L12 3.5Z"/></svg><span>스크랩</span></button>
+                    <button class="dtab" type="button" data-dtab="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></svg><span>가계부</span></button>
+                  </nav>
+
+                  <span class="dhome" aria-hidden="true"></span>
+                  <span class="dgloss" aria-hidden="true"></span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1415,45 +1759,131 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
       </div>
       <p class="gallery-note">※ NIJI VOICE 화면은 샘플 데이터로 캡처했습니다.</p>
 
-      <div class="demo demo-voice" data-demo="voice">
-        <div class="demo-head">
-          <span class="demo-badge"><i></i>미니 데모</span>
-          <span class="demo-title">타임싱크 가사 · 미니 플레이어</span>
-          <span class="demo-hint">재생을 멈추거나 가사 줄 · 별을 눌러 보세요</span>
-        </div>
-        <div class="dv-body is-playing" data-dv>
-          <div class="dv">
-            <div class="dv-card">
-              <span class="dv-cover" aria-hidden="true"></span>
-              <div class="dv-meta">
-                <h4>ちょっかいボイス (EX)</h4>
-                <p>緋八マナ <span class="dv-tag">#2026</span><span class="dv-tag">#EX</span></p>
-              </div>
-              <button class="dv-star" type="button" data-star aria-pressed="false" aria-label="즐겨찾기">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg>
-              </button>
-            </div>
-            <div class="dv-lyrics" data-lyrics>
-              <div class="dv-track" data-track>
-                <button class="dv-line" type="button"><b>ちょっかい、かけてもいい？</b><span>짓궂게 굴어도 돼?</span></button>
-                <button class="dv-line is-on" type="button"><b>今日はありがとう。とても楽しかったよ。</b><span>오늘 고마웠어. 정말 즐거웠어.</span></button>
-                <button class="dv-line" type="button"><b>また明日も、呼んでくれる？</b><span>내일도 또 불러 줄래?</span></button>
-                <button class="dv-line" type="button"><b>じゃあね、ばいばい！</b><span>그럼 안녕, 바이바이!</span></button>
+      <div class="demo demo-voice is-playing" data-demo="voice">
+        <div class="demo-grid">
+          <div class="demo-guide">
+            <span class="demo-badge"><i></i>미니 데모 · 아이폰 실구동</span>
+            <h4 class="demo-title">타임싱크 가사 · 미니 플레이어</h4>
+            <p class="demo-sub">오른쪽 아이폰 화면은 실제 NIJI VOICE 재생 화면을 그대로 옮긴 미니 앱입니다.</p>
+            <ul class="demo-hints">
+              <li><span class="hn">01</span><span><b>가사 줄</b>을 누르면 그 시각으로 점프하고 재생이 이어집니다</span></li>
+              <li><span class="hn">02</span><span><b>커버 · 제목 · 즐겨찾기 별</b>과 재생 · 일시정지 · 진행 바가 살아 있습니다</span></li>
+              <li><span class="hn">03</span><span><b>하단 5탭</b> 선택 · 모아보기 · 보관함 · 메모 · 자막이 실제로 전환됩니다</span></li>
+            </ul>
+            <span class="demo-live"><i></i>드라이브 목차 · <b class="count" data-count="379">379</b>곡 · <b class="count" data-count="169">169</b>폴더</span>
+          </div>
+          <div class="demo-stage">
+            <div class="dphone">
+              <div class="phone">
+                <div class="dscreen demo-voice-screen" data-dv>
+                  <span class="dsb" aria-hidden="true"><span class="dsb-t">9:41</span><span class="island"></span><span class="dsb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
+
+                  <header class="dhead">
+                    <b class="dhead-title">NIJI VOICE</b>
+                    <span class="dhead-sort dhead-sp" aria-hidden="true">緋八マナ<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+                  </header>
+
+                  <div class="dbody">
+                    <div class="dpanel is-on" data-dpanel="player">
+                      <div class="dv-coverwrap"><span class="dv-cover" aria-hidden="true"></span></div>
+                      <div class="dv-title-row">
+                        <span class="dv-no">No.01</span>
+                        <span class="dv-name">ちょっかいボイス (EX)</span>
+                        <button class="dv-star" type="button" data-star aria-pressed="false" aria-label="즐겨찾기">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg>
+                        </button>
+                      </div>
+                      <div class="dv-tags"><span class="dv-tag">緋八マナ</span><span class="dv-tag p">#2026</span><span class="dv-tag p">#EX</span></div>
+                      <div class="dv-progrow">
+                        <div class="dv-prog"><i data-dvbar></i></div>
+                        <span class="dv-time" data-dvtime>0:07</span>
+                        <span class="dv-time">0:30</span>
+                      </div>
+                      <div class="dv-ctrls">
+                        <button class="dv-cbtn" type="button" aria-label="셔플" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3.6l8.8 10H20M20 7h-3.6l-2 2.3M4 17h3.6l2-2.3M18 4l2 3-2 3M18 14l2 3-2 3"/></svg></button>
+                        <button class="dv-cbtn" type="button" data-dv-prev aria-label="이전 가사 줄"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 6h2v12H7zM19 6l-9 6 9 6V6Z"/></svg></button>
+                        <button class="dv-pp" type="button" data-dvpp aria-label="일시정지" aria-pressed="true">
+                          <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+                          <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 5h3.2v14H7.5zM13.3 5h3.2v14h-3.2z"/></svg>
+                        </button>
+                        <button class="dv-cbtn" type="button" data-dv-next aria-label="다음 가사 줄"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 6h2v12h-2zM5 6l9 6-9 6V6Z"/></svg></button>
+                        <button class="dv-cbtn" type="button" aria-label="구간 반복" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4l3 3-3 3M20 7H8a4 4 0 0 0-4 4M7 20l-3-3 3-3M4 17h12a4 4 0 0 0 4-4"/></svg></button>
+                      </div>
+                      <div class="dv-lyrics" data-lyrics>
+                        <div class="dv-track" data-track>
+                          <button class="dv-line" type="button" data-start="0"><b>ちょっかい、かけてもいい？</b><span>짓궂게 굴어도 돼?</span></button>
+                          <button class="dv-line is-on" type="button" data-start="7"><b>今日はありがとう。とても楽しかったよ。</b><span>오늘 고마웠어. 정말 즐거웠어.</span></button>
+                          <button class="dv-line" type="button" data-start="15"><b>また明日も、呼んでくれる？</b><span>내일도 또 불러 줄래?</span></button>
+                          <button class="dv-line" type="button" data-start="22"><b>じゃあね、ばいばい！</b><span>그럼 안녕, 바이바이!</span></button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="collection" hidden>
+                      <div class="dp-head"><h5>모아보기</h5><span>선택</span></div>
+                      <div class="dp-cards">
+                        <div class="dp-card"><b>緋八マナ</b><span>128곡</span><small>2024 · 2025 · 2026</small></div>
+                        <div class="dp-card"><b>카나에</b><span>64곡</span><small>2024 · 2025</small></div>
+                        <div class="dp-card"><b>타이가</b><span>42곡</span><small>2025 · 2026</small></div>
+                        <div class="dp-card"><b>하루</b><span>31곡</span><small>2025 · 2026</small></div>
+                      </div>
+                      <div class="da-sec"><b>연도별</b><span>전체</span></div>
+                      <div class="dp-rows">
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">2026<small>EX · 보이스 · 드라마</small></span><span class="dp-badge acc">132곡</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">2025<small>시즌 보이스</small></span><span class="dp-badge">141곡</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">2024<small>데뷔 보이스</small></span><span class="dp-badge">106곡</span></div>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="library" hidden>
+                      <div class="dp-head"><h5>보관함</h5><span>드라이브 폴더</span></div>
+                      <div class="dp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>폴더 · 태그 · 즐겨찾기</span></div>
+                      <div class="dp-rows">
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">EX 보이스<small>169폴더 · 379곡</small></span><span class="dp-badge">오프라인 3</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">즐겨찾기<small>별표한 보이스</small></span><span class="dp-badge">12곡</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">재생목록<small>내가 만든 목록</small></span><span class="dp-badge">4개</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">최근 재생<small>오늘 · 3곡</small></span><span class="dp-badge">기록</span></div>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="memo" hidden>
+                      <div class="dp-head"><h5>타임스탬프 메모</h5><span>공유 JSON</span></div>
+                      <div class="dp-quote">
+                        <div class="dp-quote-h"><span class="dp-n">0:07</span><small>나 · 오늘</small><span class="dp-badge acc">NEW</span></div>
+                        <p>ここ、声がちょっと低くて最高。何回も聴きたい。</p>
+                      </div>
+                      <div class="dp-quote">
+                        <div class="dp-quote-h"><span class="dp-n">0:22</span><small>지은 · 어제</small></div>
+                        <p>ばいばい の言い方がかわいい。タイムスタンプ残しておく。</p>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="subs" hidden>
+                      <div class="dp-head"><h5>자막</h5><span>일본어 · 한국어</span></div>
+                      <div class="dp-rows">
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">日本語 原文<small>ID3v2 USLT · 4줄</small></span><span class="dp-badge acc">표시 중</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">한국어 翻訳<small>줄별 타임싱크</small></span><span class="dp-badge acc">표시 중</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">A–B 구간 반복<small>구간을 잡아 반복</small></span><span class="dp-badge">꺼짐</span></div>
+                        <div class="dp-row"><span class="dp-dot"></span><span class="dp-t">취침 타이머<small>30분 뒤 정지</small></span><span class="dp-badge">꺼짐</span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <nav class="dtabbar" aria-label="NIJI VOICE 하단 탭">
+                    <button class="dtab is-on" type="button" data-dtab="player" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>선택</span></button>
+                    <button class="dtab" type="button" data-dtab="collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>모아보기</span></button>
+                    <button class="dtab" type="button" data-dtab="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v4H4zM5.5 8v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8M10 12h4"/></svg><span>보관함</span></button>
+                    <button class="dtab" type="button" data-dtab="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg><span>메모</span></button>
+                    <button class="dtab" type="button" data-dtab="subs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h4M13 14h4"/></svg><span>자막</span></button>
+                  </nav>
+
+                  <span class="dhome" aria-hidden="true"></span>
+                  <span class="dgloss" aria-hidden="true"></span>
+                </div>
               </div>
             </div>
           </div>
-          <div class="dv-pill">
-            <button class="dv-pp" type="button" data-dvpp aria-label="일시정지" aria-pressed="true">
-              <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
-              <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 5h3.2v14H7.5zM13.3 5h3.2v14h-3.2z"/></svg>
-            </button>
-            <span class="dv-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            <div class="dv-prog"><i data-dvbar></i></div>
-            <span class="dv-time" data-dvtime>0:11</span>
-            <span class="dv-chip">A–B</span><span class="dv-chip">1.0×</span>
-          </div>
         </div>
-        <p class="db-note">드라이브 목차 · <b class="count" data-count="379">379</b>곡 · <b class="count" data-count="169">169</b>폴더</p>
       </div>
 
       <div class="acc">
@@ -1588,35 +2018,147 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
       <p class="gallery-note">※ 공개 시드 도서 10권 기준 화면입니다.</p>
 
       <div class="demo demo-book" data-demo="booklog">
-        <div class="demo-head">
-          <span class="demo-badge"><i></i>미니 데모</span>
-          <span class="demo-title">실측 책등 선반 · 별점 · 진행률</span>
-          <span class="demo-hint">책등을 누르고 별점 · 슬라이더를 움직여 보세요</span>
-        </div>
-        <div class="db" data-db>
-          <div class="db-shelf">
-            <div class="db-books" role="group" aria-label="책 선택">
-              <button class="db-book" type="button" data-book="0" style="--w:30px;--h:168px;--c:#2a3a26;--c2:#131d11;--ink:#f2b85c"><span>소년이 온다</span></button>
-              <button class="db-book tilt-l" type="button" data-book="1" style="--w:24px;--h:148px;--c:#12907e;--c2:#0a5a4f;--ink:#ffffff"><span>여행의 이유</span></button>
-              <button class="db-book is-on" type="button" data-book="2" style="--w:28px;--h:160px;--c:#2f5a7c;--c2:#16324a;--ink:#eaf3ff"><span>급류</span></button>
-              <button class="db-book tilt-r" type="button" data-book="3" style="--w:23px;--h:144px;--c:#f6e8d5;--c2:#e3cfb4;--ink:#b8433f"><span>아몬드</span></button>
-            </div>
-            <span class="db-board" aria-hidden="true"></span>
+        <div class="demo-grid">
+          <div class="demo-guide">
+            <span class="demo-badge"><i></i>미니 데모 · 아이폰 실구동</span>
+            <h4 class="demo-title">실측 책등 선반 · 별점 · 진행률</h4>
+            <p class="demo-sub">오른쪽 아이폰 화면은 실제 BOOK LOG 화면을 그대로 옮긴 미니 앱입니다.</p>
+            <ul class="demo-hints">
+              <li><span class="hn">01</span><span><b>상단 BOOK LOG 로고</b>를 누르면 <b>B·L</b>로 접히며 리디로그 3D 커버플로우 미니 프리뷰로 전환됩니다</span></li>
+              <li><span class="hn">02</span><span><b>책등</b>을 누르면 기울어지고 상세 카드가 갱신됩니다</span></li>
+              <li><span class="hn">03</span><span><b>별점 1~5</b> 탭 · <b>진행률 슬라이더</b> 드래그 → 숫자가 굴러갑니다</span></li>
+              <li><span class="hn">04</span><span><b>하단 5탭</b> 책장 · 달력 · 메모 · 위시 · 설정이 전환됩니다</span></li>
+            </ul>
+            <span class="demo-live"><i></i>YES24 실측 높이 · 두께(mm)</span>
           </div>
-          <div class="db-panel">
-            <div class="db-title" data-dbt>급류 <span>정대건</span></div>
-            <div class="db-stars" role="radiogroup" aria-label="별점">
-              <button class="db-star on" type="button" role="radio" aria-checked="true" aria-label="1점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
-              <button class="db-star on" type="button" role="radio" aria-checked="false" aria-label="2점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
-              <button class="db-star on" type="button" role="radio" aria-checked="false" aria-label="3점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
-              <button class="db-star on" type="button" role="radio" aria-checked="true" aria-label="4점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
-              <button class="db-star" type="button" role="radio" aria-checked="false" aria-label="5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
+          <div class="demo-stage">
+            <div class="dphone">
+              <div class="phone">
+                <div class="dscreen demo-book-screen" data-db>
+                  <span class="dsb" aria-hidden="true"><span class="dsb-t">9:41</span><span class="island"></span><span class="dsb-ic"><svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7.5" width="2.4" height="4.5" rx=".8" fill="currentColor"/><rect x="3.6" y="5.6" width="2.4" height="6.4" rx=".8" fill="currentColor"/><rect x="7.2" y="3.6" width="2.4" height="8.4" rx=".8" fill="currentColor"/><rect x="10.8" y="1.6" width="2.4" height="10.4" rx=".8" fill="currentColor"/><path d="M16.2 4.4a6.6 6.6 0 0 1 9.6 0M17.9 6.8a4 4 0 0 1 6.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9.5" r="1.1" fill="currentColor"/><rect x="31" y="1.2" width="13" height="9.6" rx="2.8" stroke="currentColor" stroke-width="1.2"/><rect x="32.8" y="3" width="9" height="6" rx="1.6" fill="currentColor"/><path d="M45 4.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
+
+                  <header class="dhead db-head">
+                    <button class="bl-logo" type="button" data-bl-toggle aria-pressed="false" aria-label="BOOK LOG 로고 — 누르면 B·L 비밀 책장 미리보기로 전환"><span class="blw">B<span class="bl-dim">OOK</span></span><span class="bl-dot" aria-hidden="true">·</span><span class="blw">L<span class="bl-dim">OG</span></span></button>
+                    <span class="dhead-ic dhead-sp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></span>
+                    <span class="dhead-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span>
+                    <span class="dhead-sort" aria-hidden="true">연도별<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+                  </header>
+
+                  <div class="dbody">
+                    <div class="dpanel is-on" data-dpanel="shelf">
+                      <div class="db-top">
+                        <div class="db-tabs"><b>전체</b><span>다 읽은 책</span><span>읽는 중</span></div>
+                        <span class="db-count">4권</span>
+                      </div>
+                      <div class="db-shelf">
+                        <div class="db-books" role="group" aria-label="책 선택">
+                          <button class="db-book" type="button" data-book="0" style="--w:8.7cqw;--h:47cqw;--c:#2a3a26;--c2:#131d11;--ink-b:#f2b85c"><span>소년이 온다</span></button>
+                          <button class="db-book tilt-l" type="button" data-book="1" style="--w:7cqw;--h:41cqw;--c:#12907e;--c2:#0a5a4f;--ink-b:#ffffff"><span>여행의 이유</span></button>
+                          <button class="db-book is-on" type="button" data-book="2" style="--w:8.2cqw;--h:44cqw;--c:#2f5a7c;--c2:#16324a;--ink-b:#eaf3ff"><span>급류</span></button>
+                          <button class="db-book tilt-r" type="button" data-book="3" style="--w:6.8cqw;--h:39cqw;--c:#f6e8d5;--c2:#e3cfb4;--ink-b:#b8433f"><span>아몬드</span></button>
+                        </div>
+                        <span class="db-board" aria-hidden="true"></span>
+                      </div>
+                      <div class="db-card">
+                        <div class="db-title" data-dbt>급류 <span>정대건</span></div>
+                        <div class="db-stars" role="radiogroup" aria-label="별점">
+                          <button class="db-star on" type="button" role="radio" aria-checked="true" aria-label="1점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
+                          <button class="db-star on" type="button" role="radio" aria-checked="false" aria-label="2점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
+                          <button class="db-star on" type="button" role="radio" aria-checked="false" aria-label="3점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
+                          <button class="db-star on" type="button" role="radio" aria-checked="true" aria-label="4점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
+                          <button class="db-star" type="button" role="radio" aria-checked="false" aria-label="5점"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.7 5.6 6.1.9-4.5 4.3 1.1 6.1L12 17.5l-5.4 3 1.1-6.1L3.2 10.1l6.1-.9L12 3.6Z"/></svg></button>
+                        </div>
+                        <div class="db-progrow">
+                          <input class="db-range" data-range type="range" min="0" max="100" step="1" value="64" aria-label="독서 진행률">
+                          <span class="db-pct"><span class="nf" data-nf aria-hidden="true"></span><span aria-hidden="true">%</span><span class="sr-only" data-nfsr>진행률 64%</span></span>
+                        </div>
+                        <p class="db-hintline">슬라이더를 끌면 진행률 숫자가 굴러갑니다</p>
+                      </div>
+                      <div class="db-more">
+                        <div class="da-sec"><b>읽고 싶은 책</b><span>3권</span></div>
+                        <div class="db-more-books">
+                          <span class="db-mini" style="--w:4.4cqw;--h:17cqw;--c:#7a6ad8;--c2:#3a2f8a" aria-hidden="true"></span>
+                          <span class="db-mini" style="--w:5.2cqw;--h:20cqw;--c:#f2a7c3;--c2:#d65c8f" aria-hidden="true"></span>
+                          <span class="db-mini" style="--w:4.8cqw;--h:18.5cqw;--c:#e98a4b;--c2:#7a3f8f" aria-hidden="true"></span>
+                          <span class="db-mini" style="--w:6.4cqw;--h:21cqw;--c:#2f5a7c;--c2:#16324a" aria-hidden="true"></span>
+                          <span class="db-mini" style="--w:4cqw;--h:15cqw;--c:#12907e;--c2:#0a5a4f" aria-hidden="true"></span>
+                        </div>
+                      </div>
+                      <div class="db-statline"><span>이번 달 완독 <b>2권</b></span><span>읽는 중 <b>2권</b></span></div>
+                    </div>
+
+                    <div class="dpanel db-bl" data-dpanel="bl" hidden>
+                      <span class="db-bl-chip">B·L · RIDI LOG 비밀 책장</span>
+                      <div class="dcf-stage" data-dcf-stage>
+                        <div class="dcf-track" data-dcf-track></div>
+                      </div>
+                      <div class="dcf-meta">
+                        <div class="dcf-title" data-dcf-title>겨울의 문장</div>
+                        <div class="dcf-author" data-dcf-author>박서연</div>
+                        <div class="dcf-status"><span class="dcf-dot" aria-hidden="true"></span><span data-dcf-status>읽는 중 · 25%</span></div>
+                      </div>
+                      <div class="dcf-scrub">
+                        <button type="button" data-dcf-prev aria-label="이전 책"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>
+                        <input class="dcf-range" data-dcf-range type="range" min="0" max="4" step="1" value="0" aria-label="비밀 책장 위치">
+                        <button type="button" data-dcf-next aria-label="다음 책"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button>
+                        <span class="dcf-count" data-dcf-count>1 / 5</span>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="cal" hidden>
+                      <div class="dcal-head"><button type="button" aria-label="이전 달" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button><b>2026년 12월</b><button type="button" aria-label="다음 달" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button></div>
+                      <div class="dcal-grid">
+                        <span class="dcal-dow">일</span><span class="dcal-dow">월</span><span class="dcal-dow">화</span><span class="dcal-dow">수</span><span class="dcal-dow">목</span><span class="dcal-dow">금</span><span class="dcal-dow">토</span>
+                        <span class="dcal-cell" style="opacity:.3"></span><span class="dcal-cell" style="opacity:.3"></span>
+                        <span class="dcal-cell">1</span><span class="dcal-cell">2</span><span class="dcal-cell">3</span><span class="dcal-cell">4</span><span class="dcal-cell">5</span>
+                        <span class="dcal-cell">6</span><span class="dcal-cell">7</span><span class="dcal-cell">8</span><span class="dcal-cell">9</span><span class="dcal-cell">10</span><span class="dcal-cell">11</span><span class="dcal-cell">12<i style="--gc:#12907e"></i></span>
+                        <span class="dcal-cell">13</span><span class="dcal-cell">14</span><span class="dcal-cell">15</span><span class="dcal-cell">16</span><span class="dcal-cell">17</span><span class="dcal-cell">18</span><span class="dcal-cell">19</span>
+                        <span class="dcal-cell">20</span><span class="dcal-cell">21</span><span class="dcal-cell">22</span><span class="dcal-cell">23</span><span class="dcal-cell">24<i style="--gc:#2f5a7c"></i></span><span class="dcal-cell today">25</span><span class="dcal-cell">26</span>
+                        <span class="dcal-cell">27</span><span class="dcal-cell">28</span><span class="dcal-cell">29</span><span class="dcal-cell">30</span><span class="dcal-cell">31</span><span class="dcal-cell" style="opacity:.3"></span><span class="dcal-cell" style="opacity:.3"></span>
+                      </div>
+                      <div class="dcal-day"><span class="dcal-cover" aria-hidden="true"></span><div><b>12.24 · 급류 완독</b><small>정대건 · ★ 4 · 독서 기간 12.02 ~ 12.24</small></div></div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="memo" hidden>
+                      <div class="dp-head"><h5>메모</h5><span>한 줄 메모 · 독후감</span></div>
+                      <div class="dmemo-card">
+                        <div class="dmemo-top"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4V6Z"/></svg>급류<span>12.24</span></div>
+                        <p>바다 한가운데서 읽는 기분이었다. 마지막 장에서 숨을 멈췄다.</p>
+                      </div>
+                      <div class="dmemo-card">
+                        <div class="dmemo-top"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg>여행의 이유<span>12.19</span></div>
+                        <p>결국 돌아오는 이야기. 여행은 떠나는 일이 아니라 돌아오는 일이라는 문장이 오래 남았다.</p>
+                      </div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="wish" hidden>
+                      <div class="dp-head"><h5>읽고 싶은 책</h5><span>3권</span></div>
+                      <div class="db-wish"><i style="--g1:#7a6ad8;--g2:#3a2f8a" aria-hidden="true"></i><div><b>달빛 서재</b><small>이서</small></div><span>＋</span></div>
+                      <div class="db-wish"><i style="--g1:#f2a7c3;--g2:#d65c8f" aria-hidden="true"></i><div><b>파란 봄</b><small>하린</small></div><span>＋</span></div>
+                      <div class="db-wish"><i style="--g1:#f08a4b;--g2:#7a3f8f" aria-hidden="true"></i><div><b>Rāga 1</b><small>김도윤</small></div><span>＋</span></div>
+                    </div>
+
+                    <div class="dpanel" data-dpanel="set" hidden>
+                      <div class="dp-head"><h5>설정</h5><span>BOOK LOG v7.0</span></div>
+                      <div class="db-setrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M4 19h16"/></svg>내 데이터<small>내보내기 · 불러오기</small></div>
+                      <div class="db-setrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>테마<small>라이트</small></div>
+                      <div class="db-setrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.8 7.5 9.5 4.5-1.7 7.5-5.1 7.5-9.5V6L12 3Z"/></svg>저장 위치<small>이 브라우저에만</small></div>
+                    </div>
+                  </div>
+
+                  <nav class="dtabbar" aria-label="BOOK LOG 하단 탭">
+                    <button class="dtab is-on" type="button" data-dtab="shelf" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5v15M9.5 4.5v15M14 4.5v15"/><path d="m17.5 6.5 3 11.5"/></svg><span>책장</span></button>
+                    <button class="dtab" type="button" data-dtab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>달력</span></button>
+                    <button class="dtab" type="button" data-dtab="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg><span>메모</span></button>
+                    <button class="dtab" type="button" data-dtab="wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg><span>위시</span></button>
+                    <button class="dtab" type="button" data-dtab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg><span>설정</span></button>
+                  </nav>
+
+                  <span class="dhome" aria-hidden="true"></span>
+                  <span class="dgloss" aria-hidden="true"></span>
+                </div>
+              </div>
             </div>
-            <div class="db-progrow">
-              <input class="db-range" data-range type="range" min="0" max="100" step="1" value="64" aria-label="독서 진행률">
-              <span class="db-pct"><span class="nf" data-nf aria-hidden="true"></span><span aria-hidden="true">%</span><span class="sr-only" data-nfsr>진행률 64%</span></span>
-            </div>
-            <p class="db-note">끌어서 진행률을 바꾸면 숫자가 굴러갑니다</p>
           </div>
         </div>
       </div>
@@ -1876,28 +2418,6 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     countEls.forEach(function(el){ co.observe(el); });
   }
 
-  /* ================= Hero parallax ================= */
-  var showcase = document.getElementById('showcase');
-  if (showcase && !reduce){
-    var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
-    function ptick(){
-      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-      showcase.style.setProperty('--mx', cx.toFixed(4));
-      showcase.style.setProperty('--my', cy.toFixed(4));
-      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001){ raf = requestAnimationFrame(ptick); } else { raf = null; }
-    }
-    function pkick(){ if (!raf) raf = requestAnimationFrame(ptick); }
-    if (window.matchMedia('(pointer: fine)').matches){
-      showcase.addEventListener('pointermove', function(e){
-        var r = showcase.getBoundingClientRect();
-        tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-        ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-        pkick();
-      });
-      showcase.addEventListener('pointerleave', function(){ tx = 0; ty = 0; pkick(); });
-    }
-  }
-
   /* ================= Tabs ================= */
   var tabsWrap = document.querySelector('.tabs');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-app]'));
@@ -1937,7 +2457,7 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     demoState.app = app;
     restartLoop();
     if (app === 'voice' && dvBody){
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){ setLine(vState.line); }); });
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ dvPlace(vState.line); }); });
     }
   }
 
@@ -2105,7 +2625,105 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     });
   });
 
-  /* ================= Demos: shared loop ================= */
+  /* ================= Hero 3D coverflow fan ================= */
+  var heroCf = document.querySelector('[data-hero-cf]');
+  var heroSuppress = false;
+  if (heroCf){
+    var heroItems = Array.prototype.slice.call(heroCf.querySelectorAll('[data-hero-item]'));
+    var heroDots = Array.prototype.slice.call(document.querySelectorAll('[data-hero-dot]'));
+    var heroActive = 0;
+    heroItems.forEach(function(el, i){ if (el.getAttribute('data-hero-app') === 'archive') heroActive = i; });
+
+    // mirrored floor reflection — static clone of the phone
+    heroItems.forEach(function(el){
+      var refl = el.querySelector('.hero-refl');
+      var phone = el.querySelector('.phone');
+      if (!refl || !phone) return;
+      var inner = document.createElement('span');
+      inner.className = 'hero-refl-in';
+      var clone = phone.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      Array.prototype.forEach.call(clone.querySelectorAll('img'), function(im){ im.alt = ''; im.loading = 'eager'; });
+      inner.appendChild(clone);
+      refl.appendChild(inner);
+    });
+
+    function heroApply(){
+      var n = heroItems.length;
+      heroItems.forEach(function(el, i){
+        var d = i - heroActive;
+        if (d > n / 2) d -= n;
+        if (d < -n / 2) d += n;
+        var side = d !== 0;
+        el.style.setProperty('--dx', d < 0 ? '-33cqw' : d > 0 ? '33cqw' : '0cqw');
+        el.style.setProperty('--dz', side ? '-170px' : '34px');
+        el.style.setProperty('--ry', d < 0 ? '41deg' : d > 0 ? '-41deg' : '0deg');
+        el.style.setProperty('--op', side ? '.9' : '1');
+        el.style.setProperty('--zi', side ? '1' : '3');
+        el.dataset.pos = side ? 'side' : 'center';
+        if (side) el.removeAttribute('aria-current'); else el.setAttribute('aria-current', 'true');
+      });
+      heroDots.forEach(function(dot, i){
+        if (i === heroActive) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
+      });
+    }
+    function heroSet(i){
+      heroActive = (i + heroItems.length) % heroItems.length;
+      heroApply();
+    }
+    heroApply();
+
+    var hDrag = null;
+    heroCf.addEventListener('pointerdown', function(e){
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      hDrag = { x: e.clientX, y: e.clientY, lock: null, moved: false };
+    });
+    window.addEventListener('pointermove', function(e){
+      if (!hDrag) return;
+      var dx = e.clientX - hDrag.x, dy = e.clientY - hDrag.y;
+      if (hDrag.lock === null) hDrag.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (hDrag.lock === 'x' && Math.abs(dx) > 8) hDrag.moved = true;
+    });
+    function heroEnd(e){
+      if (!hDrag) return;
+      var dx = e && typeof e.clientX === 'number' ? e.clientX - hDrag.x : 0;
+      var moved = hDrag.moved, lock = hDrag.lock;
+      hDrag = null;
+      if (lock === 'x' && moved){
+        if (dx < -44) heroSet(heroActive + 1);
+        else if (dx > 44) heroSet(heroActive - 1);
+        heroSuppress = true;
+        setTimeout(function(){ heroSuppress = false; }, 80);
+      }
+    }
+    window.addEventListener('pointerup', heroEnd);
+    window.addEventListener('pointercancel', heroEnd);
+    heroCf.addEventListener('click', function(e){
+      if (heroSuppress) return;
+      var t = e.target && e.target.closest ? e.target.closest('[data-hero-item]') : null;
+      var idx = t ? heroItems.indexOf(t) : -1;
+      if (idx === -1){
+        // 3D-transformed children report the track in Chromium — pick by projected rects
+        var best = -1, bestArea = Infinity;
+        heroItems.forEach(function(el, i){
+          var r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          if (e.clientX >= r.left + r.width * 0.08 && e.clientX <= r.right - r.width * 0.08 &&
+              e.clientY >= r.top + r.height * 0.06 && e.clientY <= r.bottom - r.height * 0.06){
+            var a = r.width * r.height;
+            if (a < bestArea){ bestArea = a; best = i; }
+          }
+        });
+        idx = best;
+      }
+      if (idx === -1) return;
+      if (idx === heroActive) gotoApp(heroItems[idx].getAttribute('data-hero-app'));
+      else heroSet(idx);
+    });
+    heroDots.forEach(function(dot, i){ dot.addEventListener('click', function(){ heroSet(i); }); });
+  }
+
+  /* ================= Phone demos: shared loop ================= */
   var demoState = { app: 'archive', raf: 0, last: 0 };
   var demoVis = { archive: false, voice: false, booklog: false };
   var bookRevealed = false;
@@ -2132,8 +2750,8 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
         demoVis[k] = en.isIntersecting;
         if (k === demoState.app){
           if (en.isIntersecting){
-            if (bookRevealed === false && k === 'booklog'){ bookRevealed = true; bookReveal(); }
-            if (k === 'voice' && dvBody) requestAnimationFrame(function(){ setLine(vState.line); });
+            if (!bookRevealed && k === 'booklog'){ bookRevealed = true; bookReveal(); }
+            if (k === 'voice' && dvBody) requestAnimationFrame(function(){ dvPlace(vState.line); });
             restartLoop();
           } else if (demoState.raf){
             cancelAnimationFrame(demoState.raf); demoState.raf = 0;
@@ -2144,11 +2762,33 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     Array.prototype.forEach.call(document.querySelectorAll('.demo[data-demo]'), function(d){ demoObs.observe(d); });
   }
 
-  /* ---------- 01 ARCHIVE demo ---------- */
+  function wirePhoneTabs(demo, onChange){
+    var tabs = Array.prototype.slice.call(demo.querySelectorAll('.dtabbar .dtab'));
+    var panels = Array.prototype.slice.call(demo.querySelectorAll('.dbody .dpanel'));
+    function show(key){
+      tabs.forEach(function(t){
+        var on = t.getAttribute('data-dtab') === key;
+        t.classList.toggle('is-on', on);
+        if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+      });
+      panels.forEach(function(p){ p.hidden = p.getAttribute('data-dpanel') !== key; });
+      if (onChange) onChange(key);
+    }
+    tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.getAttribute('data-dtab')); }); });
+    return show;
+  }
+
+  function fmtTime(sec){
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  /* ---------- 01 ARCHIVE phone demo ---------- */
   var archiveDays = [
     { dow: '수', date: '23', kind: '다시보기', who: '오리엔스', title: '코타츠와 궁합이 좋은 방송', meta: 'PM 8:00 · 1h 14m', live: false },
-    { dow: '목', date: '24', kind: 'LIVE', who: '마나', title: '사에키 잇테츠 컬래버 대담', meta: 'PM 8:30', live: true },
-    { dow: '금', date: '25', kind: '예정', who: '마나', title: '미정 크리스마스 방송', meta: '예정', live: false },
+    { dow: '목', date: '24', kind: 'LIVE', who: '마나', title: '사에키 잇테츠 컬래버 대담', meta: 'PM 8:30 · LIVE', live: true },
+    { dow: '금', date: '25', kind: '예정', who: '마나', title: '미정 크리스마스 방송', meta: '예정 · PM 9:00', live: false },
     { dow: '토', date: '26', kind: '—', who: '', title: '예정된 편성이 없어요', meta: '', live: false },
     { dow: '일', date: '27', kind: '—', who: '', title: '예정된 편성이 없어요', meta: '', live: false }
   ];
@@ -2161,13 +2801,8 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
   var daDemo = document.querySelector('[data-demo="archive"]');
   var daState = { playing: true, day: 1, song: 0, p: 0 };
   var daDays = [], daSongs = [], daBar = null, daCur = null, daTot = null, daPlay = null, daFeed = null;
-  var daKind = null, daWho = null, daTitle = null, daMeta = null;
+  var daKind = null, daWho = null, daTitle = null, daMeta = null, daNow = null;
 
-  function fmtTime(sec){
-    sec = Math.max(0, Math.round(sec));
-    var m = Math.floor(sec / 60), s = sec % 60;
-    return m + ':' + (s < 10 ? '0' : '') + s;
-  }
   function daSyncPlay(){
     if (!daDemo) return;
     daDemo.classList.toggle('is-playing', daState.playing);
@@ -2183,7 +2818,7 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     daKind.className = 'da-kind' + (d.live ? ' live' : '');
     daKind.textContent = '';
     if (d.live){ var dot = document.createElement('i'); daKind.appendChild(dot); }
-    var ks = document.createElement('span'); ks.textContent = d.kind; daKind.appendChild(ks);
+    var ks = document.createElement('span'); ks.setAttribute('data-kind-t', ''); ks.textContent = d.kind; daKind.appendChild(ks);
     daWho.textContent = d.who; daWho.style.display = d.who ? '' : 'none';
     daTitle.textContent = d.title;
     daMeta.textContent = d.meta; daMeta.style.display = d.meta ? '' : 'none';
@@ -2193,7 +2828,9 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     daState.song = (n + archiveSongs.length) % archiveSongs.length;
     daState.p = 0;
     daSongs.forEach(function(b, k){ b.classList.toggle('is-on', k === daState.song); });
-    if (daTot) daTot.textContent = fmtTime(archiveSongs[daState.song].total);
+    var s = archiveSongs[daState.song];
+    if (daNow) daNow.textContent = s.t;
+    if (daTot) daTot.textContent = fmtTime(s.total);
     if (daBar) daBar.style.transform = 'scaleX(0)';
     if (daCur) daCur.textContent = fmtTime(0);
   }
@@ -2205,7 +2842,8 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     if (daCur) daCur.textContent = fmtTime(archiveSongs[daState.song].total * daState.p);
   }
   if (daDemo){
-    daDays = Array.prototype.slice.call(daDemo.querySelectorAll('.da-day'));
+    wirePhoneTabs(daDemo);
+    daDays = Array.prototype.slice.call(daDemo.querySelectorAll('.da-date'));
     daSongs = Array.prototype.slice.call(daDemo.querySelectorAll('.da-song'));
     daBar = daDemo.querySelector('[data-bar]');
     daCur = daDemo.querySelector('[data-cur]');
@@ -2216,6 +2854,7 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     daWho = daDemo.querySelector('[data-who]');
     daTitle = daDemo.querySelector('[data-title]');
     daMeta = daDemo.querySelector('[data-meta]');
+    daNow = daDemo.querySelector('[data-now]');
     daDays.forEach(function(b, k){ b.addEventListener('click', function(){ daSetDay(k); }); });
     daSongs.forEach(function(b, k){ b.addEventListener('click', function(){ daSetSong(k); daState.playing = true; daSyncPlay(); }); });
     daPlay.addEventListener('click', function(){ daState.playing = !daState.playing; daSyncPlay(); });
@@ -2223,29 +2862,20 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     daSyncPlay();
   }
 
-  /* ---------- 02 VOICE demo ---------- */
-  var dvBody = document.querySelector('[data-dv]');
-  var vState = { playing: true, line: 1, t: 0, p: 0, LINE_MS: 2800, LOOP_MS: 14000 };
-  var dvLines = [], dvTrack = null, dvLyrics = null, dvBar = null, dvTime = null, dvPp = null, dvStar = null;
+  /* ---------- 02 VOICE phone demo ---------- */
+  var dvBody = document.querySelector('[data-demo="voice"]');
+  var vState = { playing: true, t: 7, line: 1, TOTAL: 30 };
+  var dvLines = [], dvStarts = [], dvTrack = null, dvLyrics = null, dvBar = null, dvTime = null, dvPp = null, dvStar = null;
 
-  function setLine(i){
-    if (!dvLines.length) return;
-    vState.line = (i + dvLines.length) % dvLines.length;
-    dvLines.forEach(function(l, k){ l.classList.toggle('is-on', k === vState.line); });
-    var line = dvLines[vState.line];
+  function dvPlace(k){
+    if (!dvLyrics || !dvTrack) return;
+    var line = dvLines[k]; if (!line) return;
     var y = line.offsetTop + line.offsetHeight / 2 - dvLyrics.clientHeight / 2;
+    var max = Math.max(0, dvTrack.scrollHeight - dvLyrics.clientHeight);
+    y = Math.max(0, Math.min(max, y));
     dvTrack.style.transform = 'translate3d(0,' + (-y).toFixed(1) + 'px,0)';
   }
-  function voiceTick(dt){
-    if (!vState.playing) return;
-    vState.t += dt;
-    if (vState.t >= vState.LINE_MS){ vState.t = 0; setLine(vState.line + 1); }
-    vState.p += dt / vState.LOOP_MS;
-    if (vState.p >= 1) vState.p = 0;
-    if (dvBar) dvBar.style.transform = 'scaleX(' + vState.p.toFixed(4) + ')';
-    if (dvTime) dvTime.textContent = fmtTime(vState.p * 30);
-  }
-  function dvSyncPlay(){
+  function dvSync(){
     if (!dvBody) return;
     dvBody.classList.toggle('is-playing', vState.playing);
     if (dvPp){
@@ -2253,35 +2883,81 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
       dvPp.setAttribute('aria-label', vState.playing ? '일시정지' : '재생');
     }
   }
+  function dvLineAt(t){
+    var idx = 0;
+    for (var k = 0; k < dvStarts.length; k++){ if (t + 0.01 >= dvStarts[k]) idx = k; }
+    return idx;
+  }
+  function dvRender(){
+    if (!dvLines.length) return;
+    if (dvBar) dvBar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, vState.t / vState.TOTAL)).toFixed(4) + ')';
+    if (dvTime) dvTime.textContent = fmtTime(vState.t);
+    var k = dvLineAt(vState.t);
+    if (k !== vState.line || !dvLines[k].classList.contains('is-on')){
+      vState.line = k;
+      dvLines.forEach(function(l, i){ l.classList.toggle('is-on', i === k); });
+      dvPlace(k);
+    }
+  }
+  function dvJump(k){
+    if (!dvLines.length) return;
+    k = (k + dvLines.length) % dvLines.length;
+    vState.t = dvStarts[k];
+    vState.playing = true;
+    dvSync();
+    vState.line = -1;
+    dvRender();
+  }
+  function voiceTick(dt){
+    if (!vState.playing) return;
+    vState.t += dt / 1000;
+    if (vState.t >= vState.TOTAL) vState.t = 0;
+    dvRender();
+  }
   if (dvBody){
+    wirePhoneTabs(dvBody, function(key){
+      if (key === 'player') requestAnimationFrame(function(){ dvPlace(vState.line); });
+    });
     dvLines = Array.prototype.slice.call(dvBody.querySelectorAll('.dv-line'));
+    dvStarts = dvLines.map(function(l){ return parseFloat(l.getAttribute('data-start')) || 0; });
     dvTrack = dvBody.querySelector('[data-track]');
     dvLyrics = dvBody.querySelector('[data-lyrics]');
     dvBar = dvBody.querySelector('[data-dvbar]');
     dvTime = dvBody.querySelector('[data-dvtime]');
     dvPp = dvBody.querySelector('[data-dvpp]');
     dvStar = dvBody.querySelector('[data-star]');
-    dvPp.addEventListener('click', function(){ vState.playing = !vState.playing; dvSyncPlay(); });
-    dvLines.forEach(function(l, k){ l.addEventListener('click', function(){ setLine(k); vState.t = 0; }); });
-    dvStar.addEventListener('click', function(){
+    dvPp.addEventListener('click', function(){ vState.playing = !vState.playing; dvSync(); });
+    dvLines.forEach(function(l, k){ l.addEventListener('click', function(){ dvJump(k); }); });
+    var dvPrev = dvBody.querySelector('[data-dv-prev]');
+    var dvNext = dvBody.querySelector('[data-dv-next]');
+    if (dvPrev) dvPrev.addEventListener('click', function(){
+      var cur = dvLineAt(vState.t);
+      if (vState.t - dvStarts[cur] < 1.5) cur = (cur - 1 + dvLines.length) % dvLines.length;
+      dvJump(cur);
+    });
+    if (dvNext) dvNext.addEventListener('click', function(){
+      dvJump((dvLineAt(vState.t) + 1) % dvLines.length);
+    });
+    if (dvStar) dvStar.addEventListener('click', function(){
       var on = dvStar.getAttribute('aria-pressed') !== 'true';
       dvStar.setAttribute('aria-pressed', on ? 'true' : 'false');
       dvStar.classList.remove('pop'); void dvStar.offsetWidth; dvStar.classList.add('pop');
     });
-    dvSyncPlay();
-    requestAnimationFrame(function(){ setLine(1); });
-    window.addEventListener('resize', function(){ setLine(vState.line); });
-    window.addEventListener('load', function(){ setLine(vState.line); });
+    dvSync();
+    requestAnimationFrame(function(){ dvRender(); });
+    window.addEventListener('resize', function(){ dvPlace(vState.line); });
+    window.addEventListener('load', function(){ dvPlace(vState.line); });
   }
 
-  /* ---------- 03 BOOK LOG demo ---------- */
+  /* ---------- 03 BOOK LOG phone demo ---------- */
   var dbData = [
     { t: '소년이 온다', a: '한강', r: 5, p: 100 },
     { t: '여행의 이유', a: '김영하', r: 4, p: 46 },
     { t: '급류', a: '정대건', r: 4, p: 64 },
     { t: '아몬드', a: '손원평', r: 5, p: 88 }
   ];
-  var db = document.querySelector('[data-db]');
+  var dbDemo = document.querySelector('[data-demo="booklog"]');
+  var db = dbDemo ? dbDemo.querySelector('[data-db]') : null;
   var dbBooks = [], dbTitle = null, dbStars = [], dbRange = null, dbNF = null, dbSr = null, nfCols = [], dbSel = 2;
 
   function setNF(v){
@@ -2303,8 +2979,10 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
   }
   function dbSetProgress(val){
     val = Math.max(0, Math.min(100, val));
-    dbRange.value = Math.round(val);
-    dbRange.style.setProperty('--p', val.toFixed(1) + '%');
+    if (dbRange){
+      dbRange.value = Math.round(val);
+      dbRange.style.setProperty('--p', val.toFixed(1) + '%');
+    }
     setNF(val);
   }
   function setBook(n, animate){
@@ -2334,6 +3012,101 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     dbSetProgress(0);
     setBook(dbSel, true);
   }
+
+  /* BL mini coverflow inside the BOOK LOG phone */
+  var blLogo = dbDemo ? dbDemo.querySelector('[data-bl-toggle]') : null;
+  var blOn = false;
+  var blTabs = dbDemo ? Array.prototype.slice.call(dbDemo.querySelectorAll('.dtabbar .dtab')) : [];
+  var blPanels = dbDemo ? Array.prototype.slice.call(dbDemo.querySelectorAll('.dbody .dpanel')) : [];
+  var dcfBooks = [
+    { t: '별', a: '유하', g: ['#1f8a70', '#0d5445'], gi: '#fff', st: '완독 · ★ 4' },
+    { t: 'Rāga 1', a: '김도윤', g: ['#e98a4b', '#7a3f8f'], gi: '#fff', st: '읽는 중 · 40%' },
+    { t: '겨울의 문장', a: '박서연', g: ['#b6a04e', '#6a6628'], gi: '#fff', st: '읽는 중 · 25%' },
+    { t: '달빛 서재', a: '이서', g: ['#8a7ae0', '#3a2f8a'], gi: '#fff', st: '읽고 싶음' },
+    { t: '파란 봄', a: '하린', g: ['#f2a7c3', '#d65c8f'], gi: '#fff', st: '완독 · ★ 5' }
+  ];
+  var dcfState = { idx: 2 };
+  var dcfStage = dbDemo ? dbDemo.querySelector('[data-dcf-stage]') : null;
+  var dcfTrack = dbDemo ? dbDemo.querySelector('[data-dcf-track]') : null;
+  var dcfTitle = dbDemo ? dbDemo.querySelector('[data-dcf-title]') : null;
+  var dcfAuthor = dbDemo ? dbDemo.querySelector('[data-dcf-author]') : null;
+  var dcfStatus = dbDemo ? dbDemo.querySelector('[data-dcf-status]') : null;
+  var dcfCount = dbDemo ? dbDemo.querySelector('[data-dcf-count]') : null;
+  var dcfRange = dbDemo ? dbDemo.querySelector('[data-dcf-range]') : null;
+  var dcfPrev = dbDemo ? dbDemo.querySelector('[data-dcf-prev]') : null;
+  var dcfNext = dbDemo ? dbDemo.querySelector('[data-dcf-next]') : null;
+  var dcfItems = [];
+
+  function dcfBuild(){
+    if (!dcfTrack) return;
+    dcfTrack.textContent = '';
+    dcfItems = dcfBooks.map(function(b, i){
+      var el = document.createElement('button');
+      el.type = 'button'; el.className = 'dcf-item'; el.setAttribute('data-dcf', i);
+      el.setAttribute('aria-label', b.t + ' · ' + b.a);
+      var face = document.createElement('span'); face.className = 'dcf-cover';
+      face.style.setProperty('--g1', b.g[0]); face.style.setProperty('--g2', b.g[1]); face.style.setProperty('--gi', b.gi);
+      var big = document.createElement('span'); big.textContent = b.t.slice(0, 1);
+      var sm = document.createElement('small'); sm.textContent = b.t;
+      face.appendChild(big); face.appendChild(sm);
+      var refl = document.createElement('span'); refl.className = 'dcf-refl'; refl.setAttribute('aria-hidden', 'true');
+      refl.appendChild(face.cloneNode(true));
+      el.appendChild(face); el.appendChild(refl);
+      el.addEventListener('click', function(){ if (dcfState.idx !== i) dcfGo(i); });
+      dcfTrack.appendChild(el);
+      return el;
+    });
+  }
+  function dcfApply(){
+    if (!dcfItems.length) return;
+    dcfItems.forEach(function(el, i){
+      var d = i - dcfState.idx, ad = Math.abs(d);
+      var g = ad === 0 ? { dx: 0, dz: 6, ry: 0, op: 1, z: 30 }
+            : ad === 1 ? { dx: 28, dz: -58, ry: 47, op: .92, z: 20 }
+            : ad === 2 ? { dx: 30.5, dz: -90, ry: 53, op: .55, z: 10 }
+            : { dx: 32, dz: -116, ry: 57, op: 0, z: 1 };
+      el.style.setProperty('--dx', (d < 0 ? -g.dx : g.dx) + 'cqw');
+      el.style.setProperty('--dz', g.dz + 'px');
+      el.style.setProperty('--ry', (d < 0 ? g.ry : d > 0 ? -g.ry : 0) + 'deg');
+      el.style.setProperty('--op', String(g.op));
+      el.style.setProperty('--zi', String(g.z));
+      el.classList.toggle('is-active', d === 0);
+    });
+    var b = dcfBooks[dcfState.idx];
+    if (dcfTitle) dcfTitle.textContent = b.t;
+    if (dcfAuthor) dcfAuthor.textContent = b.a;
+    if (dcfStatus) dcfStatus.textContent = b.st;
+    if (dcfCount) dcfCount.textContent = (dcfState.idx + 1) + ' / ' + dcfBooks.length;
+    if (dcfRange){
+      dcfRange.value = String(dcfState.idx);
+      dcfRange.style.setProperty('--p', (dcfState.idx / (dcfBooks.length - 1) * 100).toFixed(1) + '%');
+    }
+    if (dcfPrev) dcfPrev.disabled = dcfState.idx <= 0;
+    if (dcfNext) dcfNext.disabled = dcfState.idx >= dcfBooks.length - 1;
+  }
+  function dcfGo(i){
+    dcfState.idx = Math.max(0, Math.min(dcfBooks.length - 1, i));
+    dcfApply();
+  }
+  function blShow(key){
+    blPanels.forEach(function(p){ p.hidden = p.getAttribute('data-dpanel') !== key; });
+    var tabKey = key === 'bl' ? 'shelf' : key;
+    blTabs.forEach(function(t){
+      var on = t.getAttribute('data-dtab') === tabKey;
+      t.classList.toggle('is-on', on);
+      if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+    });
+  }
+  function blSet(on){
+    if (!dbDemo || !blLogo) return;
+    blOn = !!on;
+    blLogo.classList.toggle('is-bl', blOn);
+    blLogo.setAttribute('aria-pressed', blOn ? 'true' : 'false');
+    dbDemo.classList.toggle('is-bl', blOn);
+    blShow(blOn ? 'bl' : 'shelf');
+    if (blOn) requestAnimationFrame(function(){ dcfApply(); });
+  }
+
   if (db){
     dbBooks = Array.prototype.slice.call(db.querySelectorAll('.db-book'));
     dbTitle = db.querySelector('[data-dbt]');
@@ -2362,6 +3135,49 @@ html[data-theme="dark"] .cmdk{background:rgba(0,0,0,.5)}
     dbRange.addEventListener('input', function(){ dbSetProgress(+dbRange.value); });
     dbSetProgress(dbData[dbSel].p);
     dbSetStars(dbData[dbSel].r);
+
+    blTabs.forEach(function(t){
+      t.addEventListener('click', function(){
+        var key = t.getAttribute('data-dtab');
+        if (key === 'shelf'){ blSet(false); return; }
+        if (blOn){
+          blOn = false;
+          blLogo.classList.remove('is-bl');
+          blLogo.setAttribute('aria-pressed', 'false');
+          dbDemo.classList.remove('is-bl');
+        }
+        blShow(key);
+      });
+    });
+    if (blLogo) blLogo.addEventListener('click', function(){ blSet(!blOn); });
+
+    dcfBuild();
+    dcfApply();
+    if (dcfRange) dcfRange.addEventListener('input', function(){ dcfGo(+dcfRange.value); });
+    if (dcfPrev) dcfPrev.addEventListener('click', function(){ dcfGo(dcfState.idx - 1); });
+    if (dcfNext) dcfNext.addEventListener('click', function(){ dcfGo(dcfState.idx + 1); });
+    if (dcfStage){
+      var cfDrag = null;
+      dcfStage.addEventListener('pointerdown', function(e){
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        cfDrag = { x: e.clientX, y: e.clientY, lock: null, moved: false };
+      });
+      window.addEventListener('pointermove', function(e){
+        if (!cfDrag) return;
+        var dx = e.clientX - cfDrag.x, dy = e.clientY - cfDrag.y;
+        if (cfDrag.lock === null) cfDrag.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (cfDrag.lock === 'x' && Math.abs(dx) > 8) cfDrag.moved = true;
+      });
+      window.addEventListener('pointerup', function(e){
+        if (!cfDrag) return;
+        var dx = e.clientX - cfDrag.x, lock = cfDrag.lock, moved = cfDrag.moved;
+        cfDrag = null;
+        if (lock === 'x' && moved){
+          if (dx < -30) dcfGo(dcfState.idx + 1);
+          else if (dx > 30) dcfGo(dcfState.idx - 1);
+        }
+      });
+    }
   }
 
   /* ---------- 03 BOOK LOG easter egg chip: BOOK LOG → B·L ---------- */
